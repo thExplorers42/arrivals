@@ -1,0 +1,17 @@
+{
+  "name": "arrivals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Arrivals: supplier delivery follow-up for Jira Service Management",
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^5.0.0",
+    "@forge/events": "^2.0.0",
+    "@forge/kvs": "^1.0.0",
+    "@forge/llm": "^1.0.0",
+    "@forge/react": "^11.0.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  }
+}

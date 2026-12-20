@@ -1,0 +1,84 @@
+app:
+  id: ari:cloud:ecosystem::app/466b780c-f181-4d16-aac3-b908ce477dc6
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: arrivals
+    description: Tracks supplier delivery promises on open purchase-order lines
+    keywords:
+      - procurement
+      - suppliers
+      - deliveries
+modules:
+  rovo:agent:
+    - key: arrivals-agent
+      name: Arrivals
+      description: Answers questions about open purchase-order lines, supplier
+        promises and late deliveries.
+      prompt: You help buyers and planners track supplier deliveries. Use the
+        get-line-status action.
+      conversationStarters:
+        - What is the status of SDL2-1?
+      actions:
+        - get-line-status
+  rovo:mcp:
+    - key: arrivals-mcp
+      name: Arrivals
+      tools:
+        - get-line-status
+  action:
+    - key: get-line-status
+      name: Get order line status
+      function: getLineStatus
+      actionVerb: GET
+      description: Return the delivery status of one open purchase-order line tracked
+        as a Jira request.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira request key of the order line, for example SDL-12
+  trigger:
+    - key: on-comment
+      function: onComment
+      events:
+        - avi:jira:commented:issue
+  webtrigger:
+    - key: llm-probe
+      function: llmProbe
+  llm:
+    - key: arrivals-llm
+      model:
+        - claude
+  jira:issueContext:
+    - key: arrivals-context
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Delivery
+      label: Delivery
+      description: Supplier promise, expected arrival and what depends on this line
+  function:
+    - key: getLineStatus
+      handler: index.getLineStatus
+    - key: onComment
+      handler: index.onComment
+    - key: llmProbe
+      handler: index.llmProbe
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - manage:servicedesk-customer
+    - manage:jira-configuration
+    - storage:app
