@@ -1,0 +1,46 @@
+%%{init: {"themeVariables": {"fontSize": "21px"}, "flowchart": {"wrappingWidth": 200, "rankSpacing": 50, "nodeSpacing": 22, "padding": 10}}}%%
+flowchart TB
+    subgraph outside["People and outside parties"]
+        direction LR
+        erp["Open-PO report from the ERP"]
+        buyer["Buyer"]
+        supplier["Supplier contact"]
+        planner["Planner, in Rovo or an MCP client such as Claude"]
+    end
+    subgraph jsm["Atlassian cloud: Jira Service Management and Rovo"]
+        direction LR
+        screens["Arrivals list, Arrivals panel and setup page, in Jira"]
+        mine["Assigned to me queue, Supplier reply SLA"]
+        req["One request per PO, email and portal. Supplier = customer and organization"]
+        rovo["Rovo chat, or the Atlassian MCP server"]
+    end
+    subgraph forge["Forge app Arrivals"]
+        direction LR
+        resolvers["UI Kit resolvers"]
+        triggers["Comment trigger, hourly scheduled trigger, async queue"]
+        llm["Forge LLM, Claude Sonnet: reads replies, quotes checked by code"]
+        engine["Engine: expected dates, rules, fixed email templates"]
+        store["Issue property arrivals for JQL, Forge storage for supplier records"]
+        actions["Rovo agent and MCP server: the same 6 actions"]
+    end
+    erp -- "paste, preview, apply" --> screens
+    buyer -- "decides" --> screens
+    mine -- "their POs" --> buyer
+    supplier <-- "email" --> req
+    planner -- "asks" --> rovo
+    screens --> resolvers --> engine
+    req -- "new comment" --> triggers --> llm --> engine
+    rovo --> actions --> engine
+    engine <--> store
+    engine -- "asks as the buyer, read-backs from Arrivals" --> req
+    engine -- "hand-off: assign and a note" --> mine
+
+    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
+    classDef jira fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
+    class resolvers,triggers,llm,engine,store,actions app
+    class buyer,supplier,planner,erp person
+    class screens,mine,req,rovo jira
+    style outside fill:#FFFFFF,stroke:#B7B9BE,color:#44546F
+    style jsm fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+    style forge fill:#F7F8F9,stroke:#B7B9BE,color:#44546F

@@ -1,0 +1,20 @@
+%%{init: {"themeVariables": {"fontSize": "22px"}, "flowchart": {"wrappingWidth": 230, "rankSpacing": 45, "nodeSpacing": 24}}}%%
+flowchart TD
+    report["You paste your open-PO report into Arrivals"]
+    ask["Arrivals emails each supplier for dates, as you, in the PO's request"]
+    reply["The supplier answers in their own words, by email or in the portal"]
+    read["Arrivals reads the answer, quotes it, and weighs each promise against that supplier's record"]
+    follow["On track: Arrivals keeps following up, with reminders and a re-check before the date"]
+    you["Will miss the date it is needed, or unclear: the PO lands in your Assigned to me queue, with the reason"]
+    decide["You decide: ask to expedite, accept the new date, or handle it yourself"]
+    planner["Planners ask Rovo, or their own AI through MCP, what is late"]
+    report --> ask --> reply --> read
+    read --> follow
+    read --> you --> decide
+    follow -. "next check" .-> ask
+    read -.-> planner
+
+    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
+    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
+    class ask,read,follow,you app
+    class report,reply,decide,planner person

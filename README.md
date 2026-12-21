@@ -183,7 +183,7 @@ The sample project is a paint plant, the same industry as the BPI 2019 log. Each
 
 Judges: follow [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md) (about 15 minutes, including the Rovo agent and the MCP tools).
 
-To run it from source on your own site:
+To run it from source on your own site, you need Node.js 24 and the Forge CLI (`npm install -g @forge/cli`), signed in with `forge login`:
 
 ```bash
 cd app
@@ -204,7 +204,12 @@ Developer tools: `scripts/dev.sh` drives the `dev-run` trigger (setup, agent ste
 - On its own, it doesn't send email outside working hours, or more than one email per PO per day. **Ask now** (in the panel, or `ask-supplier-now`) sends when the buyer or someone on the service team asks.
 - It doesn't email suppliers more than needed: one ask per PO, a reminder only when there's no reply, and one re-check before the promised date (closer to the date for suppliers who keep their promises).
 
+## AI assistance
+
+Arrivals was built with AI coding agents directed by the entrant: Claude Code for the research, code, tests, documents and diagrams, and Codex for parts of the research and the held-out evaluation set. Inside the app, Forge LLM (Claude Sonnet 5.5) reads supplier replies, and code checks every quote it returns. No pre-existing project code was used.
+
 ## Credits
 
 - BPI Challenge 2019: van Dongen, B. (2019), 4TU.ResearchData, [doi:10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1](https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1), CC BY 4.0.
 - Built with Forge, UI Kit, Forge LLM, Rovo and Jira Service Management.
+- Licence: MIT ([LICENSE](LICENSE)).
