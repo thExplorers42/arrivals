@@ -29,6 +29,23 @@ INFO    2026-12-21T08:14:35.256Z da0a3fdf-9b62-46f5-b5e9-f1e99a7455cd action lat
 INFO    2026-12-21T08:14:38.940Z ece48cb3-b982-4cb3-bb58-1eba29f9dff5 called po-status via MCP or another client (context keys: cloudId,moduleKey,userAccess)
 INFO    2026-12-21T08:14:39.738Z ece48cb3-b982-4cb3-bb58-1eba29f9dff5 action po-status {"found":true}
 
+### Write tools, 09:10-09:13 UTC (builds 2.8.0 and 2.9.0; deploying a new version kept the switch on, only a reinstall resets it)
+tools/call ask-supplier-now {"po":"4500018359"}  -> {"request":"SDL-81","did":"recheck","reason":"Checked now by the buyer"}
+  A "still on track?" check went to Petra Lang at Brenner Minerals in the request's JSM thread.
+tools/call log-supplier-update {"po":"4500018359","how":"phone","text":"Petra called: the 22 t leave on Monday 28 Dec and will be at your dock on Wednesday 30 Dec."}
+  -> {"request":"SDL-81","recorded":[{"no":"10","text":"at your dock Wed 30 Dec","slipped":false}],"nextStep":"readBack","reason":"Dates recorded","needsBuyer":false,"why":[]}
+  On the request: an internal note "Reply from Petra Lang by phone (added by Saurabh Gupta via an AI assistant)", then a public
+  read-back from Arrivals ("Thanks Petra, noted for PO 4500018359: ... at your dock Wed 30 Dec. Reply if that's not right.").
+tools/call ask-supplier-now {"po":"4500018398"}  -> {"request":"SDL-84","did":"recheck","reason":"Checked now by the buyer"}
+INFO    2026-12-21T09:10:03.610Z 183ab43b-3bfe-4e58-8045-0f5028da72b0 called ask-supplier-now via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T09:10:06.166Z 183ab43b-3bfe-4e58-8045-0f5028da72b0 action ask-supplier-now {"action":"recheck"}
+INFO    2026-12-21T09:10:57.031Z 4feac2f2-7396-48f8-975f-67ba52d55681 called log-supplier-update via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T09:11:00.072Z 4feac2f2-7396-48f8-975f-67ba52d55681 read reply {"model":"claude-sonnet-5-5","ms":1421,"attempt":1,"usage":{"input_tokens":2290,"output_tokens":185},"statements":1,"needsHuman":false,"dropped":0}
+INFO    2026-12-21T09:11:00.715Z 4feac2f2-7396-48f8-975f-67ba52d55681 action log-supplier-update {"step":"readBack","changes":1}
+INFO    2026-12-21T09:13:40.384Z c8d8bd37-c0ca-47d2-ace5-e97ca2ebbe10 called ask-supplier-now via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T09:13:41.850Z c8d8bd37-c0ca-47d2-ace5-e97ca2ebbe10 action ask-supplier-now {"action":"recheck"}
+What these did to JSM statuses and the SLA is in proof/golden-journey.txt, section 4.
+
 ## B. Development install, 07:12-07:16 UTC (before the production install)
 tools/list gave the same 6 tools with a "_development" suffix (log-supplier-update_development, ...), which Atlassian
 adds for development installs. late-lines_development {"withinWorkingDays":10} returned 6 lines; po-status_development

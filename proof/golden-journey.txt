@@ -1,0 +1,82 @@
+# Golden journey proof: the production build (what judges install), demo site, Mon 21 Dec 2026 (UTC times)
+# Site host, emails and account ids are left out. Request keys are the demo site's own.
+
+## 1. Fresh install, the judge's way (07:40-07:57)
+07:40  Production build deployed with scripts/prod-manifest.sh --deploy (no development web triggers; forge lint: "No issues found").
+07:42  Development sample deleted; development install removed (forge uninstall); production installed (forge install -e production).
+       The admin page (Jira settings > Apps > Arrivals setup) opened with empty settings, as a new install should.
+07:48  First "Set up sample project" stopped: Jira refused the project name, because this site already has a project called
+       "Supplier deliveries". forge logs: ERROR ... JiraError: create project 400: {"errors":{"projectName":"A project with that name already exists."}}
+       Fixed in the next build: when the name is taken, setup names the new project "Supplier deliveries (<KEY>)" (setup.js ensureProject).
+07:56  Second run on the fixed build: setup finished in about 50 s with the 14 sample POs.
+07:57  Golden journey through the real panel: Add supplier update > the reply read by Forge LLM > read-back to the supplier as the
+       buyer > "Needs you" hand-off, 6 s end to end.
+       forge logs: INFO 2026-12-21T07:57:28.969Z read reply {"model":"claude-sonnet-5-5","ms":3321,"attempt":1,"statements":2,"needsHuman":false,"dropped":0}
+
+## 2. Start the sample again from the admin page (build 2.7.0, about 08:58)
+Before: the admin page warned that the buyer wasn't on SDL's service team (DECISIONS.md 41).
+The page ran its steps (removing requests, adding suppliers, creating POs 4 of 14, 8 of 14, 14 of 14) and went idle after about 56 s.
+After: the warning was gone, the buyer was in the "Service Desk Team" role, and the 14 sample POs were back as SDL-74 to SDL-87.
+
+## 3. The golden journey on the new sample (build 2.7.0, 09:02)
+SDL-74, PO 4500018342 to Hollis Can Co., the hero PO. The buyer opened the Arrivals panel and used Add supplier update:
+  How did they tell you?  Phone call
+  What they said:         we can ship 2000 tins thu, rest the week after – waiting on coil
+What happened, checked over REST afterwards:
+  - Internal note by the buyer: "Reply from Tom Reyes by phone (added by Saurabh Gupta): we can ship 2000 tins thu, rest the week after – waiting on coil"
+  - forge logs: INFO 2026-12-21T09:02:32.600Z read reply {"model":"claude-sonnet-5-5","ms":3312,"attempt":1,"usage":{"input_tokens":2254,"output_tokens":441},"statements":2,"needsHuman":false,"dropped":0}
+  - Line 10 recorded as "2,000 pcs ships Thu 24 Dec; 2,000 pcs ships in the week of Mon 28 Dec"; expected Fri 8 Jan against
+    the need date Mon 4 Jan (4 working days late) from Hollis's record.
+  - Public comment as the buyer, with the disclosure footer:
+      "Thanks Tom, noted for PO 4500018342:
+       * Line 10 (5 L open-top tin, lacquered): 2,000 pcs ships Thu 24 Dec; 2,000 pcs ships in the week of Mon 28 Dec
+       Do you also have a date we can plan with for:
+       * Line 20: 5 L lid for open-top tin, needed by Mon 4 Jan
+       Even a rough week helps us plan. Thanks, Saurabh
+       Sent by Arrivals for Saurabh Gupta. Just reply to this email; Saurabh sees every reply."
+  - Status: Waiting for support -> Waiting for customer (09:02:33), so JSM now shows the request waiting for the supplier.
+  - Internal hand-off note by Arrivals: "Needs you: Line 10 is expected after the need date: Fri 8 Jan vs Mon 4 Jan (4 working
+    days late). Hollis Can Co. said: "rest the week after". Arrivals wrote back to confirm what was noted and asked for a date
+    for line 20. The late date is your call. In the Arrivals panel: Ask to expedite, Accept the new date, or I'll handle it."
+  - Assignee: the buyer (so the PO is in their "Assigned to me" queue).
+  - JSM SLA "Supplier reply": ongoing cycle started at the follow-up, not paused, not breached, 16h left.
+Screenshot: submission/screens/po-request.png (the panel in this state).
+
+## 4. Writing to suppliers lines up with JSM statuses and the SLA (builds 2.8.0 and 2.9.0, 09:10-09:13, called through MCP)
+a) SDL-81 (Brenner Minerals), ask-supplier-now through MCP on 2.8.0: Arrivals sent a "still on track?" check as the buyer and
+   the request moved to Waiting for customer with the SLA running. That check tells the supplier "If not, there's no need to
+   answer", so a running clock was wrong; from 2.9.0 such checks come from Arrivals itself (DECISIONS.md 42).
+b) SDL-81, log-supplier-update through MCP: "Petra called: the 22 t leave on Monday 28 Dec and will be at your dock on Wednesday 30 Dec."
+   - Internal note: "Reply from Petra Lang by phone (added by Saurabh Gupta via an AI assistant)"
+   - Recorded: line 10 "at your dock Wed 30 Dec" (on time for Tue 5 Jan); next step readBack, no hand-off.
+   - Public read-back by "Arrivals - supplier deliveries": "Thanks Petra, noted for PO 4500018359: Calcium carbonate extender,
+     1 t big bags: at your dock Wed 30 Dec. Reply if that's not right."
+   - JSM's own rule "When a comment is added -> update the status" moved the request Waiting for customer -> Waiting for support
+     (the app isn't on the service team, so its comment counts like the supplier's side). SLA cycle: paused, not breached.
+c) SDL-84 (Valmont Polymers), ask-supplier-now through MCP on 2.9.0: the "still on track?" check came from Arrivals; status stayed
+   Waiting for support (0 status changes); SLA cycle paused.
+forge logs -e production:
+INFO    2026-12-21T09:10:03.610Z 183ab43b-3bfe-4e58-8045-0f5028da72b0 called ask-supplier-now via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T09:10:06.166Z 183ab43b-3bfe-4e58-8045-0f5028da72b0 action ask-supplier-now {"action":"recheck"}
+INFO    2026-12-21T09:10:57.031Z 4feac2f2-7396-48f8-975f-67ba52d55681 called log-supplier-update via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T09:11:00.072Z 4feac2f2-7396-48f8-975f-67ba52d55681 read reply {"model":"claude-sonnet-5-5","ms":1421,"attempt":1,"usage":{"input_tokens":2290,"output_tokens":185},"statements":1,"needsHuman":false,"dropped":0}
+INFO    2026-12-21T09:11:00.715Z 4feac2f2-7396-48f8-975f-67ba52d55681 action log-supplier-update {"step":"readBack","changes":1}
+INFO    2026-12-21T09:13:40.384Z c8d8bd37-c0ca-47d2-ace5-e97ca2ebbe10 called ask-supplier-now via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T09:13:41.850Z c8d8bd37-c0ca-47d2-ace5-e97ca2ebbe10 action ask-supplier-now {"action":"recheck"}
+
+## 5. Earlier production checks on the first sample (SDL-60 to SDL-73), still valid
+- Take-over: the buyer replied to the supplier in the request's own thread (SDL-63). The comment trigger fired within 2 s and
+  Arrivals stepped back: it assigned the PO to the buyer and logged "<name> wrote to the supplier, so Arrivals stepped back".
+  Hand back in the panel cleared it. forge logs: 08:28:11 and 08:33:23 comment {"issueKey":"SDL-63","supplierSide":false,"public":true,...}
+- Ask now in the panel (SDL-64): reporter set to the supplier contact without notifications; the ask went out as the buyer with
+  the disclosure footer; next check two working days later.
+- Ask now on SDL-73 found that JSM moved the request back to Waiting for support 1.4 s after the ask. Cause: the buyer wasn't on
+  the project's service team, so JSM's rule treated their comment as a customer's. Setup and "Start the sample again" now add the
+  buyer to the team, and the admin page warns when they're missing (section 2).
+- The hourly run respects working hours: "hourly: outside working hours {"t":"2026-12-21","hour":3}" (08:14), hour 4 (09:14).
+
+## How to repeat
+Admin page: Jira settings > Apps > Arrivals setup > Start the sample again. Then open the hero PO (PO 4500018342 · Hollis Can Co.),
+Arrivals panel > Add supplier update > Phone call, paste the reply above, Add.
+MCP: node apps/tools/mcp-client/client.mjs https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6 call log-supplier-update '{"po":"4500018359","how":"phone","text":"..."}'
+REST checks: /rest/servicedeskapi/request/<key>/comment, /rest/servicedeskapi/request/<key>/sla, /rest/api/3/issue/<key>/changelog

@@ -1,16 +1,27 @@
 # BLOCKERS and human-only steps
 
-Human steps are collected here; each has exact instructions.
+Human steps are collected here; each has exact instructions. Nothing below blocks the build: the app, the proof and the submission kit are done without them.
 
-## Blocking browser checks now (human, 2026-12-21 06:50 UTC)
-- **The shared Safari window shows a bot check on every demo-site page** ("Let's confirm you are human", Begin button). It appeared when this thread opened SDL's SLA settings page. Not clicked: it's a human-verification step. Someone needs to solve it in that window. Until then, real-browser checks (SLA cleanup, Rovo chat proof) wait; the build carries on without the browser. Coordinator told.
+## 1. Outgoing mail is off on the demo site (site admin, before the mailbox check and the film)
+JSM sends no email from this site: SDL › Space settings › Notifications › Customer notifications says "We can't send customer notifications because Outgoing Mail is turned off". All ten customer notifications in SDL are already on. The switch is site-wide, so a thread must not flip it (other teams' projects on the shared site would start emailing their customers).
+- **Who:** the person who owns the shared demo site (coordinator to decide).
+- **How:** Jira settings (gear) › System › Outgoing mail › enable. Check first that no other project on the site has customers at real outside addresses.
+- **Needed for:** step 2 below and the film's beats 5 and 8 (the supplier's email and Tom's emailed reply). Without it, the film can show the supplier side with "Add supplier update" (phone call), which is already proven in production.
 
-## To verify (human, needs the site owner's mailbox)
-1. **What suppliers actually receive.** On the demo site, one sample supplier contact uses a plus-addressed variant of the site owner's email. After running "Ask now" on that supplier's PO, check that inbox for:
-   (a) JSM's "request created" email, (b) the Arrivals follow-up, (c) the sender name, (d) that replying to (b) appears on the request within a minute. Note anything odd in STATUS.md.
+## 2. To verify (human, needs the site owner's mailbox and step 1)
+1. **What suppliers actually receive.** One sample supplier contact can use a plus-addressed variant of the site owner's email (admin page › set up with "send sample emails to my inbox"). After **Ask now** on that supplier's PO, check that inbox for:
+   (a) whether JSM sends anything before the Arrivals email (Arrivals makes the contact the reporter with notifications off, so the first email should be the ask),
+   (b) the Arrivals follow-up, signed by the buyer with the "Sent by Arrivals for …" footer,
+   (c) the sender name JSM shows,
+   (d) that replying to (b) appears on the request within a minute, and that the Arrivals panel reads it.
+   Note anything odd in STATUS.md.
 
-## For the submission (human)
-- Record the video (script in the submission kit). One supplier reply is sent from the plus-addressed mailbox live.
-- Share the install link (Forge distribution page) and fill in Devpost.
-- Judges must switch on MCP tools for the app: admin.atlassian.com → Apps → Sites → (site) → Connected apps → Arrivals → View app details → "Expose tools to MCP-compatible apps" → Enable. This step is in the install instructions.
-- Optional: Marketplace listing submission (copy prepared in the kit).
+## 3. For the submission (human)
+- Record the video (`submission/DEMO-SCRIPT.md`, recording runbook). Start with admin page › **Start the sample again** so the dates are relative to the recording day.
+- Share the install link (developer console › Arrivals › Distribution) and fill in Devpost (`submission/DEVPOST.md`).
+- Judges must switch on MCP tools for the app themselves: admin.atlassian.com › Apps › Sites › (site) › Connected apps › Arrivals › View app details › "Expose tools to MCP-compatible apps" › Enable. This step is in `submission/JUDGE-INSTALL.md`. On our demo site it is on for the production install; a reinstall turns it off again (deploying a new version doesn't).
+- Optional: Marketplace listing submission (copy in `submission/DEVPOST.md`).
+
+## Resolved
+- 2026-12-21 06:50 UTC: the shared Safari window showed "Let's confirm you are human" on every demo-site page. A person cleared it; all later browser runs (production setup, panel, queue, Rovo) worked.
+- 2026-12-21 08:00 UTC: the production reinstall turned the MCP switch off; the coordinator turned it on again. Production MCP calls work (proof/mcp.txt).
