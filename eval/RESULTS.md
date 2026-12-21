@@ -20,3 +20,17 @@ Statistical honesty: 48/48 means the true error rate is probably below about 6% 
 reading is also read back to the supplier ("noted: …, reply if that's not right"), and every change can be undone in the Arrivals panel.
 
 Definitions are in README.md ("Scoring"). Per-case output: `results/<model>.json`.
+
+## Held-out check (phase 6)
+
+Run: 2026-12-21 06:56 UTC on `holdout.jsonl`: 24 new replies covering all 16 styles, written afterwards by a fresh agent (Codex) that saw only the label rules and the checker, never the prompt or the first 48 cases. The pipeline was unchanged except for one prompt sentence, added before this set existed ("a line the reply doesn't mention is not a reason to hand over").
+
+| Model | Cases correct | Harmful | Missed hand-off | Unneeded hand-off | Latency median / p90 | Tokens per reply |
+|---|---|---|---|---|---|---|
+| claude-sonnet-5-5 | 24/24 (100%) | 0 | 0 | 0 | 1.9 s / 3.4 s | 2,358 |
+| claude-haiku-5-5 | 16/24 (67%) | 1 | 0 | 7 | 1.2 s / 1.8 s | 2,415 |
+
+Sonnet held up on replies the prompt had never seen. Haiku again asked for the buyer on plain delays and splits (7 times), and read "mid Feb" as 11–20 Feb where the label rule says 11–19 Feb (`h06`, a window end one day off, counted as harmful because it changes a date).
+
+Combined: Sonnet 72/72 across both sets. By the rule of three, the true error rate is probably below about 4% (95%).
+Per-case output: `results/holdout-<model>.json`.

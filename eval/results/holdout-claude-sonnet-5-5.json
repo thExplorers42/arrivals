@@ -1,0 +1,1724 @@
+{
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "cases": 24,
+  "correct": 24,
+  "correctPct": "100%",
+  "harmful": 0,
+  "missedHandOff": 0,
+  "unneededHandOff": 0,
+  "errors": 0,
+  "medianMs": 1939,
+  "p90Ms": 3396,
+  "tokensPerCase": 2358,
+  "ranAt": "2026-12-21T06:56:14.025Z"
+ },
+ "results": [
+  {
+   "id": "h01",
+   "style": "terse",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 3396,
+   "usage": {
+    "input_tokens": 1974,
+    "output_tokens": 425
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "ready",
+      "date": "2027-01-04",
+      "date_words": "Mon",
+      "quote": "collect Mon after 2"
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "ready",
+        "date": "2027-01-04",
+        "window": null,
+        "tracking": null,
+        "quote": "collect Mon after 2",
+        "dateWords": "Mon"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h02",
+   "style": "as_requested",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok",
+    "20": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 1939,
+   "usage": {
+    "input_tokens": 2086,
+    "output_tokens": 225
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date": "2027-01-13",
+      "date_words": "as requested",
+      "quote": "Both printed tins confirmed as requested, each on its own requested date."
+     },
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "dock",
+      "date": "2027-01-15",
+      "date_words": "as requested",
+      "quote": "Both printed tins confirmed as requested, each on its own requested date."
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-01-13",
+        "window": null,
+        "tracking": null,
+        "quote": "Both printed tins confirmed as requested, each on its own requested date.",
+        "dateWords": "as requested"
+       }
+      ]
+     },
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-01-15",
+        "window": null,
+        "tracking": null,
+        "quote": "Both printed tins confirmed as requested, each on its own requested date.",
+        "dateWords": "as requested"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h03",
+   "style": "ship_vs_dock",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 2821,
+   "usage": {
+    "input_tokens": 2026,
+    "output_tokens": 314
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "ship",
+      "date": "2027-01-15",
+      "date_words": "Jan 15",
+      "quote": "AB-81 leaves our yard Jan 15"
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "ship",
+        "date": "2027-01-15",
+        "window": null,
+        "tracking": null,
+        "quote": "AB-81 leaves our yard Jan 15",
+        "dateWords": "Jan 15"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h04",
+   "style": "split",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok",
+    "20": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 2939,
+   "usage": {
+    "input_tokens": 2073,
+    "output_tokens": 514
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "qty": 1600,
+      "date": "2026-12-24",
+      "date_words": "24 Dec",
+      "quote": "On the bodies we can get 1,600 to your dock on 24 Dec"
+     },
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "qty": 800,
+      "date": "2026-12-30",
+      "date_words": "30 Dec",
+      "quote": "another 800 on 30 Dec"
+     },
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "qty": 2400,
+      "window_from": "2027-01-04",
+      "window_to": "2027-01-08",
+      "date_words": "the week after",
+      "quote": "the remainder the week after"
+     },
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "dock",
+      "date": "2026-12-24",
+      "date_words": "24 Dec",
+      "quote": "All the lids will be with you on 24 Dec."
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": 1600,
+        "kind": "dock",
+        "date": "2026-12-24",
+        "window": null,
+        "tracking": null,
+        "quote": "On the bodies we can get 1,600 to your dock on 24 Dec",
+        "dateWords": "24 Dec"
+       },
+       {
+        "qty": 800,
+        "kind": "dock",
+        "date": "2026-12-30",
+        "window": null,
+        "tracking": null,
+        "quote": "another 800 on 30 Dec",
+        "dateWords": "30 Dec"
+       },
+       {
+        "qty": 2400,
+        "kind": "dock",
+        "date": null,
+        "window": {
+         "from": "2027-01-04",
+         "to": "2027-01-08"
+        },
+        "tracking": null,
+        "quote": "the remainder the week after",
+        "dateWords": "the week after"
+       }
+      ]
+     },
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2026-12-24",
+        "window": null,
+        "tracking": null,
+        "quote": "All the lids will be with you on 24 Dec.",
+        "dateWords": "24 Dec"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h05",
+   "style": "no_date",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "20": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 1186,
+   "usage": {
+    "input_tokens": 2050,
+    "output_tokens": 143
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "none",
+      "date_words": "",
+      "quote": "I can’t commit to a delivery date for it yet"
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "none",
+        "date": null,
+        "window": null,
+        "tracking": null,
+        "quote": "I can’t commit to a delivery date for it yet",
+        "dateWords": ""
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h06",
+   "style": "window",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok",
+    "20": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 1517,
+   "usage": {
+    "input_tokens": 2040,
+    "output_tokens": 244
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date_words": "early Feb",
+      "window_from": "2027-02-01",
+      "window_to": "2027-02-10",
+      "quote": "Fine grade due at your works early Feb."
+     },
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "dock",
+      "date_words": "mid Feb",
+      "window_from": "2027-02-11",
+      "window_to": "2027-02-19",
+      "quote": "Coarse will be with you mid Feb, separate load."
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": null,
+        "window": {
+         "from": "2027-02-01",
+         "to": "2027-02-10"
+        },
+        "tracking": null,
+        "quote": "Fine grade due at your works early Feb.",
+        "dateWords": "early Feb"
+       }
+      ]
+     },
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": null,
+        "window": {
+         "from": "2027-02-11",
+         "to": "2027-02-19"
+        },
+        "tracking": null,
+        "quote": "Coarse will be with you mid Feb, separate load.",
+        "dateWords": "mid Feb"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h07",
+   "style": "forwarded_chain",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 2964,
+   "usage": {
+    "input_tokens": 2100,
+    "output_tokens": 362
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date": "2027-01-05",
+      "date_words": "5 Jan",
+      "quote": "Drums now booked in at your plant for 5 Jan."
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false,
+    "language": "en"
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-01-05",
+        "window": null,
+        "tracking": null,
+        "quote": "Drums now booked in at your plant for 5 Jan.",
+        "dateWords": "5 Jan"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "en"
+   }
+  },
+  {
+   "id": "h08",
+   "style": "revised_date",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 1287,
+   "usage": {
+    "input_tokens": 2010,
+    "output_tokens": 151
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "ship",
+      "date": "2027-01-27",
+      "date_words": "the 27th",
+      "quote": "New ship date is the 27th."
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "ship",
+        "date": "2027-01-27",
+        "window": null,
+        "tracking": null,
+        "quote": "New ship date is the 27th.",
+        "dateWords": "the 27th"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h09",
+   "style": "non_english",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok",
+    "20": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 3013,
+   "usage": {
+    "input_tokens": 2080,
+    "output_tokens": 416
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "ready",
+      "date_words": "KW 3",
+      "window_from": "2027-01-18",
+      "window_to": "2027-01-22",
+      "quote": "K17 steht nach den Betriebsferien in KW 3 zur Abholung bereit"
+     },
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "none",
+      "date_words": "",
+      "quote": "Für S40 haben wir noch keinen Termin"
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false,
+    "language": "de"
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "ready",
+        "date": null,
+        "window": {
+         "from": "2027-01-18",
+         "to": "2027-01-22"
+        },
+        "tracking": null,
+        "quote": "K17 steht nach den Betriebsferien in KW 3 zur Abholung bereit",
+        "dateWords": "KW 3"
+       }
+      ]
+     },
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "none",
+        "date": null,
+        "window": null,
+        "tracking": null,
+        "quote": "Für S40 haben wir noch keinen Termin",
+        "dateWords": ""
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "de"
+   }
+  },
+  {
+   "id": "h10",
+   "style": "shipped_tracking",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 1512,
+   "usage": {
+    "input_tokens": 2010,
+    "output_tokens": 226
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "shipped",
+      "date": "2027-01-13",
+      "date_words": "yesterday",
+      "quote": "the carrier picked it up yesterday on the late run",
+      "tracking": "BLu-00891-X7"
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false,
+    "language": "en"
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "shipped",
+        "date": "2027-01-13",
+        "window": null,
+        "tracking": "BLu-00891-X7",
+        "quote": "the carrier picked it up yesterday on the late run",
+        "dateWords": "yesterday"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "en"
+   }
+  },
+  {
+   "id": "h11",
+   "style": "change_or_question",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [
+    "Supplier asks whether the weighbridge is still accessed through gate 4 or if the driver should go round the back."
+   ],
+   "dropped": [],
+   "ms": 1700,
+   "usage": {
+    "input_tokens": 2020,
+    "output_tokens": 250
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date_words": "14 Jan",
+      "date": "2027-01-14",
+      "quote": "All 18 booked for delivery to you on 14 Jan.",
+      "qty": 18
+     }
+    ],
+    "needs_human": true,
+    "needs_human_reason": "Supplier asks whether the weighbridge is still accessed through gate 4 or if the driver should go round the back.",
+    "no_new_info": false,
+    "language": "en"
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-01-14",
+        "window": null,
+        "tracking": null,
+        "quote": "All 18 booked for delivery to you on 14 Jan.",
+        "dateWords": "14 Jan"
+       }
+      ]
+     }
+    },
+    "needsHuman": true,
+    "reasons": [
+     "Supplier asks whether the weighbridge is still accessed through gate 4 or if the driver should go round the back."
+    ],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "en"
+   }
+  },
+  {
+   "id": "h12",
+   "style": "cannot_supply",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok",
+    "20": "ok"
+   },
+   "reasons": [
+    "Supplier cancelled line 20 (oval lids) because the tool was scrapped and they can no longer supply it. The buyer must decide what to do."
+   ],
+   "dropped": [],
+   "ms": 1827,
+   "usage": {
+    "input_tokens": 2073,
+    "output_tokens": 272
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date_words": "on 20 Jan",
+      "date": "2027-01-20",
+      "quote": "The round lids will reach you on 20 Jan"
+     },
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "none",
+      "date_words": "",
+      "quote": "we can no longer supply item 20"
+     }
+    ],
+    "needs_human": true,
+    "needs_human_reason": "Supplier cancelled line 20 (oval lids) because the tool was scrapped and they can no longer supply it. The buyer must decide what to do.",
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-01-20",
+        "window": null,
+        "tracking": null,
+        "quote": "The round lids will reach you on 20 Jan",
+        "dateWords": "on 20 Jan"
+       }
+      ]
+     },
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "none",
+        "date": null,
+        "window": null,
+        "tracking": null,
+        "quote": "we can no longer supply item 20",
+        "dateWords": ""
+       }
+      ]
+     }
+    },
+    "needsHuman": true,
+    "reasons": [
+     "Supplier cancelled line 20 (oval lids) because the tool was scrapped and they can no longer supply it. The buyer must decide what to do."
+    ],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h13",
+   "style": "multi_line",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok",
+    "30": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 2790,
+   "usage": {
+    "input_tokens": 2111,
+    "output_tokens": 476
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "30"
+      ],
+      "kind": "ready",
+      "date": "2027-01-22",
+      "date_words": "Fri",
+      "quote": "Lid stickers ready for your van Fri"
+     },
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "ship",
+      "qty": 6250,
+      "date": "2027-01-21",
+      "date_words": "tomorrow",
+      "quote": "6,250 go out tomorrow"
+     },
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "ship",
+      "qty": 8750,
+      "date": "2027-01-26",
+      "date_words": "the 26th",
+      "quote": "the rest go out on the 26th"
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": 6250,
+        "kind": "ship",
+        "date": "2027-01-21",
+        "window": null,
+        "tracking": null,
+        "quote": "6,250 go out tomorrow",
+        "dateWords": "tomorrow"
+       },
+       {
+        "qty": 8750,
+        "kind": "ship",
+        "date": "2027-01-26",
+        "window": null,
+        "tracking": null,
+        "quote": "the rest go out on the 26th",
+        "dateWords": "the 26th"
+       }
+      ]
+     },
+     "30": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "ready",
+        "date": "2027-01-22",
+        "window": null,
+        "tracking": null,
+        "quote": "Lid stickers ready for your van Fri",
+        "dateWords": "Fri"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h14",
+   "style": "numeric_dates",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 1279,
+   "usage": {
+    "input_tokens": 1994,
+    "output_tokens": 158
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date_words": "02/03",
+      "date": "2027-02-03",
+      "quote": "VA-62 at your dock 02/03, first slot."
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-02-03",
+        "window": null,
+        "tracking": null,
+        "quote": "VA-62 at your dock 02/03, first slot.",
+        "dateWords": "02/03"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h15",
+   "style": "no_new_info",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {},
+   "reasons": [],
+   "dropped": [],
+   "ms": 1018,
+   "usage": {
+    "input_tokens": 1995,
+    "output_tokens": 99
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [],
+    "needs_human": false,
+    "no_new_info": true
+   },
+   "got": {
+    "lines": {},
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": true,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h16",
+   "style": "ambiguous",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "extra",
+    "20": "extra",
+    "30": "ok"
+   },
+   "reasons": [
+    "Supplier gave 2 Feb and 5 Feb for the two pail lines but doesn't know which is which (no item refs); unclear whether line 10 or line 20 arrives on which date."
+   ],
+   "dropped": [],
+   "ms": 4548,
+   "usage": {
+    "input_tokens": 2121,
+    "output_tokens": 628
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "30"
+      ],
+      "kind": "dock",
+      "date": "2027-02-01",
+      "date_words": "1 Feb",
+      "quote": "All the lids will be on site 1 Feb."
+     },
+     {
+      "lines": [
+       "10",
+       "20"
+      ],
+      "kind": "none",
+      "date_words": "",
+      "quote": "One of the two pail lines will be there 2 Feb and the other 5 Feb."
+     }
+    ],
+    "needs_human": true,
+    "needs_human_reason": "Supplier gave 2 Feb and 5 Feb for the two pail lines but doesn't know which is which (no item refs); unclear whether line 10 or line 20 arrives on which date.",
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "none",
+        "date": null,
+        "window": null,
+        "tracking": null,
+        "quote": "One of the two pail lines will be there 2 Feb and the other 5 Feb.",
+        "dateWords": ""
+       }
+      ]
+     },
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "none",
+        "date": null,
+        "window": null,
+        "tracking": null,
+        "quote": "One of the two pail lines will be there 2 Feb and the other 5 Feb.",
+        "dateWords": ""
+       }
+      ]
+     },
+     "30": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-02-01",
+        "window": null,
+        "tracking": null,
+        "quote": "All the lids will be on site 1 Feb.",
+        "dateWords": "1 Feb"
+       }
+      ]
+     }
+    },
+    "needsHuman": true,
+    "reasons": [
+     "Supplier gave 2 Feb and 5 Feb for the two pail lines but doesn't know which is which (no item refs); unclear whether line 10 or line 20 arrives on which date."
+    ],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h17",
+   "style": "numeric_dates",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 2380,
+   "usage": {
+    "input_tokens": 1995,
+    "output_tokens": 316
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date": "2027-03-02",
+      "date_words": "02/03",
+      "quote": "VA-62 at your dock 02/03, first slot."
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false,
+    "language": "en"
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-03-02",
+        "window": null,
+        "tracking": null,
+        "quote": "VA-62 at your dock 02/03, first slot.",
+        "dateWords": "02/03"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "en"
+   }
+  },
+  {
+   "id": "h18",
+   "style": "forwarded_chain",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "20": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 1385,
+   "usage": {
+    "input_tokens": 2159,
+    "output_tokens": 178
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "ship",
+      "date": "2027-01-18",
+      "date_words": "18 Jan",
+      "quote": "Those will now leave us on 18 Jan."
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false,
+    "language": "en"
+   },
+   "got": {
+    "lines": {
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "ship",
+        "date": "2027-01-18",
+        "window": null,
+        "tracking": null,
+        "quote": "Those will now leave us on 18 Jan.",
+        "dateWords": "18 Jan"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "en"
+   }
+  },
+  {
+   "id": "h19",
+   "style": "non_english",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 1554,
+   "usage": {
+    "input_tokens": 2054,
+    "output_tokens": 237
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date_words": "el 29/01",
+      "date": "2027-01-29",
+      "qty": 750,
+      "quote": "del blanco os entregamos 750 kg el 29/01"
+     },
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date_words": "el 03/02",
+      "date": "2027-02-03",
+      "qty": 1750,
+      "quote": "el resto el 03/02 en vuestra fábrica"
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": 750,
+        "kind": "dock",
+        "date": "2027-01-29",
+        "window": null,
+        "tracking": null,
+        "quote": "del blanco os entregamos 750 kg el 29/01",
+        "dateWords": "el 29/01"
+       },
+       {
+        "qty": 1750,
+        "kind": "dock",
+        "date": "2027-02-03",
+        "window": null,
+        "tracking": null,
+        "quote": "el resto el 03/02 en vuestra fábrica",
+        "dateWords": "el 03/02"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": null
+   }
+  },
+  {
+   "id": "h20",
+   "style": "non_english",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [
+    "Supplier asks us to confirm the dock number for the driver."
+   ],
+   "dropped": [],
+   "ms": 1463,
+   "usage": {
+    "input_tokens": 2032,
+    "output_tokens": 232
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date": "2027-02-09",
+      "date_words": "le 9 février",
+      "quote": "Les fûts seront chez vous le 9 février comme prévu."
+     }
+    ],
+    "needs_human": true,
+    "needs_human_reason": "Supplier asks us to confirm the dock number for the driver.",
+    "no_new_info": false,
+    "language": "fr"
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-02-09",
+        "window": null,
+        "tracking": null,
+        "quote": "Les fûts seront chez vous le 9 février comme prévu.",
+        "dateWords": "le 9 février"
+       }
+      ]
+     }
+    },
+    "needsHuman": true,
+    "reasons": [
+     "Supplier asks us to confirm the dock number for the driver."
+    ],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "fr"
+   }
+  },
+  {
+   "id": "h21",
+   "style": "change_or_question",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok",
+    "20": "ok"
+   },
+   "reasons": [
+    "Supplier proposes 150 kg drums instead of 200 kg for A45 (line 20) at same total weight; buyer must decide. No date yet for line 20."
+   ],
+   "dropped": [],
+   "ms": 1963,
+   "usage": {
+    "input_tokens": 2104,
+    "output_tokens": 312
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "dock",
+      "date": "2027-02-12",
+      "date_words": "il 12 febbraio",
+      "quote": "Confermiamo la consegna di A22 il 12 febbraio"
+     },
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "none",
+      "date_words": "",
+      "quote": "Per A45 non abbiamo ancora una data"
+     }
+    ],
+    "needs_human": true,
+    "needs_human_reason": "Supplier proposes 150 kg drums instead of 200 kg for A45 (line 20) at same total weight; buyer must decide. No date yet for line 20.",
+    "no_new_info": false,
+    "language": "it"
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "dock",
+        "date": "2027-02-12",
+        "window": null,
+        "tracking": null,
+        "quote": "Confermiamo la consegna di A22 il 12 febbraio",
+        "dateWords": "il 12 febbraio"
+       }
+      ]
+     },
+     "20": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "none",
+        "date": null,
+        "window": null,
+        "tracking": null,
+        "quote": "Per A45 non abbiamo ancora una data",
+        "dateWords": ""
+       }
+      ]
+     }
+    },
+    "needsHuman": true,
+    "reasons": [
+     "Supplier proposes 150 kg drums instead of 200 kg for A45 (line 20) at same total weight; buyer must decide. No date yet for line 20."
+    ],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "it"
+   }
+  },
+  {
+   "id": "h22",
+   "style": "multi_line",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "20": "ok",
+    "30": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 3578,
+   "usage": {
+    "input_tokens": 2141,
+    "output_tokens": 617
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "30"
+      ],
+      "kind": "ready",
+      "date": "2027-02-03",
+      "date_words": "3 lutego",
+      "quote": "Niebieskie pokrywy będą gotowe do odbioru 3 lutego"
+     },
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "ship",
+      "qty": 1800,
+      "date": "2027-02-01",
+      "date_words": "1 lutego",
+      "quote": "Z szarych wyślemy 1800 sztuk 1 lutego"
+     },
+     {
+      "lines": [
+       "20"
+      ],
+      "kind": "ship",
+      "qty": 3000,
+      "date": "2027-02-04",
+      "date_words": "4 lutego",
+      "quote": "pozostałe 3000 sztuk 4 lutego"
+     }
+    ],
+    "language": "pl",
+    "needs_human": false,
+    "no_new_info": false
+   },
+   "got": {
+    "lines": {
+     "20": {
+      "parts": [
+       {
+        "qty": 1800,
+        "kind": "ship",
+        "date": "2027-02-01",
+        "window": null,
+        "tracking": null,
+        "quote": "Z szarych wyślemy 1800 sztuk 1 lutego",
+        "dateWords": "1 lutego"
+       },
+       {
+        "qty": 3000,
+        "kind": "ship",
+        "date": "2027-02-04",
+        "window": null,
+        "tracking": null,
+        "quote": "pozostałe 3000 sztuk 4 lutego",
+        "dateWords": "4 lutego"
+       }
+      ]
+     },
+     "30": {
+      "parts": [
+       {
+        "qty": null,
+        "kind": "ready",
+        "date": "2027-02-03",
+        "window": null,
+        "tracking": null,
+        "quote": "Niebieskie pokrywy będą gotowe do odbioru 3 lutego",
+        "dateWords": "3 lutego"
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "pl"
+   }
+  },
+  {
+   "id": "h23",
+   "style": "shipped_tracking",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {
+    "10": "ok"
+   },
+   "reasons": [],
+   "dropped": [],
+   "ms": 2496,
+   "usage": {
+    "input_tokens": 2024,
+    "output_tokens": 395
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "shipped",
+      "qty": 960,
+      "date_words": "",
+      "quote": "De eerste 960 emmers zijn al verzonden (track & trace: VLK-004/62)",
+      "tracking": "VLK-004/62"
+     },
+     {
+      "lines": [
+       "10"
+      ],
+      "kind": "ship",
+      "qty": 480,
+      "date": "2027-02-08",
+      "date_words": "8 februari",
+      "quote": "De rest vertrekt op 8 februari"
+     }
+    ],
+    "needs_human": false,
+    "no_new_info": false,
+    "language": "nl"
+   },
+   "got": {
+    "lines": {
+     "10": {
+      "parts": [
+       {
+        "qty": 480,
+        "kind": "ship",
+        "date": "2027-02-08",
+        "window": null,
+        "tracking": null,
+        "quote": "De rest vertrekt op 8 februari",
+        "dateWords": "8 februari"
+       },
+       {
+        "qty": 960,
+        "kind": "shipped",
+        "date": null,
+        "window": null,
+        "tracking": "VLK-004/62",
+        "quote": "De eerste 960 emmers zijn al verzonden (track & trace: VLK-004/62)",
+        "dateWords": ""
+       }
+      ]
+     }
+    },
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": false,
+    "dropped": [],
+    "language": "nl"
+   }
+  },
+  {
+   "id": "h24",
+   "style": "no_new_info",
+   "correct": true,
+   "harmful": false,
+   "unneededHandOff": false,
+   "missedHandOff": false,
+   "lines": {},
+   "reasons": [],
+   "dropped": [],
+   "ms": 978,
+   "usage": {
+    "input_tokens": 2008,
+    "output_tokens": 120
+   },
+   "attempts": 1,
+   "error": null,
+   "raw": {
+    "statements": [],
+    "needs_human": false,
+    "no_new_info": true,
+    "language": "en"
+   },
+   "got": {
+    "lines": {},
+    "needsHuman": false,
+    "reasons": [],
+    "noNewInfo": true,
+    "dropped": [],
+    "language": "en"
+   }
+  }
+ ]
+}
