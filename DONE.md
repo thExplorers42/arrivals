@@ -1,13 +1,13 @@
 # DONE: Arrivals (supplier-deliveries)
 
-The definition of done in SHARED-BRIEF §7 is met, as of 21 Dec 2026, 10:00 UTC, and re-checked at 10:50 UTC after the final review's fixes, and at 11:30 UTC after the Forge LLM quota count and the Ask now refusal tests (below). The production build that judges install, **2.13.0**, is on the demo site. It runs the golden journey, and its Rovo agent and MCP tools work, with `forge logs` lines for each. The submission kit is drafted. What is left needs a person: see "Human steps left" below.
+The definition of done in SHARED-BRIEF §7 is met, as of 21 Dec 2026, 10:00 UTC, and re-checked at 10:50 UTC after the final review's fixes, at 11:30 UTC after the Forge LLM quota count and the Ask now refusal tests, and at 12:35 UTC after the ignoreSelf check (below). The production build that judges install, **2.14.0**, is on the demo site. It runs the golden journey, and its Rovo agent and MCP tools work, with `forge logs` lines for each. The submission kit is drafted. What is left needs a person: see "Human steps left" below.
 
 ## Definition of done, item by item
 
 | Item | Evidence |
 |---|---|
 | A fresh install on the demo site runs the golden journey without errors | `proof/golden-journey.txt` §1. Production was installed fresh at 07:42 UTC and set up from the admin page. The first run found a project-name clash, which was fixed in the next build; the second run finished setup in about 50 s. The journey then ran through the real panel; `forge logs` shows the reply read in 3.3 s. §2–3b repeat it on the restarted sample (SDL-74, 09:02), then run the second half: expedite, the supplier's good news, hand back. The last step was re-checked on 2.11.0 at 09:47 ("All 2 open lines expected before they're needed"). |
-| `forge lint` clean | "No issues found" for the development manifest and for the production manifest (`scripts/prod-manifest.sh`, swapped in and linted), at about 09:50 UTC, and again at 10:47 UTC. Every production deploy (2.8.0 to 2.13.0) also linted clean. |
+| `forge lint` clean | "No issues found" for the development manifest and for the production manifest (`scripts/prod-manifest.sh`, swapped in and linted), at about 09:50 UTC, and again at 10:47 UTC. Every production deploy (2.8.0 to 2.14.0) also linted clean. |
 | Every bonus target works, with proof in forge logs | **Best MCP (lead):** `proof/mcp.txt`. On production at 08:14, an outside client (OAuth 2.1) listed 6 tools and called the read tools. At 09:10–09:13 it called both write tools, logged as `called … via MCP or another client`. On 2.12.0 at 10:39 it read the supplier record (one median) and ran Ask now, logged as `action ask-supplier-now {"action":"recheck","by":"buyer","via":"mcp"}`. `proof/golden-journey.txt` §3b adds the MCP calls at 09:38 and 09:47. **Best Agents:** `proof/rovo-agent.txt`. On production at 08:13 UTC, Rovo chat answered "Will the tins for filling run FR-2201 make it?", logged as `called late-lines via Rovo agent`. The write action with Rovo's "Please review" card ran on the development build; on production the same write ran through MCP. |
 | UI pass complete | Panel, list and setup page in Jira, UI Kit with Atlassian Design System components. They were fixed for Jira's 320 px right column (DECISIONS.md 30–33). Five production screenshots are in `submission/screens/`. |
 | Submission kit drafted | See the next section. |
@@ -33,6 +33,7 @@ The definition of done in SHARED-BRIEF §7 is met, as of 21 Dec 2026, 10:00 UTC,
 | 09:45–09:56 | `npx -y @mermaid-js/mermaid-cli` on README, ARCHITECTURE and DEVPOST | All 7 diagrams render. This caught a ";" that broke the sequence diagram on GitHub; now fixed. |
 | 09:45–09:56 | `forge eligibility -e production` | "The version of your app [2.11.0] that's deployed to [production] is eligible for the Runs on Atlassian program." |
 | 10:39 | MCP client: `call supplier-record {"supplier":"Hollis"}`, `call ask-supplier-now {"po":"SDL-84"}` (2.12.0) | "Kept 3 of their last 9 promises; at the median their promises run 3 days late"; Ask now → `"reason":"Checked now by <the signed-in buyer> via an AI assistant"` (proof/mcp.txt) |
+| 12:00–12:35 | By hand in the shared browser: Start the sample again, Ask now on SDL-92, a public buyer reply, Hand back; deploy 2.14.0; Start the sample again; `forge logs` | The comment trigger ran only for the person's reply (12:03:19), never for Arrivals' own requests, notes, question or status moves; 37 of 37 tests pass; lint "No issues found", 2.14.0 eligible; new sample statuses as the live flow would leave them (proof/golden-journey.txt §6) |
 | 11:15–11:25 | `npm test`; `scripts/prod-manifest.sh --deploy` (2.13.0); MCP `call ask-supplier-now {"po":"SDL-84"}`; `forge logs` ("read reply" lines) | 36 of 36 pass (7 new: the Ask now refusal path and the quota handling, on the real code with Jira and Forge LLM stubbed); lint "No issues found", "[2.13.0] … is eligible for the Runs on Atlassian program"; the buyer's Ask now still works (`"by":"buyer","via":"mcp"`); today's 6 readings cost $0.0064–0.0098 each |
 | 10:45–10:48 | `cd app && npm test`; `forge lint` (both manifests); `forge eligibility -e production` | 29 of 29 pass; "No issues found" twice; "[2.12.0] … is eligible for the Runs on Atlassian program". The regenerated production manifest is identical to the one deployed as 2.12.0. |
 
@@ -43,12 +44,10 @@ Earlier measurements, with their own files:
 
 ## State of the demo site
 
-- **Production 2.13.0** is installed. The development install was removed.
+- **Production 2.14.0** is installed. The development install was removed.
 - The MCP switch is **on** for the production install. A reinstall turns it off, so don't reinstall.
-- The sample project **SDL** has been used for tests:
-  - SDL-74, the hero PO, went through the whole journey and is now on track.
-  - SDL-81 and SDL-84 have extra updates (SDL-84 also has the 10:39 Ask now check).
-  - **Before filming, run Jira settings › Apps › Arrivals setup › Start the sample again**, so the dates are relative to the recording day.
+- The sample project **SDL** is fresh: Start the sample again ran at 12:29 UTC on 21 Dec (SDL-102 to SDL-115; the hero is SDL-102, untouched).
+  - **On any other day, run Jira settings › Apps › Arrivals setup › Start the sample again before filming**, so the dates are relative to the recording day.
 - Only our keys were used: SDL, and SDL2 for scratch.
 
 ## Human steps left (exact steps in BLOCKERS.md)
@@ -67,6 +66,13 @@ Earlier measurements, with their own files:
 - Ask now (panel, Rovo, MCP) is limited to the buyer or the project's service team, writes from the person who asked, and the log names them.
 - Doc claims corrected: the Rovo write ran on the development build; the 48 labelled replies were written by an AI agent; sample dates are relative to the setup day; each bonus write-up quotes real `forge logs` lines.
 - Film: beat 3 now says "never had a supplier confirmation recorded", and beat 9b adds Claude Code calling `late-lines` through the MCP server.
+
+## The ignoreSelf check (SHARED-BRIEF update), 12:00–12:35 UTC
+
+- The comment trigger keeps `ignoreSelf`. Every Arrivals action does its own work: setup writes the PO state directly, and Ask now, expedite, and updates added in the panel, Rovo or MCP run their step inline. So the trigger only needs comments written by people.
+- Walked by hand on production: Start the sample again (14 requests), Ask now on a never-asked PO (a question posted as the buyer, status moved to Waiting for customer), then a public reply typed by the buyer. The trigger ran only for that reply (`comment {"issueKey":"SDL-92",…,"authorType":"atlassian"}`, 2 s later), and the PO went to the buyer. Hand back returned it. DECISIONS 51.
+- Found and fixed (2.14.0): new sample requests all started in Waiting for support. They now start where the live flow would leave them: 4 waiting for the supplier (including the hero), the received one resolved. Checked with another Start the sample again. DECISIONS 52.
+- Not testable here: a supplier's emailed reply (outgoing mail is off). It is a customer's comment, so `ignoreSelf` keeps it, and it goes through the same trigger and filter.
 
 ## Forge LLM quota (SHARED-BRIEF update), 11:00–11:30 UTC
 

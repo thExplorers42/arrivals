@@ -5,7 +5,7 @@ import { leadStats, slipStats, isReliable, quantile } from '../src/core/stats.js
 import { assessPO, assessLine, dockOf, expectPart } from '../src/core/plan.js';
 import { validateExtraction, quoteFound, checkDateWords, dayFactsIn, isoWeekMonday, buildUserPrompt, isBareWeekday } from '../src/core/extract.js';
 import { applyStatements, receive, undo } from '../src/core/apply.js';
-import { decide, afterReply, handOffQuote, handOffResolved } from '../src/core/rules.js';
+import { decide, afterReply, handOffQuote, handOffResolved, sampleStatus } from '../src/core/rules.js';
 import * as T from '../src/core/templates.js';
 
 const HOLLIS = { name: 'Hollis Can Co.', transitDays: 2, lead: { n: 1308, p20: 22.0, p50: 34.6, p80: 45.1 }, slip: { n: 9, late: 6, keptRate: 0.33, median: 3, p20: 0, p80: 5, medianLate: 3.5 } };
@@ -338,4 +338,20 @@ test('view: lateness says working days, and the supplier record uses the same me
   assert.equal(rec.usual, 'Usually delivers 36 days after the order (most in 22–49 days, last 200 orders)');
   // A supplier whose median promise is on time gets no "late" clause.
   assert.equal(supplierRecordText({ slip: { n: 5, late: 1, median: 0, medianLate: 2 } }).kept, 'Kept 4 of their last 5 promises');
+});
+
+test('sample: each sample request starts in the JSM status the live flow would have left', () => {
+  const line = (qty, received = 0) => ({ no: '10', qty, received });
+  // The hero: asked yesterday, no reply yet.
+  assert.equal(sampleStatus({ asked: '2026-12-18' }, [line(4000)]), 'waitingForSupplier');
+  // No reply after two reminders, handed to the buyer: the supplier still owes the answer.
+  assert.equal(sampleStatus({ asked: '2026-12-14', nudges: 2, handed: 'No reply' }, [line(960)]), 'waitingForSupplier');
+  // Replied, then a follow-up question went out the day after.
+  assert.equal(sampleStatus({ asked: '2026-12-16', reply: '2026-12-17', followUps: 1, lastAsked: '2026-12-18' }, [line(22000)]), 'waitingForSupplier');
+  // Replied and nothing asked since: with the team. Never asked: with the team.
+  assert.equal(sampleStatus({ asked: '2026-12-17', reply: '2026-12-18' }, [line(12000)]), null);
+  assert.equal(sampleStatus({}, [line(4)]), null);
+  // Everything received: resolved, whatever was asked.
+  assert.equal(sampleStatus({ asked: '2026-12-03', reply: '2026-12-04', received: '2026-12-15' }, [line(6000, 6000)]), 'resolved');
+  assert.equal(sampleStatus({ asked: '2026-12-03' }, [line(6000, 6000), line(10, 4)]), 'waitingForSupplier');
 });

@@ -168,3 +168,14 @@ export function handOffQuote(po, lines) {
   const late = flagged.flatMap((l) => (l.parts || []).filter((p) => p.risk === 'late' && p.quote).map((p) => p.quote));
   return late.at(-1) || (po.lines || []).flatMap((l) => (l.plan || []).map((p) => p.quote)).filter(Boolean).at(-1) || null;
 }
+
+/**
+ * The JSM status a sample PO's made-up history would have left behind, so a new sample looks like the live flow:
+ * a question the supplier hasn't answered yet waits for them, a PO received in full is resolved, and anything else
+ * stays with the team (null: no move).
+ */
+export function sampleStatus(state = {}, lines = []) {
+  if (lines.length && lines.every((l) => (l.received || 0) >= l.qty)) return 'resolved';
+  if (state.asked && (!state.reply || (state.lastAsked && state.lastAsked > state.reply))) return 'waitingForSupplier';
+  return null;
+}

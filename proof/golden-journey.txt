@@ -101,6 +101,36 @@ INFO    2026-12-21T09:13:41.850Z c8d8bd37-c0ca-47d2-ace5-e97ca2ebbe10 action ask
   buyer to the team, and the admin page warns when they're missing (section 2).
 - The hourly run respects working hours: "hourly: outside working hours {"t":"2026-12-21","hour":3}" (08:14), hour 4 (09:14).
 
+## 6. The ignoreSelf check, by hand in the browser (build 2.13.0, 12:00-12:05)
+The comment trigger has `ignoreSelf: true`, so Forge drops every event Arrivals causes itself. Each path where Arrivals
+creates or moves a request was walked by hand on production, then checked in `forge logs -e production`:
+- Start the sample again (admin page, the same setupPOs code as first setup), 12:00:34-12:02:10: 14 new requests,
+  SDL-88 to SDL-101, with their sample notes; the 3 Needs you POs assigned to the buyer (SDL-94, SDL-97, SDL-100).
+  The trigger ran for none of them, and nothing was read by Forge LLM: the sample state is written directly.
+- Ask now on SDL-92 (PO 4500018391, never asked), 12:02:48: Arrivals posted its first question as the buyer
+  (public comment by the buyer, 12:02:50) and moved the request from Waiting for support to Waiting for customer.
+  The trigger did not run, so Arrivals' own question, written as the buyer, was not mistaken for the buyer taking
+  over: the PO stayed with Arrivals (mode auto, log "Asked Northgate Labels for dates (sent as <the buyer>)").
+- The buyer then replied publicly by hand (Reply to customer, typed and saved), 12:03:17, on that request Arrivals had
+  just created and moved. The trigger ran 2 s later:
+  INFO    2026-12-21T12:03:19.339Z 44ff8153-e96a-4ba5-ad32-86fce5389889 comment {"issueKey":"SDL-92","supplierSide":false,"public":true,"authorType":"atlassian"}
+  The PO went to the buyer: panel "You're handling this PO", assigned to the buyer, log "<the buyer> wrote to the
+  supplier, so Arrivals stepped back". Hand back to Arrivals (panel, 12:04:07) returned it: mode auto, unassigned.
+- That trigger line is the only one in `forge logs -e production --since 30m` at 12:06 (11:36-12:06).
+Nothing Arrivals does needs the trigger. Setup writes the PO state directly; Ask now, expedite, and updates added in the
+panel, Rovo or MCP run the same code inline. A supplier's emailed reply is a customer's comment, not the app's, so
+ignoreSelf keeps it; it can't be sent on this site while outgoing mail is off (BLOCKERS §1).
+Found in the same check: every new sample request started in Waiting for support, even the hero, which Arrivals had
+"asked" and is waiting on. Build 2.14.0 moves the sample requests the way the live flow would have left them.
+Start the sample again by hand, 12:29:02-12:30:38, then the statuses over REST:
+  SDL-102 4500018342 (hero, asked, no reply)            Waiting for customer
+  SDL-108 4500018402 (2 reminders, no reply; Needs you) Waiting for customer, assigned to the buyer
+  SDL-110 4500018384 (follow-up question unanswered)    Waiting for customer
+  SDL-113 4500018371 (follow-up question unanswered)    Waiting for customer
+  SDL-104 4500018415 (received in full)                 Resolved
+  the other 9                                           Waiting for support (SDL-111, SDL-114 assigned: Needs you)
+No "transition failed" lines and no trigger runs in `forge logs` for that restart.
+
 ## How to repeat
 Admin page: Jira settings > Apps > Arrivals setup > Start the sample again. Then open the hero PO (PO 4500018342 · Hollis Can Co.),
 Arrivals panel > Add supplier update > Phone call, paste the reply above, Add.

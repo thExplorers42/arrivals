@@ -19,7 +19,7 @@ JSM sends no email from this site: SDL › Space settings › Notifications › 
 
 ## 3. For the submission (human)
 - Record the video (`submission/DEMO-SCRIPT.md`, recording runbook). Start with admin page › **Start the sample again** so the dates are relative to the recording day.
-- Share the install link (developer console › Arrivals › Distribution) for the **production** environment (2.13.0 is deployed and eligible for Runs on Atlassian). If the form asks what the app stores:
+- Share the install link (developer console › Arrivals › Distribution) for the **production** environment (2.14.0 is deployed and eligible for Runs on Atlassian). If the form asks what the app stores:
   - Atlassian account ids and display names: the buyer, and the supplier contacts (JSM customers).
   - The admin's own email address, only if they switch on "Send the sample supplier emails to my inbox".
   - Suppliers' words quoted from request comments.

@@ -2,11 +2,12 @@
 // "Delivery follow-up" request type, suppliers as JSM organizations + customers, and POs as requests.
 // Every step is idempotent, so the setup page can run it in small steps and re-run safely.
 import { route } from '@forge/api';
-import { JiraError, addComment, assign, rest, search, setReporter } from './jira.js';
+import { JiraError, addComment, assign, moveTo, rest, search, setReporter } from './jira.js';
 import { getSettings, getSupplier, listSuppliers, saveSettings, savePO, saveSupplier, today } from './store.js';
 import { SAMPLE_SUPPLIERS, realHistory, samplePOs, sampleSlips } from './sample.js';
 import { addDays, addWorkdays, fmt, todayIn } from './core/dates.js';
 import { addLog } from './core/apply.js';
+import { sampleStatus } from './core/rules.js';
 import * as T from './core/templates.js';
 
 export const REQUEST_TYPE_NAME = 'Delivery follow-up';
@@ -280,6 +281,15 @@ export async function setupPOs({ from = 0, count = 4 } = {}) {
       await assign(key, st.buyer.accountId).catch(() => null);
       await addComment(key, T.handOffNote({ reason: s.handed, quote: lines.flatMap((l) => l.plan.map((p) => p.quote)).filter(Boolean).at(-1), supplierName: sup.name, late: Boolean(s.late) }), { internal: true, marker: { kind: 'handOff' } });
       rec.agent = { ...rec.agent, needsYou: true, reason: s.handed, handedFor: `sample:${def.number}`, handedAt: t };
+    }
+    // Leave each request in the JSM status the live flow would have: waiting for the supplier after an unanswered
+    // question, resolved once everything arrived. In service projects only agents can move requests, so the buyer first.
+    const status = sampleStatus(s, lines);
+    if (status === 'waitingForSupplier') await moveTo(key, ['Waiting for customer'], [st.buyer.accountId, 'app']);
+    if (status === 'resolved') {
+      await moveTo(key, ['Resolved', 'Done', 'Closed'], [st.buyer.accountId, 'app']);
+      rec.agent = { ...rec.agent, doneAt: s.received || t };
+      rec = addLog(rec, { at: new Date().toISOString(), day: s.received || t, kind: 'done', by: 'Arrivals', text: 'All lines received (sample history)' });
     }
     await savePO(key, rec, { settings: st, supplier: sup });
     created.push(key);
