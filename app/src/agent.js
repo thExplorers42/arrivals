@@ -5,7 +5,7 @@ import { addComment, assign, getIssue, setReporter, transitionTo } from './jira.
 import { getSettings, getSupplier, learn, loadPO, recordUsage, savePO, supplierCtx, today, unlearn, usageToday, withLock } from './store.js';
 import { assessPO } from './core/plan.js';
 import { addLog, applyStatements, receive, undo as undoEntry } from './core/apply.js';
-import { afterReply, decide, isEmailAction } from './core/rules.js';
+import { afterReply, decide, handOffQuote, isEmailAction } from './core/rules.js';
 import * as T from './core/templates.js';
 import { fmt } from './core/dates.js';
 
@@ -70,8 +70,7 @@ async function execute(issueKey, po, d, env) {
     return out;
   }
   if (d.action === 'handToBuyer') {
-    const quote = (po.lines || []).flatMap((l) => (l.plan || []).map((p) => p.quote)).filter(Boolean).at(-1);
-    return handOff(issueKey, po, { reason: d.reason, key: d.key, quote }, env);
+    return handOff(issueKey, po, { reason: d.reason, key: d.key, quote: handOffQuote(po, d.lines) }, env);
   }
   if (d.action === 'done' && !po.agent?.doneAt) {
     await transitionTo(issueKey, ['Resolved', 'Done', 'Closed']).catch(() => null);
@@ -119,7 +118,7 @@ export async function handleSupplierText(issueKey, { text, source }) {
     const step = afterReply(ext, assessed, env.ctx);
     const auto = (next.agent?.mode || 'auto') === 'auto';
     if (step.action === 'handToBuyer' && !next.agent?.needsYou) {
-      const quote = changes.flatMap((c) => c.after.map((p) => p.quote)).filter(Boolean)[0] || ext.dropped[0]?.quote || String(text).slice(0, 160);
+      const quote = (step.lines?.length && handOffQuote(assessed, step.lines)) || changes.flatMap((c) => c.after.map((p) => p.quote)).filter(Boolean)[0] || ext.dropped[0]?.quote || String(text).slice(0, 160);
       let done = null;
       let handed = assessed;
       if (auto && step.alsoSend?.action === 'followUp') {

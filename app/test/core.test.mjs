@@ -5,7 +5,7 @@ import { leadStats, slipStats, isReliable, quantile } from '../src/core/stats.js
 import { assessPO, assessLine, dockOf } from '../src/core/plan.js';
 import { validateExtraction, quoteFound, checkDateWords, dayFactsIn, isoWeekMonday, buildUserPrompt } from '../src/core/extract.js';
 import { applyStatements, receive, undo } from '../src/core/apply.js';
-import { decide, afterReply } from '../src/core/rules.js';
+import { decide, afterReply, handOffQuote } from '../src/core/rules.js';
 import * as T from '../src/core/templates.js';
 
 const HOLLIS = { name: 'Hollis Can Co.', transitDays: 2, lead: { n: 1308, p20: 22.0, p50: 34.6, p80: 45.1 }, slip: { n: 9, late: 6, keptRate: 0.33, median: 3, p20: 0, p80: 5, medianLate: 3 } };
@@ -195,7 +195,7 @@ test('rules: lateness predicted only from history is asked about first, unless t
 test('rules: a late reply goes to the buyer, and the routine follow-up still goes out', () => {
   const po = PO();
   po.lines[0].need = '2027-01-04';
-  po.lines[0].plan = [{ qty: 2000, kind: 'ship', date: '2026-12-25' }, { qty: 2000, kind: 'ship', window: { from: '2026-12-28', to: '2027-01-01' } }];
+  po.lines[0].plan = [{ qty: 2000, kind: 'ship', date: '2026-12-25', quote: 'we can ship 2000 tins fri' }, { qty: 2000, kind: 'ship', window: { from: '2026-12-28', to: '2027-01-01' }, quote: 'rest the week after – waiting on coil' }];
   po.lines.push({ no: '20', description: '5 L lid', qty: 4000, uom: 'pcs', need: '2027-01-04', received: 0, plan: [] });
   po.agent = { mode: 'auto', lastAsked: '2026-12-18', lastReply: '2026-12-21', followUps: 0 };
   const c = ctx({ today: '2026-12-21', holidays: ['2026-12-25', '2027-01-01'] });
@@ -211,6 +211,8 @@ test('rules: a late reply goes to the buyer, and the routine follow-up still goe
   assert.equal(both.action, 'handToBuyer');
   assert.match(both.reason, /^Line 10 is expected after the need date: .*\. Also: unclear whether "the rest" includes the lids$/);
   assert.equal(both.key, step.key);
+  // The note quotes the words that made the line late, not the on-time half.
+  assert.equal(handOffQuote(a, step.lines), 'rest the week after – waiting on coil');
 });
 
 test('rules: after a reply, read back, follow up, or hand over', () => {

@@ -149,3 +149,10 @@ export function afterReply(ext, assessed, ctx) {
   }
   return { action: 'readBack', reason: 'Dates recorded' };
 }
+
+/** The supplier's words behind a hand-off: the quote on a late part of the flagged lines, else the latest quote. */
+export function handOffQuote(po, lines) {
+  const flagged = (po.lines || []).filter((l) => !lines?.length || lines.includes(l.no));
+  const late = flagged.flatMap((l) => (l.parts || []).filter((p) => p.risk === 'late' && p.quote).map((p) => p.quote));
+  return late.at(-1) || (po.lines || []).flatMap((l) => (l.plan || []).map((p) => p.quote)).filter(Boolean).at(-1) || null;
+}
