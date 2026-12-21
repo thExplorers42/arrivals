@@ -1,7 +1,7 @@
 import Resolver from '@forge/resolver';
 import { Queue } from '@forge/events';
 import { adfToText, myself, search } from './jira.js';
-import { getSettings, getSupplier, loadPO, reassess, saveSettings, today } from './store.js';
+import { getSettings, getSupplier, loadPO, markTourSeen, reassess, saveSettings, today, tourPending } from './store.js';
 import { addElsewhereReply, buyerDecision, buyerTookOver, handleSupplierText, runAgent } from './agent.js';
 import { resetSample, setupPOs, setupProject, setupSuppliers } from './setup.js';
 import { contextLabel, lozenge } from './view.js';
@@ -99,7 +99,14 @@ const me = async () => {
 };
 
 
-resolver.define('panel.load', async ({ context }) => panelPayload(issueKeyOf(context), context?.accountId));
+/** A screen's payload plus whether to open its first-run tour. */
+const withTour = async (screen, context, load) => {
+  const [data, tour] = await Promise.all([load, tourPending(context?.accountId, screen)]);
+  return { ...data, tour };
+};
+resolver.define('tour.seen', async ({ payload, context }) => ({ ok: await markTourSeen(context?.accountId, payload?.screen) }));
+
+resolver.define('panel.load', async ({ context }) => withTour('panel', context, panelPayload(issueKeyOf(context), context?.accountId)));
 
 resolver.define('panel.askNow', async ({ context }) => {
   const asker = await A.mayWriteToSupplier(await getSettings(), 'user');
@@ -122,9 +129,9 @@ resolver.define('panel.elsewhere', async ({ payload, context }) => {
 
 resolver.define('panel.expediteDraft', async ({ payload, context }) => expeditePayload(issueKeyOf(context), payload?.lineNo, await me()));
 
-resolver.define('queue.load', async ({ context }) => queuePayload({ as: 'user', projectKey: context?.extension?.project?.key || null, location: context?.extension?.location || null }));
+resolver.define('queue.load', async ({ context }) => withTour('list', context, queuePayload({ as: 'user', projectKey: context?.extension?.project?.key || null, location: context?.extension?.location || null })));
 
-resolver.define('admin.load', async () => adminPayload(await me()));
+resolver.define('admin.load', async ({ context }) => withTour('setup', context, adminPayload(await me())));
 
 resolver.define('import.preview', async ({ payload }) => previewImport({ text: String(payload?.text || ''), dateOrder: payload?.dateOrder || undefined, sample: Boolean(payload?.sample), user: await me() }));
 resolver.define('import.sample', async () => sampleReport());

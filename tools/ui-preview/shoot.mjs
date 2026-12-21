@@ -13,6 +13,16 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const require = createRequire(path.join(HERE, 'package.json'));
 const { chromium } = require('playwright-core');
 
+const FRAME = path.resolve(HERE, '../../app/static/timeline');
+import { loadFixtures } from '../../scripts/load-fixtures.mjs';
+const F = await loadFixtures(process.env.ARRIVALS_TODAY || undefined);
+const timelineOf = (doc, state) => {
+  const [screen, name] = state.split('+')[0].split(/-(.*)/);
+  if (screen === 'queue') return F.queue.timeline;
+  if (screen === 'delivery') return (F.panels[name] || F.panels[F.hero]).timeline;
+  return null;
+};
+
 const bundle = path.join(HERE, 'bundle.js');
 execFileSync(path.join(HERE, 'node_modules/.bin/esbuild'), [path.join(HERE, 'host.jsx'), '--bundle', '--format=iife', '--platform=browser',
   `--outfile=${bundle}`, '--define:process.env.NODE_ENV="production"', '--log-level=error', '--jsx=automatic', '--loader:.js=jsx'], { cwd: HERE, stdio: 'inherit' });
@@ -32,7 +42,17 @@ try {
       await page.evaluate((d) => { window.__DOC__ = d; }, doc);
       await page.addStyleTag({ path: bundle.replace(/\.js$/, '.css') });
       await page.addScriptTag({ path: bundle });
-      await page.waitForTimeout(1200);
+      // The real timeline bundle, with a stand-in bridge that hands it the data the screen would send.
+      const data = timelineOf(doc, state);
+      if (data && await page.$('#root-frame')) {
+        await page.evaluate(() => { document.getElementById('root').id = 'screen'; document.getElementById('root-frame').id = 'root'; });
+        await page.addStyleTag({ path: path.join(FRAME, 'timeline.css') });
+        await page.evaluate((d) => {
+          window.__bridge = { callBridge: async (cmd, a) => { if (cmd === 'on' && a.event === 'arrivals.timeline.data') setTimeout(() => a.callback(d), 0); return { unsubscribe() {} }; } };
+        }, data);
+        await page.addScriptTag({ path: path.join(FRAME, 'timeline.js') });
+      }
+      await page.waitForTimeout(900);
       const unmapped = await page.evaluate(() => [...document.querySelectorAll('[title^="unmapped"]')].map((e) => e.title));
       const file = path.join(SHOTS, `${state}@${size}.png`);
       await page.screenshot({ path: file, fullPage: !h });

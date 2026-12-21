@@ -99,7 +99,6 @@ export async function supplierRecord(payload) {
     promises: slip?.n ? { recorded: slip.n, late: slip.late, keptRate: slip.keptRate, medianDaysLate: slip.median > 0 ? Math.round(slip.median) : 0 } : null,
     inWords: (() => { const w = supplierRecordText({ ...(s.stats || {}), transitDays: s.transitDays }); return w ? [w.kept, w.usual].filter(Boolean) : []; })(),
     keepsPromises: reliable, recheckLeadWorkingDays: reliable ? st.policy?.recheckReliable ?? 3 : st.policy?.recheckUnreliable ?? 7,
-    dataNote: s.sample ? 'Sample supplier. Its order-to-receipt history is real (BPI Challenge 2019); its promise record is sample data.' : null,
   };
 }
 

@@ -140,6 +140,26 @@ export async function withLock(issueKey, fn, { waitMs = 15000 } = {}) {
   }
 }
 
+// ---------- first-run tour (which screens each person has seen it on) ----------
+export const TOUR_SCREENS = ['list', 'panel', 'setup'];
+
+/** True until this person has finished or skipped the tour on this screen. Storage trouble never opens it. */
+export async function tourPending(accountId, screen) {
+  if (!accountId || !TOUR_SCREENS.includes(screen)) return false;
+  try {
+    return !(await kvs.get(`tour:${accountId}`))?.[screen];
+  } catch (e) {
+    return false;
+  }
+}
+
+export async function markTourSeen(accountId, screen) {
+  if (!accountId || !TOUR_SCREENS.includes(screen)) return false;
+  const key = `tour:${accountId}`;
+  await kvs.set(key, { ...((await kvs.get(key)) || {}), [screen]: new Date().toISOString() });
+  return true;
+}
+
 // ---------- usage log (LLM tokens per day, for the rate limit and the setup page) ----------
 export async function recordUsage(usage) {
   const day = new Date().toISOString().slice(0, 10);

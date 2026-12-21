@@ -253,6 +253,8 @@ resources:
     path: src/frontend/queue.jsx
   - key: admin
     path: src/frontend/admin.jsx
+  - key: timeline
+    path: static/timeline
   - key: agent-prompt
     path: src/rovo
 permissions:

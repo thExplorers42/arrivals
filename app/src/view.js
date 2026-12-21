@@ -1,10 +1,12 @@
 // View models for the Arrivals panel, the Arrivals queue page and the collapsed lozenge.
 // The UI only renders what these return, so the wording lives in one place.
-import { fmt, fmtWindow, workdaysBetween } from './core/dates.js';
+import { fmt, fmtShort, fmtWindow, maxDate, mondayOf, workdaysBetween } from './core/dates.js';
 import { openQty } from './core/plan.js';
 
 const n = (x) => Number(x).toLocaleString('en-US');
 const plural = (k, one, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
+// Requests created before 2.15 carry this suffix in their stored activity.
+const clean = (text) => String(text || '').replace(/ \(sample history\)/g, '');
 
 export function lozenge(po) {
   const s = po.summary || {};
@@ -25,6 +27,8 @@ export function contextLabel(po, today) {
 }
 
 const RISK_LABEL = { late: 'Late', atRisk: 'At risk', unknown: 'No date', onTrack: 'On track', done: 'Received' };
+// The list's timeline shows the most urgent lines; the table under it has them all.
+const TIMELINE_ROWS = 7;
 const RISK_RANK = { late: 0, atRisk: 1, unknown: 2, onTrack: 3, done: 4 };
 const RISK_TYPE = { late: 'removed', atRisk: 'moved', unknown: 'default', onTrack: 'success', done: 'success' };
 
@@ -62,7 +66,10 @@ export function supplierRecordText(s) {
   // panel never shows two different "median" numbers for one supplier.
   const kept = slip.n ? `Kept ${slip.n - slip.late} of their last ${plural(slip.n, 'promise')}${slip.median > 0 ? `; at the median their promises run ${plural(Math.round(slip.median), 'day')} late` : ''}` : 'No promises on record yet';
   const usual = lead.n ? `Usually delivers ${Math.round(lead.p50)} days after the order (most in ${Math.round(lead.p20)}–${Math.round(lead.p80)} days, last ${n(lead.n)} orders)` : null;
-  return { kept, usual, reliable: s.reliable !== false, transitDays: s.transitDays };
+  return {
+    kept, usual, reliable: s.reliable !== false, transitDays: s.transitDays,
+    promises: slip.n ? { n: slip.n, kept: slip.n - slip.late, lateBy: slip.median > 0 ? Math.round(slip.median) : 0 } : null,
+  };
 }
 
 /** "Next: a reminder to Hollis Can Co. in the next hourly run" — the agent's next step in words. */
@@ -82,7 +89,38 @@ function nextStepText(next, name, today) {
   }
 }
 
-export function panelView(po, { settings, supplier, supplierRecord, today, next = null, viewer = null }) {
+/** Where the follow-up stands: 0 nothing asked, 1 asked, 2 replied, 3 every open line has a date, 4 received. */
+export function stageOf(po) {
+  const open = (po.lines || []).filter((l) => l.risk !== 'done');
+  if (!open.length) return 4;
+  if (open.every((l) => ['confirmed', 'shipped'].includes(l.state) || (l.state === 'partReceived' && l.parts?.length && l.parts.every((p) => p.dock)))) return 3;
+  const a = po.agent || {};
+  if (a.lastReply || open.some((l) => (l.plan || []).length)) return 2;
+  return a.lastAsked ? 1 : 0;
+}
+const STAGES = ['Ask', 'Reply', 'Date', 'Delivery'];
+export function stages(po) {
+  const at = stageOf(po);
+  return STAGES.map((label, i) => ({ id: label.toLowerCase(), label, percentageComplete: i < at ? 100 : 0, status: i < at ? 'visited' : i === at ? 'current' : 'unvisited' }));
+}
+
+/** One timeline row: ISO dates for drawing, and the words that go with them. */
+function timelineRow(l, today, { id, label, sub = null }) {
+  const docks = (l.parts || []).filter((p) => p.dock).map((p) => p.dock).sort();
+  const e = l.expected || {};
+  const status = l.risk === 'late' ? `${plural(l.daysLate, 'day')} late` : RISK_LABEL[l.risk] || '';
+  return {
+    id, label, sub, risk: l.risk, status, need: l.need, expected: e.date || null, low: e.low || null, high: e.high || null, promised: docks.at(-1) || null,
+    text: { need: fmt(l.need, today), expected: e.date ? fmt(e.date, today) : null, promised: docks.length ? fmt(docks.at(-1), today) : null, high: e.high && e.date && e.high > e.date ? fmt(e.high, today) : null },
+  };
+}
+export function poTimeline(po, today) {
+  const multi = (po.lines || []).length > 1;
+  const rows = (po.lines || []).filter((l) => l.risk !== 'done').map((l) => timelineRow(l, today, { id: l.no, label: multi ? `Line ${l.no} · ${l.description}` : l.description }));
+  return rows.length ? { today, rows } : null;
+}
+
+export function panelView(po, { settings, supplier, today, next = null, viewer = null }) {
   const s = po.summary || {};
   const a = po.agent || {};
   const open = (po.lines || []).filter((l) => l.risk !== 'done');
@@ -164,27 +202,44 @@ export function panelView(po, { settings, supplier, supplierRecord, today, next 
     primary: a.needsYou ? (lateLine ? 'expedite' : 'handle') : a.mode === 'buyer' ? 'handBack' : 'askNow',
   };
   const log = [...(po.log || [])].reverse().slice(0, 10).map((e) => ({
-    id: e.id, day: e.day ? fmt(e.day, today) : '', by: e.by, text: e.text, kind: e.kind, canUndo: Boolean(e.undo) && !e.undone && (e.kind === 'statement' || e.kind === 'receipt'), undone: Boolean(e.undone),
+    id: e.id, day: e.day ? fmt(e.day, today) : '', by: e.by, text: clean(e.text), kind: e.kind, canUndo: Boolean(e.undo) && !e.undone && (e.kind === 'statement' || e.kind === 'receipt'), undone: Boolean(e.undone),
   }));
   return {
     tracked: true, number: po.number, supplierName: po.supplierName, contactName: po.contact?.name || null, sample: Boolean(po.sample),
     headline, sub, summary: s.text, lozenge: lozenge(po), handler, lines, why: sharedWhy, actions, log,
-    supplier: supplierRecordText(supplier), bpi: supplierRecord?.bpiVendor ? { vendor: supplierRecord.bpiVendor, category: supplierRecord.category } : null,
+    supplier: supplierRecordText(supplier), stages: stages(po), timeline: poTimeline(po, today),
     lastReading: po.lastReading ? { ...po.lastReading, day: fmt(po.lastReading.at?.slice(0, 10), today) } : null,
     sendAs: settings?.sendAs || 'buyer', buyerName: po.buyer?.name || settings?.buyer?.name || null,
   };
+}
+
+/** Open lines by the week they're needed, stacked by status (weeks already past count in the current one). */
+export function byWeek(rows, today, max = 6) {
+  const now = mondayOf(today);
+  const weeks = new Map();
+  for (const r of rows) {
+    const w = maxDate(mondayOf(r.needIso), now);
+    if (!weeks.has(w)) weeks.set(w, { late: 0, atRisk: 0, onTrack: 0, unknown: 0 });
+    weeks.get(w)[r.riskKey] += 1;
+  }
+  const shown = [...weeks.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, max);
+  // Every week lists the same statuses in the same order (zeros too): the chart stacks in the order it first meets them.
+  const used = ['late', 'atRisk', 'onTrack', 'unknown'].filter((k) => shown.some(([, c]) => c[k]));
+  return shown.flatMap(([w, c]) => used.map((k) => ({ week: fmtShort(w), status: RISK_LABEL[k], lines: c[k] })));
 }
 
 export function queueRows(issues, { suppliers, today, assess = (po) => po }) {
   const byKey = Object.fromEntries((suppliers || []).map((s) => [s.key, s]));
   const rows = [];
   const pos = [];
+  const drawn = [];
   for (const i of issues) {
     const po = i.properties?.arrivals ? assess(i.properties.arrivals, byKey[i.properties.arrivals.supplierKey]) : null;
     if (!po) continue;
     const loz = lozenge(po);
     pos.push({ key: i.key, needsYou: Boolean(po.agent?.needsYou), risk: po.summary?.risk, mode: po.agent?.mode || 'auto' });
     for (const l of po.lines || []) {
+      if (l.risk !== 'done') drawn.push({ rank: `${RISK_RANK[l.risk] ?? 9}:${l.need}`, row: timelineRow(l, today, { id: `${i.key}-${l.no}`, label: po.supplierName, sub: l.description }), key: i.key });
       rows.push({
         key: i.key, po: po.number, supplier: po.supplierName, supplierKey: po.supplierKey, line: l.no, lines: po.lines.length,
         material: l.description, qty: `${n(l.qty)} ${l.uom || ''}`.trim(),
@@ -201,9 +256,14 @@ export function queueRows(issues, { suppliers, today, assess = (po) => po }) {
   }
   rows.sort((x, y) => (x.needIso < y.needIso ? -1 : x.needIso > y.needIso ? 1 : x.po.localeCompare(y.po)));
   const open = rows.filter((r) => r.riskKey !== 'done');
+  const urgent = drawn.sort((a, b) => (a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : 0)).slice(0, TIMELINE_ROWS).map((d) => ({ ...d.row, key: d.key }));
+  const lines = (k) => open.filter((r) => r.riskKey === k).length;
   return {
     rows,
+    timeline: urgent.length ? { today, rows: urgent, of: open.length } : null,
+    weeks: byWeek(open, today),
     counts: {
+      late: lines('late'), risk: lines('atRisk'), onTrack: lines('onTrack'), noDate: lines('unknown'), received: rows.length - open.length,
       needsYou: pos.filter((p) => p.needsYou).length,
       atRisk: open.filter((r) => r.riskKey === 'late' || r.riskKey === 'atRisk').length,
       open: open.length,

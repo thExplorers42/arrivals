@@ -43,6 +43,39 @@ style.textContent = [light, spacing, typography, shape].join('\n') + `
 document.head.appendChild(style);
 
 const noop = () => {};
+
+// Stand-ins: UI Kit draws ProgressTracker and the charts with packages that aren't public, so these only show the
+// layout and the numbers. The delivery timeline is the app's real component, loaded in an iframe-free div.
+function Tracker({ items }) {
+  return (
+    <div style={{ display: 'flex', width: '100%', padding: '4px 0' }}>
+      {items.map((i) => (
+        <div key={i.id} style={{ flex: 1, textAlign: 'center', fontSize: 12, color: i.status === 'current' ? 'var(--ds-text-selected)' : i.status === 'visited' ? 'var(--ds-text)' : 'var(--ds-text-subtlest)', fontWeight: i.status === 'current' ? 600 : 400 }}>
+          <div style={{ height: 8, margin: '0 1px 4px', borderRadius: 4, background: i.status === 'unvisited' ? 'var(--ds-background-neutral)' : 'var(--ds-background-brand-bold)' }} />{i.label}
+        </div>
+      ))}
+    </div>
+  );
+}
+function ChartStandIn({ p, horizontal }) {
+  const groups = [...new Set(p.data.map((d) => d[p.xAccessor]))];
+  const color = Object.fromEntries((p.colorPalette || []).map((c) => [c.key, c.value]));
+  const max = Math.max(...groups.map((g) => p.data.filter((d) => d[p.xAccessor] === g).reduce((a, d) => a + d[p.yAccessor], 0)));
+  return (
+    <div style={{ height: p.height, display: 'flex', flexDirection: horizontal ? 'column' : 'row', gap: 10, alignItems: 'stretch', fontSize: 12, color: 'var(--ds-text-subtle)' }}>
+      {groups.map((g) => (
+        <div key={g} style={{ flex: 1, display: 'flex', flexDirection: horizontal ? 'row' : 'column-reverse', gap: 2, alignItems: 'center' }}>
+          <span style={horizontal ? { width: 130 } : {}}>{g}</span>
+          {p.data.filter((d) => d[p.xAccessor] === g && d[p.yAccessor]).map((d) => {
+            const v = `${(d[p.yAccessor] / max) * 80}%`;
+            return <div key={d[p.colorAccessor]} style={{ background: color[d[p.colorAccessor]], borderRadius: 3, [horizontal ? 'width' : 'height']: v, [horizontal ? 'height' : 'width']: 20 }} />;
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const pick = (p, keys) => Object.fromEntries(keys.filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
 
 function textOf(node) {
@@ -122,7 +155,7 @@ function draw(node, key) {
     case 'Badge': return <Badge key={key} appearance={p.appearance}>{textOf(node)}</Badge>;
     case 'Code': return <Code key={key}>{textOf(node)}</Code>;
     case 'CodeBlock': return <CodeBlock key={key} text={p.text || ''} language={p.language || 'text'} showLineNumbers={p.showLineNumbers !== false} />;
-    case 'Tabs': return <Tabs key={key} id={p.id || 'tabs'}>{kids}</Tabs>;
+    case 'Tabs': return <Tabs key={key} id={p.id || 'tabs'} defaultSelected={p.selected ?? 0}>{kids}</Tabs>;
     case 'TabList': return <TabList key={key}>{kids}</TabList>;
     case 'Tab': return <Tab key={key}>{kids}</Tab>;
     case 'TabPanel': return <TabPanel key={key}><div style={{ paddingTop: 12, width: '100%' }}>{kids}</div></TabPanel>;
@@ -151,6 +184,10 @@ function draw(node, key) {
         {p.description ? <div style={{ font: 'var(--ds-font-body-small)', marginTop: 6 }}>{p.description}</div> : null}
       </div>
     );
+    case 'Frame': return <div key={key} id="root-frame" style={{ width: '100%' }} />;
+    case 'ProgressTracker': return <Tracker key={key} items={p.items} />;
+    case 'StackBarChart': return <ChartStandIn key={key} p={p} />;
+    case 'HorizontalStackBarChart': return <ChartStandIn key={key} p={p} horizontal />;
     case 'LinkButton': return <Button key={key} appearance={p.appearance} spacing={p.spacing} onClick={noop}>{kids}</Button>;
     case 'Tooltip': return <React.Fragment key={key}>{kids}</React.Fragment>;
     case 'ButtonGroup': return <ButtonGroup key={key} label={p.label}>{kids}</ButtonGroup>;

@@ -173,7 +173,7 @@ export async function createRequest({ serviceDeskId, requestTypeId, summary, des
 
 const n = (x) => Number(x).toLocaleString('en-US');
 export const poSummary = (number, supplierName) => `PO ${number} · ${supplierName}`;
-export function poDescription(po, today, sample) {
+export function poDescription(po, today) {
   const rows = po.lines.map((l) => `Line ${l.no}: ${n(l.qty)} ${l.uom} ${l.description}, needed ${fmt(l.need, today)}${l.neededFor ? ` for ${l.neededFor}` : ''}`);
   return [
     `Purchase order ${po.number} from ${po.supplierName}${po.orderDate ? `, ordered ${fmt(po.orderDate, today)}` : ''}.`,
@@ -181,7 +181,6 @@ export function poDescription(po, today, sample) {
     ...rows,
     '',
     'Arrivals follows up this PO with the supplier. Dates, the supplier record and history are in the Arrivals panel on the right.',
-    ...(sample ? ['', 'Sample data: the supplier, its contact, these lines and past promises are invented. The supplier\'s order-to-receipt history is real (BPI Challenge 2019, CC BY 4.0).'] : []),
   ].join('\n');
 }
 
@@ -251,10 +250,10 @@ export async function setupPOs({ from = 0, count = 4 } = {}) {
       method: 'POST', label: 'find PO', body: { jql: `project = "${st.projectKey}" AND arrivalsPO = "${def.number}"`, fields: ['summary'], maxResults: 1 },
     })).data?.issues?.[0];
     if (existing) { created.push(existing.key); continue; }
-    const key = await createRequest({ serviceDeskId: st.serviceDeskId, requestTypeId: st.requestTypeId, summary: poSummary(def.number, sup.name), description: poDescription(po, t, true) });
+    const key = await createRequest({ serviceDeskId: st.serviceDeskId, requestTypeId: st.requestTypeId, summary: poSummary(def.number, sup.name), description: poDescription(po, t) });
     const s = def.state || {};
     const lines = def.lines.map((l) => ({
-      ...l, received: l.received || 0, receipts: l.received ? [{ date: s.received, qty: l.received, by: 'Sample data' }] : [],
+      ...l, received: l.received || 0, receipts: l.received ? [{ date: s.received, qty: l.received, by: 'Goods receipt' }] : [],
       plan: (s.plan?.[l.no] || []).map((p) => ({ qty: p.qty ?? null, kind: p.kind, date: p.date || null, window: p.window || null, tracking: p.tracking || null, quote: p.quote || null, at: s.reply || t, source: { type: 'email', by: contact.name, sample: true } })),
     }));
     let rec = {
@@ -270,12 +269,12 @@ export async function setupPOs({ from = 0, count = 4 } = {}) {
       const firstDated = l.plan.find((p) => p.date || p.window);
       if (firstDated) l.firstPromise = { dock: addWorkdays(firstDated.date || firstDated.window.to, firstDated.kind === 'dock' ? 0 : sup.transitDays, st.holidays || []), at: s.reply || t };
     }
-    if (s.asked) rec = addLog(rec, { at: new Date().toISOString(), day: s.asked, kind: 'email', by: 'Arrivals', text: `Asked ${sup.name} for dates (sample history)` });
-    if (s.reply) rec = addLog(rec, { at: new Date().toISOString(), day: s.reply, kind: 'statement', by: contact.name, source: 'email', text: `Reply recorded (sample history)` });
+    if (s.asked) rec = addLog(rec, { at: new Date().toISOString(), day: s.asked, kind: 'email', by: 'Arrivals', text: `Asked ${sup.name} for dates` });
+    if (s.reply) rec = addLog(rec, { at: new Date().toISOString(), day: s.reply, kind: 'statement', by: contact.name, source: 'email', text: 'Reply recorded' });
     if (s.asked) await setReporter(key, contact.accountId);
     if (s.asked || s.reply) {
       const quotes = lines.flatMap((l) => l.plan.map((p) => p.quote)).filter(Boolean);
-      await addComment(key, T.agentNote(`Sample data: this PO starts part-way through. Arrivals asked ${sup.name} on ${fmt(s.asked, t)}${s.reply ? `, and ${contact.name} replied on ${fmt(s.reply, t)}${quotes.length ? `: "${quotes.join('" … "')}"` : ''}` : ', with no reply yet'}.`), { internal: true, marker: { kind: 'sample' } });
+      await addComment(key, T.agentNote(`Arrivals asked ${sup.name} for dates on ${fmt(s.asked, t)}${s.reply ? `, and ${contact.name} replied on ${fmt(s.reply, t)}${quotes.length ? `: "${quotes.join('" … "')}"` : ''}` : ', with no reply yet'}.`), { internal: true, marker: { kind: 'sample' } });
     }
     if (s.handed) {
       await assign(key, st.buyer.accountId).catch(() => null);
@@ -289,7 +288,7 @@ export async function setupPOs({ from = 0, count = 4 } = {}) {
     if (status === 'resolved') {
       await moveTo(key, ['Resolved', 'Done', 'Closed'], [st.buyer.accountId, 'app']);
       rec.agent = { ...rec.agent, doneAt: s.received || t };
-      rec = addLog(rec, { at: new Date().toISOString(), day: s.received || t, kind: 'done', by: 'Arrivals', text: 'All lines received (sample history)' });
+      rec = addLog(rec, { at: new Date().toISOString(), day: s.received || t, kind: 'done', by: 'Arrivals', text: 'All lines received' });
     }
     await savePO(key, rec, { settings: st, supplier: sup });
     created.push(key);

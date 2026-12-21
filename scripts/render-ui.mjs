@@ -13,48 +13,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { loadFixtures } from './load-fixtures.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const APP = path.join(ROOT, 'app');
 const OUT = path.join(ROOT, '.dev/ui');
-const CAP = path.join(OUT, 'captures');
 const ESBUILD = path.join(ROOT, 'tools/ui-preview/node_modules/.bin/esbuild');
 fs.mkdirSync(OUT, { recursive: true });
 
-// Real names from the demo site (the admin who ran setup) are replaced, so screenshots can be shared.
-const MASK = (process.env.ARRIVALS_MASK_NAMES || '').split(',').map((x) => x.trim()).filter(Boolean);
-const cap = (name) => {
-  const file = path.join(CAP, `${name}.json`);
-  if (!fs.existsSync(file)) return { error: `no capture ${name} (run scripts/capture-ui.sh)` };
-  let text = fs.readFileSync(file, 'utf8');
-  for (const n of MASK) {
-    text = text.split(n).join('Alex Morgan');
-    const first = n.split(' ')[0];
-    if (first && first.length > 2) text = text.split(first).join('Alex');
-  }
-  return JSON.parse(text);
-};
-
-const NOT_SET_UP_ADMIN = {
-  settings: {}, user: { accountId: 'u1', displayName: 'Alex Morgan', timeZone: 'America/New_York' }, desks: [], suppliers: [],
-  usage: { day: '2026-12-21', readings: 0 },
-};
+const F = await loadFixtures(process.env.ARRIVALS_TODAY || undefined);
 const FIXTURES = {
-  'delivery:hero': { 'panel.load': cap('panel-hero') },
-  'delivery:split': { 'panel.load': cap('panel-split'), 'panel.expediteDraft': cap('expedite-split') },
-  'delivery:question': { 'panel.load': cap('panel-question') },
-  'delivery:record': { 'panel.load': cap('panel-record') },
-  'delivery:shipped': { 'panel.load': cap('panel-shipped') },
-  'delivery:received': { 'panel.load': cap('panel-received') },
-  'delivery:new': { 'panel.load': cap('panel-new') },
-  'delivery:reliable': { 'panel.load': cap('panel-reliable') },
-  'delivery:phone': { 'panel.load': cap('panel-phone') },
+  ...Object.fromEntries(Object.entries(F.panels).map(([no, v]) => [`delivery:${no}`, { 'panel.load': v, 'panel.expediteDraft': F.draft }])),
+  'delivery:hero': { 'panel.load': F.panels[F.hero] },
+  'delivery:tour': { 'panel.load': { ...F.panels[F.hero], tour: true } },
   'delivery:untracked': { 'panel.load': { tracked: false } },
-  'queue:live': { 'queue.load': cap('queue') },
+  'queue:live': { 'queue.load': F.queue },
+  'queue:tour': { 'queue.load': { ...F.queue, tour: true } },
+  'queue:empty': { 'queue.load': { setup: true, rows: [], timeline: null, weeks: [], counts: { needsYou: 0, late: 0, risk: 0, onTrack: 0, handledByArrivals: 0 } } },
   'queue:not-set-up': { 'queue.load': { setup: false } },
-  'admin:set-up': { 'admin.load': cap('admin') },
-  'admin:not-set-up': { 'admin.load': NOT_SET_UP_ADMIN },
+  'admin:set-up': { 'admin.load': F.admin },
+  'admin:tour': { 'admin.load': { ...F.admin, tour: true } },
+  'admin:not-set-up': { 'admin.load': { ...F.admin, settings: null, suppliers: [], buyerAgent: null } },
 };
+for (const v of Object.values(FIXTURES)) v['tour.seen'] = { ok: true };
 
 function bundle(screen) {
   const outfile = path.join(OUT, `${screen}.cjs`);
@@ -97,6 +78,8 @@ async function render(screen, caseName, fixture, clicks = []) {
         if (!(data.functionKey in fixture)) return { error: `no fixture for ${data.functionKey}` };
         return JSON.parse(JSON.stringify(fixture[data.functionKey]));
       }
+      if (cmd === 'on') return { unsubscribe() {} };
+      if (cmd === 'emit') return undefined;
       if (cmd === 'getContext') {
         return { extension: { issue: { key: 'SDL-15' }, project: { key: 'SDL' } }, moduleKey: screen, timezone: 'America/New_York', locale: 'en-US', accountId: 'user' };
       }

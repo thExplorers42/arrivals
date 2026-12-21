@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ForgeReconciler, {
-  Button, Checkbox, DynamicTable, EmptyState, FilePicker, Inline, Link, List, ListItem, Lozenge, Modal, ModalBody,
-  ModalFooter, ModalHeader, ModalTitle, ModalTransition, ProgressBar, SectionMessage, Select, Spinner, Stack, Tab, TabList,
-  TabPanel, Tabs, Text, TextArea,
+  Box, Button, Checkbox, DynamicTable, EmptyState, FilePicker, Heading, Inline, Link, List, ListItem, Lozenge, Modal, ModalBody,
+  ModalFooter, ModalHeader, ModalTitle, ModalTransition, Pressable, ProgressBar, SectionMessage, Select, Spinner, Stack, StackBarChart, Tab, TabList,
+  TabPanel, Tabs, Text, TextArea, xcss,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, router } from '@forge/bridge';
 import { errorText } from './text.js';
+import { DeliveryTimeline } from './Timeline.jsx';
+import { STATUS_COLORS } from './status.js';
+import { Tour } from './Tour.jsx';
+import { LIST_TOUR } from './tours.jsx';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -148,14 +152,14 @@ function ImportModal({ onClose, canSample }) {
   const nothing = p && !p.newPOs.length && !p.changes.length && !(receiveMissing && p.missing.length);
   return (
     <Modal onClose={() => onClose(step === 'done')} width="large">
-      <ModalHeader><ModalTitle>Update from open-PO report</ModalTitle></ModalHeader>
+      <ModalHeader><ModalTitle>Import open orders</ModalTitle></ModalHeader>
       <ModalBody>
         <Stack space="space.200">
           {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
 
           {step === 'input' ? (
             <Stack space="space.150">
-              <Text>Paste the open-PO report from your ERP (rows copied from Excel work), or upload it as a CSV. Arrivals adds new POs, updates changed lines and records deliveries. Nothing changes until you confirm.</Text>
+              <Text>Upload or paste the open-PO report from your ERP. You review every change before it's applied.</Text>
               {preview && !preview.ok ? (
                 <SectionMessage appearance="warning" title="Some columns are missing">
                   <Text>Arrivals needs these columns: {preview.missing.join(', ')}. It found: {preview.found.join(', ') || 'none'}.</Text>
@@ -163,8 +167,8 @@ function ImportModal({ onClose, canSample }) {
               ) : null}
               <FilePicker label="Upload a CSV" description="CSV or tab-separated text, with a header row" onChange={onFile} />
               <TextArea value={text} onChange={(e) => { setText(e.target.value); setSample(false); }} placeholder={'Purchasing Document\tItem\tName of Vendor\tShort Text\tOrder Quantity\tOrder Unit\tDelivery date'} />
-              <Text size="small" color="color.text.subtle">Columns Arrivals understands: PO, item, supplier, description, quantity and delivery date (needed), plus unit, open quantity, order date, confirmed date and supplier email. SAP's ME2N labels work as they are. A supplier Arrivals doesn't know yet needs a supplier email.</Text>
-              {canSample ? <Inline><Button appearance="subtle" isDisabled={busy} onClick={useSample}>Use a sample report</Button></Inline> : null}
+              <Text size="small" color="color.text.subtle">Required columns: PO, item, supplier, description, quantity, delivery date. New suppliers also need an email. SAP ME2N exports work as they are.</Text>
+              {canSample ? <Inline><Button appearance="subtle" isDisabled={busy} onClick={useSample}>Use an example report</Button></Inline> : null}
             </Stack>
           ) : null}
 
@@ -257,20 +261,59 @@ function ImportModal({ onClose, canSample }) {
 }
 
 // ---------- page ----------
-const TABS = ['needsYou', 'atRisk', 'open', 'all'];
+const TABS = [
+  { key: 'needsYou', label: 'Needs you', empty: 'Nothing needs you', hint: 'POs that need a decision appear here.' },
+  { key: 'late', label: 'Late', empty: 'Nothing is late', hint: 'Lines expected after their need date appear here.' },
+  { key: 'atRisk', label: 'At risk', empty: 'Nothing is at risk', hint: 'Lines that could miss their need date appear here.' },
+  { key: 'onTrack', label: 'On track', empty: 'Nothing is on track yet', hint: 'Lines expected in time appear here.' },
+  { key: 'open', label: 'All open', empty: 'No open orders', hint: 'Import the open-PO report from your ERP to start.' },
+  { key: 'received', label: 'Received', empty: 'Nothing received yet', hint: 'Lines move here when they arrive.' },
+];
+const tabIndex = (key) => TABS.findIndex((t) => t.key === key);
+
+const tile = {
+  borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', paddingBlock: 'space.150', paddingInline: 'space.200',
+  width: '100%', textAlign: 'left',
+};
+const tileIdle = xcss({ ...tile, borderColor: 'color.border', backgroundColor: 'elevation.surface', ':hover': { backgroundColor: 'elevation.surface.hovered' } });
+const tileOn = xcss({ ...tile, borderColor: 'color.border.selected', backgroundColor: 'color.background.selected' });
+const grow = xcss({ flexGrow: '1', width: '20%', minWidth: '140px' });
+const wide = xcss({ flexGrow: '3', width: '60%', minWidth: '320px' });
+const side = xcss({ flexGrow: '1', width: '28%', minWidth: '260px' });
+const tabBody = xcss({ paddingBlockStart: 'space.100', width: '100%' });
+
+function CountTile({ label, count, unit, lozenge, isSelected, onClick }) {
+  return (
+    <Box xcss={grow}>
+      <Pressable xcss={isSelected ? tileOn : tileIdle} onClick={onClick}>
+        <Stack space="space.075" alignInline="start">
+          <Lozenge appearance={lozenge}>{label}</Lozenge>
+          <Inline space="space.075" alignBlock="baseline">
+            <Heading size="large" as="span">{String(count)}</Heading>
+            <Text color="color.text.subtle">{unit}</Text>
+          </Inline>
+        </Stack>
+      </Pressable>
+    </Box>
+  );
+}
 
 function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState(0);
   const [importing, setImporting] = useState(false);
+  const [touring, setTouring] = useState(false);
 
-  const load = async (pickTab) => {
+  const load = async (first) => {
     setError(null);
     try {
       const d = await invoke('queue.load');
       setData(d);
-      if (pickTab && d?.counts) setTab(d.counts.needsYou ? 0 : d.counts.atRisk ? 1 : 2);
+      if (first && d?.counts) {
+        setTab(tabIndex(d.counts.needsYou ? 'needsYou' : d.counts.late ? 'late' : d.counts.risk ? 'atRisk' : 'open'));
+        if (d.tour) setTouring(true);
+      }
     } catch (e) {
       setError(errorText(e));
     }
@@ -279,67 +322,100 @@ function App() {
 
   const lists = useMemo(() => {
     const rows = data?.rows || [];
+    const of = (k) => lineRows(rows.filter((r) => r.riskKey === k));
     return {
-      needsYou: needsRows(rows),
-      atRisk: lineRows(rows.filter((r) => r.riskKey === 'late' || r.riskKey === 'atRisk')),
+      needsYou: needsRows(rows), late: of('late'), atRisk: of('atRisk'), onTrack: of('onTrack'), received: of('done'),
       open: lineRows(rows.filter((r) => r.riskKey !== 'done')),
-      all: lineRows(rows),
     };
   }, [data]);
 
   if (error) return <SectionMessage appearance="error" title="Couldn't load Arrivals"><Text>{error}</Text></SectionMessage>;
   if (!data) return <Spinner label="Loading open purchase orders" />;
   if (!data.setup) {
-    return <EmptyState header="Arrivals isn't set up yet" description="A Jira admin can set it up in Jira settings › Apps › Arrivals setup. With the sample project it takes about a minute." />;
+    return <EmptyState header="Set up Arrivals" description="A Jira admin connects a service project in Jira settings › Apps › Arrivals setup. Open orders then appear here." />;
   }
   if (data.elsewhere) {
     return (
       <Stack space="space.100" alignInline="center">
-        <EmptyState header={`Arrivals follows up purchase orders in ${data.elsewhere.name}`} description="This service project has none. The open-order list is in that project's sidebar." />
-        <Link href={data.elsewhere.href}>Open the list in {data.elsewhere.name}</Link>
+        <EmptyState header={`Open orders are in ${data.elsewhere.name}`} description="Arrivals follows up purchase orders in that service project." />
+        <Link href={data.elsewhere.href}>Go to {data.elsewhere.name}</Link>
       </Stack>
     );
   }
   const c = data.counts;
-  const labels = [`Needs you (${c.needsYou})`, `At risk (${c.atRisk})`, `All open (${c.open})`, 'All'];
+  const show = (key) => () => setTab(tabIndex(key));
+  const on = (key) => TABS[tab]?.key === key;
+  const importModal = (
+    <ModalTransition>
+      {importing ? <ImportModal canSample={Boolean(data.sample)} onClose={(changed) => { setImporting(false); if (changed) load(false); }} /> : null}
+    </ModalTransition>
+  );
+  const tour = <Tour screen="list" steps={LIST_TOUR} isOpen={touring} onClose={() => setTouring(false)} />;
+  if (!data.rows.length) {
+    return (
+      <Stack space="space.200">
+        <EmptyState header="Import your open orders" description="Add the open-PO report from your ERP. Arrivals asks each supplier for delivery dates and shows what's late here." />
+        <Inline alignInline="center"><Button appearance="primary" onClick={() => setImporting(true)}>Import orders</Button></Inline>
+        {importModal}{tour}
+      </Stack>
+    );
+  }
 
   return (
     <Stack space="space.300">
       <Inline spread="space-between" alignBlock="center" space="space.200">
-        <Text>
-          {c.needsYou ? `${plural(c.needsYou, 'PO needs', 'POs need')} you. ` : 'Nothing needs you. '}
-          Arrivals is following up {plural(c.handledByArrivals, 'PO')} with suppliers.
-          {c.atRisk ? ` ${plural(c.atRisk, 'open line is', 'open lines are')} late or at risk.` : ''}
-        </Text>
+        <Text color="color.text.subtle">{plural(c.handledByArrivals, 'PO')} followed up automatically</Text>
         <Inline space="space.100">
-          <Button onClick={() => setImporting(true)}>Update from open-PO report</Button>
-          <Button appearance="subtle" onClick={() => load(false)}>Refresh</Button>
+          <Button appearance="subtle" onClick={() => setTouring(true)}>Take the tour</Button>
+          <Button onClick={() => load(false)}>Refresh</Button>
+          <Button appearance="primary" onClick={() => setImporting(true)}>Import orders</Button>
         </Inline>
       </Inline>
 
+      <Inline space="space.150" rowSpace="space.150" shouldWrap>
+        <CountTile label="Needs you" lozenge="new" count={c.needsYou} unit={c.needsYou === 1 ? 'PO' : 'POs'} isSelected={on('needsYou')} onClick={show('needsYou')} />
+        <CountTile label="Late" lozenge="removed" count={c.late} unit={c.late === 1 ? 'line' : 'lines'} isSelected={on('late')} onClick={show('late')} />
+        <CountTile label="At risk" lozenge="moved" count={c.risk} unit={c.risk === 1 ? 'line' : 'lines'} isSelected={on('atRisk')} onClick={show('atRisk')} />
+        <CountTile label="On track" lozenge="success" count={c.onTrack} unit={c.onTrack === 1 ? 'line' : 'lines'} isSelected={on('onTrack')} onClick={show('onTrack')} />
+      </Inline>
+
+      {data.timeline ? (
+        <Inline space="space.400" rowSpace="space.300" shouldWrap alignBlock="start">
+          <Box xcss={wide}>
+            <Stack space="space.100">
+              <Heading size="small">Most urgent deliveries</Heading>
+              <DeliveryTimeline data={data.timeline} onOpen={(key) => router.navigate(`/browse/${key}`)} />
+            </Stack>
+          </Box>
+          <Box xcss={side}>
+            <Stack space="space.100">
+              <Heading size="small">Open lines by week needed</Heading>
+              <StackBarChart data={data.weeks} xAccessor="week" yAccessor="lines" colorAccessor="status" colorPalette={STATUS_COLORS} height={300} showBorder={false} hideMenu />
+            </Stack>
+          </Box>
+        </Inline>
+      ) : null}
+
       <Tabs id="arrivals-tabs" selected={tab} onChange={(i) => setTab(i)}>
         <TabList>
-          {labels.map((l) => <Tab key={l}>{l}</Tab>)}
+          {TABS.map((t) => <Tab key={t.key}>{t.label}</Tab>)}
         </TabList>
         {TABS.map((t) => (
-          <TabPanel key={t}>
-            <Stack space="space.150">
+          <TabPanel key={t.key}>
+            <Box xcss={tabBody}>
               <DynamicTable
-                head={t === 'needsYou' ? NEEDS_HEAD : LINE_HEAD}
-                rows={lists[t]}
+                head={t.key === 'needsYou' ? NEEDS_HEAD : LINE_HEAD}
+                rows={lists[t.key]}
                 rowsPerPage={25}
-                emptyView={<Text color="color.text.subtle">{t === 'needsYou' ? `Nothing needs you right now. Arrivals is following up ${plural(c.handledByArrivals, 'PO')} with suppliers.` : t === 'atRisk' ? 'No open line is late or at risk.' : 'No lines here.'}</Text>}
+                emptyView={<EmptyState header={t.empty} description={t.hint} />}
               />
-            </Stack>
+            </Box>
           </TabPanel>
         ))}
       </Tabs>
 
-      <Text size="small" color="color.text.subtle">Needed: the date the line must be at your dock. Promised: the supplier's own words, as a dock date. Expected: the promise adjusted by how this supplier has kept past promises, or their usual lead time when there's no promise yet.</Text>
-
-      <ModalTransition>
-        {importing ? <ImportModal canSample={Boolean(data.sample)} onClose={(changed) => { setImporting(false); if (changed) load(false); }} /> : null}
-      </ModalTransition>
+      {importModal}
+      {tour}
     </Stack>
   );
 }

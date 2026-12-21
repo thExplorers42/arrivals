@@ -1,15 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box, Button, DatePicker, Heading, Inline, Label, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader,
-  ModalTitle, ModalTransition, SectionMessage, Select, Spinner, Stack, Strong, Text, TextArea, Textfield, xcss,
+  ModalTitle, ModalTransition, ProgressBar, ProgressTracker, SectionMessage, Select, Spinner, Stack, Strong, Tab, TabList,
+  TabPanel, Tabs, Text, TextArea, Textfield, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { errorText } from './text.js';
+import { DeliveryTimeline } from './Timeline.jsx';
+import { Tour } from './Tour.jsx';
+import { PANEL_TOUR } from './tours.jsx';
 
 // The Arrivals panel sits in the request's narrow right-hand column (about 320 px), so everything
 // stacks: no side-by-side label columns, short lozenges, one primary button at most.
 const card = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', padding: 'space.150' });
 const needsYouCard = xcss({ backgroundColor: 'color.background.discovery', borderRadius: 'border.radius', padding: 'space.150' });
+const factLabel = xcss({ minWidth: '72px' });
+const factValue = xcss({ flexGrow: '1' });
+const tabBody = xcss({ paddingBlockStart: 'space.150', width: '100%' });
 const quoteBox = xcss({ borderLeftColor: 'color.border.bold', borderLeftStyle: 'solid', borderLeftWidth: 'border.width.outline', paddingLeft: 'space.100' });
 
 const HOW = [
@@ -18,8 +25,6 @@ const HOW = [
   { label: 'Text or chat message', value: 'text' },
   { label: 'In person', value: 'meeting' },
 ];
-
-const MODEL_NAMES = { 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
 
 function Quote({ q }) {
   const by = [q.by, q.how && q.how !== 'email' ? `by ${q.how}` : null, q.day].filter(Boolean).join(', ');
@@ -30,19 +35,30 @@ function Quote({ q }) {
   );
 }
 
+function Fact({ label, children }) {
+  return (
+    <Inline space="space.100" alignBlock="start">
+      <Box xcss={factLabel}><Text color="color.text.subtle">{label}</Text></Box>
+      <Box xcss={factValue}><Text>{children}</Text></Box>
+    </Inline>
+  );
+}
+
 function LineBlock({ line, multi }) {
   return (
     <Box xcss={card}>
-      <Stack space="space.075">
+      <Stack space="space.100">
         <Inline spread="space-between" alignBlock="center" space="space.100">
           <Text weight="semibold">{multi ? `Line ${line.no} · ` : ''}{line.qty}</Text>
           <Lozenge appearance={line.risk.type}>{line.risk.label}</Lozenge>
         </Inline>
         <Text>{line.description}</Text>
-        <Text>Needed: <Strong>{line.need}</Strong>{line.neededFor ? ` for ${line.neededFor}` : ''}</Text>
-        {line.state === 'received' ? null : <Text>Promised: <Strong>{line.promised}</Strong></Text>}
-        {line.state === 'received' ? null : <Text>Expected: <Strong>{line.expected}</Strong>{line.upTo ? `, up to ${line.upTo}` : ''}</Text>}
-        {line.received ? <Text>{line.received}</Text> : null}
+        <Stack space="space.050">
+          <Fact label="Needed"><Strong>{line.need}</Strong>{line.neededFor ? ` for ${line.neededFor}` : ''}</Fact>
+          {line.state === 'received' ? null : <Fact label="Promised"><Strong>{line.promised}</Strong></Fact>}
+          {line.state === 'received' ? null : <Fact label="Expected"><Strong>{line.expected}</Strong>{line.upTo ? `, up to ${line.upTo}` : ''}</Fact>}
+          {line.received ? <Fact label="Received">{line.received}</Fact> : null}
+        </Stack>
         {line.quotes.map((q, i) => <Quote key={i} q={q} />)}
         {line.why.map((w, i) => <Text key={i} size="small" color="color.text.subtle">{w}</Text>)}
         {line.slips > 1 ? <Text size="small" color="color.text.warning">The supplier has moved this date {line.slips} times.</Text> : null}
@@ -51,8 +67,29 @@ function LineBlock({ line, multi }) {
   );
 }
 
+function SupplierRecord({ view }) {
+  const p = view.supplier?.promises;
+  return (
+    <Stack space="space.100">
+      <Stack space="space.0">
+        <Text weight="semibold">{view.supplierName}</Text>
+        {view.contactName ? <Text size="small" color="color.text.subtle">{view.contactName}</Text> : null}
+      </Stack>
+      {p ? (
+        <Stack space="space.075">
+          <Text>{p.kept} of {p.n} promises kept</Text>
+          <ProgressBar value={p.kept / p.n} appearance={view.supplier.reliable ? 'success' : 'default'} ariaLabel={`${p.kept} of ${p.n} promises kept`} />
+          {p.lateBy ? <Text size="small" color="color.text.subtle">Typically {p.lateBy} {p.lateBy === 1 ? 'day' : 'days'} late</Text> : null}
+        </Stack>
+      ) : <Text color="color.text.subtle">Promises appear here after the first delivery.</Text>}
+      {view.supplier?.usual ? <Text size="small">{view.supplier.usual}</Text> : null}
+    </Stack>
+  );
+}
+
 function App() {
   const [view, setView] = useState(null);
+  const [touring, setTouring] = useState(false);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -75,7 +112,7 @@ function App() {
     }
   };
 
-  useEffect(() => { run('load', () => invoke('panel.load')); }, []);
+  useEffect(() => { run('load', () => invoke('panel.load')).then((v) => { if (v?.tour && v.tracked) setTouring(true); }); }, []);
 
   if (!view) return error ? <SectionMessage appearance="error" title="Couldn't load delivery dates"><Text>{error}</Text></SectionMessage> : <Spinner label="Loading delivery dates" />;
   if (!view.tracked) return <Text color="color.text.subtle">Arrivals isn't tracking this request.</Text>;
@@ -125,6 +162,9 @@ function App() {
         {view.sub ? <Text color="color.text.subtle">{view.sub}</Text> : null}
       </Stack>
 
+      {view.timeline ? <DeliveryTimeline data={view.timeline} /> : null}
+      <ProgressTracker items={view.stages} spacing="compact" animated={false} label="Follow-up progress" />
+
       {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
       {notice ? <SectionMessage appearance="success"><Text>{notice}</Text></SectionMessage> : null}
 
@@ -139,11 +179,6 @@ function App() {
         </Stack>
       </Box>
 
-      <Stack space="space.100">
-        {view.lines.map((l) => <LineBlock key={l.no} line={l} multi={multi} />)}
-        {view.why?.length ? view.why.map((w, i) => <Text key={i} size="small" color="color.text.subtle">{w}</Text>) : null}
-      </Stack>
-
       <Inline space="space.100" rowSpace="space.100" shouldWrap>
         <Button onClick={() => { setText(''); setModal('elsewhere'); }}>Add supplier update</Button>
         {view.lines.some((l) => l.open > 0) ? (
@@ -151,42 +186,55 @@ function App() {
         ) : null}
       </Inline>
 
-      {view.supplier ? (
-        <Stack space="space.050">
-          <Text weight="semibold">{view.supplierName}{view.contactName ? ` · ${view.contactName}` : ''}</Text>
-          <Text size="small">{view.supplier.kept}.</Text>
-          {view.supplier.usual ? <Text size="small">{view.supplier.usual}.</Text> : null}
-          {view.bpi ? <Text size="small" color="color.text.subtle">Order history: real receipts of {view.bpi.vendor} (BPI Challenge 2019, {view.bpi.category}).{view.sample ? ' Promise record: sample data.' : ''}</Text> : null}
-        </Stack>
-      ) : null}
+      <Tabs id="arrivals-po-tabs">
+        <TabList>
+          <Tab>Details</Tab>
+          <Tab>Supplier</Tab>
+          <Tab>Activity</Tab>
+        </TabList>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Stack space="space.100">
+              {view.lines.map((l) => <LineBlock key={l.no} line={l} multi={multi} />)}
+              {view.why?.length ? view.why.map((w, i) => <Text key={i} size="small" color="color.text.subtle">{w}</Text>) : null}
+            </Stack>
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box xcss={tabBody}><SupplierRecord view={view} /></Box>
+        </TabPanel>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Stack space="space.100">
+              {view.log.length ? view.log.map((e) => (
+                <Inline key={e.id} space="space.100" spread="space-between" alignBlock="start">
+                  <Stack space="space.0">
+                    <Text color={e.undone ? 'color.text.disabled' : 'color.text'}>{e.text}{e.undone ? ' (undone)' : ''}</Text>
+                    <Text size="small" color="color.text.subtle">{[e.by, e.day].filter(Boolean).join(' · ')}</Text>
+                  </Stack>
+                  {e.canUndo ? <Button appearance="subtle" spacing="compact" isDisabled={isBusy} onClick={() => decide('undo', { text: e.id })}>Undo</Button> : null}
+                </Inline>
+              )) : <Text color="color.text.subtle">Questions, replies and receipts appear here.</Text>}
+              {view.lastReading ? <Text size="small" color="color.text.subtle">Supplier replies are read by AI.</Text> : null}
+            </Stack>
+          </Box>
+        </TabPanel>
+      </Tabs>
 
-      {view.log.length ? (
-        <Stack space="space.050">
-          <Text weight="semibold">Activity</Text>
-          {view.log.map((e) => (
-            <Inline key={e.id} space="space.100" spread="space-between" alignBlock="start">
-              <Text size="small" color={e.undone ? 'color.text.disabled' : 'color.text'}>{e.day ? `${e.day} · ` : ''}{e.by}: {e.text}{e.undone ? ' (undone)' : ''}</Text>
-              {e.canUndo ? <Button appearance="subtle" spacing="compact" isDisabled={isBusy} onClick={() => decide('undo', { text: e.id })}>Undo</Button> : null}
-            </Inline>
-          ))}
-        </Stack>
-      ) : null}
+      <Inline><Button appearance="subtle" spacing="compact" onClick={() => setTouring(true)}>Take the tour</Button></Inline>
 
-      {view.lastReading ? (
-        <Text size="small" color="color.text.subtle">Last reply read {view.lastReading.day} by {MODEL_NAMES[view.lastReading.model] || view.lastReading.model} in {(view.lastReading.ms / 1000).toFixed(1)} s. Every date quotes the supplier; anything Arrivals couldn't check went to the buyer.</Text>
-      ) : null}
-
+      <Tour screen="panel" steps={PANEL_TOUR} isOpen={touring} onClose={() => setTouring(false)} />
       <ModalTransition>
         {modal === 'elsewhere' ? (
           <Modal onClose={() => setModal(null)}>
             <ModalHeader><ModalTitle>Add supplier update</ModalTitle></ModalHeader>
             <ModalBody>
               <Stack space="space.150">
-                <Text>Type or paste what {view.contactName || 'the supplier'} told you. Arrivals reads it like an emailed reply{view.sendAs ? ' and confirms it to the supplier in writing' : ''}.</Text>
                 <Label labelFor="how">How did they tell you?</Label>
                 <Select inputId="how" options={HOW} value={how} onChange={(o) => setHow(o)} />
                 <Label labelFor="said">What they said</Label>
-                <TextArea id="said" value={text} onChange={(e) => setText(e.target.value)} placeholder="Tom called: 2,000 tins ship Friday, the rest the week after" />
+                <TextArea id="said" value={text} onChange={(e) => setText(e.target.value)} placeholder="2,000 ship Friday, the rest the week after" />
+                <Text size="small" color="color.text.subtle">The dates update, and {view.contactName || 'the supplier'} gets a written confirmation.</Text>
               </Stack>
             </ModalBody>
             <ModalFooter>
@@ -200,7 +248,7 @@ function App() {
             <ModalHeader><ModalTitle>Ask {view.supplierName} to expedite</ModalTitle></ModalHeader>
             <ModalBody>
               <Stack space="space.150">
-                <Text>This goes to {view.contactName || 'the supplier'} from you, in the request thread. Edit anything. Arrivals then leaves this PO to you and keeps recording what they reply.</Text>
+                <Text>Sent from you to {view.contactName || 'the supplier'} in the request thread. You handle the PO from here.</Text>
                 <TextArea value={text} onChange={(e) => setText(e.target.value)} />
               </Stack>
             </ModalBody>
@@ -221,11 +269,10 @@ function App() {
                     <Select inputId="line" options={view.lines.filter((l) => l.open > 0).map((l) => ({ label: `Line ${l.no} · ${l.description}`, value: l.no }))} onChange={(o) => setRecv({ ...recv, line: o.value })} />
                   </>
                 ) : null}
-                <Label labelFor="qty">Quantity received (leave empty for all of it)</Label>
+                <Label labelFor="qty">Quantity (empty for all)</Label>
                 <Textfield id="qty" type="number" value={recv.qty} onChange={(e) => setRecv({ ...recv, qty: e.target.value })} />
-                <Label labelFor="date">Received on (leave empty for today)</Label>
+                <Label labelFor="date">Date (empty for today)</Label>
                 <DatePicker id="date" value={recv.date} onChange={(d) => setRecv({ ...recv, date: d })} />
-                <Text size="small" color="color.text.subtle">Each receipt teaches Arrivals how this supplier keeps promises.</Text>
               </Stack>
             </ModalBody>
             <ModalFooter>

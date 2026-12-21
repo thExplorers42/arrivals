@@ -1,16 +1,37 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, Heading, Inline, Label, Lozenge, ProgressBar, RadioGroup, SectionMessage, Select, Spinner, Stack, Text,
-  Textfield, Toggle, xcss,
+  Box, Button, DynamicTable, EmptyState, Heading, HorizontalStackBarChart, Inline, Label, Lozenge, ProgressBar, ProgressTracker, RadioGroup,
+  SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield, Toggle, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { errorText } from './text.js';
+import { PROMISE_COLORS } from './status.js';
+import { Tour } from './Tour.jsx';
+import { SETTINGS_TOUR, SETUP_TOUR } from './tours.jsx';
 
 const card = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', padding: 'space.200' });
 
+const column = xcss({ flexGrow: '1', width: '45%', minWidth: '300px' });
+const factLabel = xcss({ minWidth: '180px' });
+const tabBody = xcss({ paddingBlockStart: 'space.200', width: '100%' });
+
+const SETUP_STEPS = ['Project', 'Suppliers', 'Orders'];
+const setupItems = (at) => SETUP_STEPS.map((label, i) => ({ id: label, label, percentageComplete: i < at ? 100 : 0, status: i < at ? 'visited' : i === at ? 'current' : 'unvisited' }));
+
+/** Shown while a project is being created or reset: the three stages, the bar and the current step. */
+function SetupProgress({ step, progress }) {
+  return (
+    <Stack space="space.150">
+      <ProgressTracker items={setupItems(progress < 0.3 ? 0 : progress < 0.35 ? 1 : 2)} spacing="compact" animated={false} label="Setup progress" />
+      <ProgressBar value={progress} ariaLabel="Setup progress" />
+      <Text color="color.text.subtle">{step}</Text>
+    </Stack>
+  );
+}
+
 /** Runs the sample's supplier and PO steps in short calls, reporting progress. */
 async function runSampleSteps(setStep, setProgress) {
-  setStep('Adding six suppliers with their real receipt history…'); setProgress(0.3);
+  setStep('Adding suppliers…'); setProgress(0.3);
   await invoke('admin.setupSuppliers');
   let from = 0;
   while (from != null) {
@@ -21,7 +42,7 @@ async function runSampleSteps(setStep, setProgress) {
   }
 }
 
-function Setup({ data, onDone }) {
+function Setup({ data, onDone, onTour }) {
   const [key, setKey] = useState('ARR');
   const [mine, setMine] = useState(false);
   const [email, setEmail] = useState(data.user?.emailAddress || '');
@@ -57,47 +78,63 @@ function Setup({ data, onDone }) {
     }
   };
 
+  const validKey = (key) => /^[A-Z][A-Z0-9]{1,9}$/.test(key.trim().toUpperCase());
   return (
     <Stack space="space.300">
-      <Text>Arrivals follows up open purchase orders with suppliers in Jira Service Management. It asks each supplier for delivery dates, reads their replies, adjusts every promise by that supplier's record, and hands a PO to the buyer only when a person has to decide.</Text>
-      <Box xcss={card}>
-        <Stack space="space.200">
-          <Heading size="small">Try it with a sample project</Heading>
-          <Text>Creates a Jira Service Management project for a paint plant: six suppliers (JSM organizations and customers), 14 open POs in different states, and each supplier's real order-to-receipt history from the BPI Challenge 2019 purchasing log. Takes about a minute.</Text>
-          <Stack space="space.050">
-            <Label labelFor="key">Project key</Label>
-            <Textfield id="key" value={key} onChange={(e) => setKey(e.target.value)} />
-          </Stack>
-          <Inline space="space.100" alignBlock="center">
-            <Toggle id="mine" isChecked={mine} onChange={() => setMine(!mine)} />
-            <Label labelFor="mine">Send the sample supplier emails to my inbox (as plus-addresses of my email), so I can reply as the supplier</Label>
-          </Inline>
-          {mine ? (
-            <Stack space="space.050">
-              <Textfield value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
-              <Text size="small" color="color.text.subtle">Jira Service Management sends these emails, so outgoing mail must be on for this site: Jira settings › System › Outgoing mail.</Text>
-            </Stack>
-          ) : <Text size="small" color="color.text.subtle">Otherwise sample contacts use example.com addresses, which receive nothing. You can still give Arrivals a supplier's answer with "Add supplier update" on any PO.</Text>}
-          {step ? <Stack space="space.100"><Text>{step}</Text><ProgressBar value={progress} /></Stack> : <Inline><Button appearance="primary" onClick={start} isDisabled={!/^[A-Z][A-Z0-9]{1,9}$/.test(key.trim().toUpperCase())}>Set up sample project</Button></Inline>}
-          {error ? <SectionMessage appearance="error" title="Setup stopped"><Text>{error}</Text><Text>Running it again continues where it stopped.</Text></SectionMessage> : null}
-        </Stack>
-      </Box>
-      <Box xcss={card}>
-        <Stack space="space.200">
-          <Heading size="small">Use one of your service projects</Heading>
-          <Text>Adds a "Delivery follow-up" request type to the project, and puts you on its service team if you aren't on it yet. Nothing else changes. Then bring your open POs in from the Arrivals page with Update from open-PO report: paste or upload the report your ERP already produces.</Text>
-          <Stack space="space.050">
-            <Label labelFor="desk">Service project</Label>
-            <Select inputId="desk" options={desks} value={desk} onChange={(o) => setDesk(o)} placeholder={desks.length ? 'Choose a project' : 'No service projects found'} />
-          </Stack>
-          <Inline><Button isDisabled={!desk || Boolean(step)} onClick={useProject}>Use this project</Button></Inline>
-        </Stack>
-      </Box>
+      <Inline spread="space-between" alignBlock="center" space="space.200">
+        <Text>Follow up open purchase orders with suppliers, automatically.</Text>
+        <Button appearance="subtle" onClick={onTour}>Take the tour</Button>
+      </Inline>
+      {error ? <SectionMessage appearance="error" title="Setup stopped"><Text>{error} Try again to continue where it stopped.</Text></SectionMessage> : null}
+      {step ? <Box xcss={card}><SetupProgress step={step} progress={progress} /></Box> : (
+        <Inline space="space.200" rowSpace="space.200" shouldWrap alignBlock="stretch">
+          <Box xcss={column}>
+            <Box xcss={card}>
+              <Stack space="space.200">
+                <Heading size="small">Connect a service project</Heading>
+                <Text color="color.text.subtle">Adds a Delivery follow-up request type and puts you on the service team.</Text>
+                <Stack space="space.050">
+                  <Label labelFor="desk">Service project</Label>
+                  <Select inputId="desk" options={desks} value={desk} onChange={(o) => setDesk(o)} placeholder={desks.length ? 'Choose a project' : 'No service projects found'} />
+                </Stack>
+                <Inline><Button appearance="primary" isDisabled={!desk} onClick={useProject}>Connect project</Button></Inline>
+              </Stack>
+            </Box>
+          </Box>
+          <Box xcss={column}>
+            <Box xcss={card}>
+              <Stack space="space.200">
+                <Heading size="small">Explore with example orders</Heading>
+                <Text color="color.text.subtle">Creates a new service project with 6 suppliers and 14 open orders. Takes about a minute.</Text>
+                <Stack space="space.050">
+                  <Label labelFor="key">Project key</Label>
+                  <Textfield id="key" value={key} onChange={(e) => setKey(e.target.value)} />
+                </Stack>
+                <Inline space="space.100" alignBlock="center">
+                  <Toggle id="mine" isChecked={mine} onChange={() => setMine(!mine)} />
+                  <Label labelFor="mine">Send supplier emails to my inbox</Label>
+                </Inline>
+                {mine ? <Textfield value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" /> : null}
+                <Inline><Button onClick={start} isDisabled={!validKey(key)}>Create example project</Button></Inline>
+              </Stack>
+            </Box>
+          </Box>
+        </Inline>
+      )}
     </Stack>
   );
 }
 
-function Settings({ data, reload }) {
+function Fact({ label, children }) {
+  return (
+    <Inline space="space.100" alignBlock="start">
+      <Box xcss={factLabel}><Text color="color.text.subtle">{label}</Text></Box>
+      <Text>{children}</Text>
+    </Inline>
+  );
+}
+
+function Settings({ data, reload, onTour }) {
   const st = data.settings;
   const [saving, setSaving] = useState(false);
   const [queued, setQueued] = useState(null);
@@ -106,7 +143,7 @@ function Settings({ data, reload }) {
   const [error, setError] = useState(null);
   const save = async (patch) => { setSaving(true); await invoke('admin.saveSettings', patch); await reload(); setSaving(false); };
   const restart = async () => {
-    setError(null); setStep('Removing the sample requests…'); setProgress(0.1);
+    setError(null); setStep('Removing the current requests…'); setProgress(0.1);
     try {
       await invoke('admin.resetSample');
       await runSampleSteps(setStep, setProgress);
@@ -122,56 +159,93 @@ function Settings({ data, reload }) {
     cells: [
       { key: 'n', content: <Text weight="semibold">{s.name}</Text> },
       { key: 'w', content: <Text>{s.what || s.category}</Text> },
-      { key: 'l', content: <Text>{s.lead?.n ? `${Math.round(s.lead.p50)} days (${Math.round(s.lead.p20)}–${Math.round(s.lead.p80)}), ${s.lead.n} orders` : '—'}</Text> },
-      { key: 'p', content: <Text>{s.slip?.n ? `${s.slip.n - s.slip.late} of ${s.slip.n} kept` : 'none yet'}</Text> },
+      { key: 'l', content: <Text>{s.lead?.n ? `${Math.round(s.lead.p50)} days (${Math.round(s.lead.p20)}–${Math.round(s.lead.p80)})` : '—'}</Text> },
+      { key: 'p', content: <Text>{s.slip?.n ? `${s.slip.n - s.slip.late} of ${s.slip.n}` : '—'}</Text> },
       { key: 'r', content: <Lozenge appearance={s.reliable ? 'success' : 'moved'}>{s.reliable ? 'Keeps promises' : 'Often late'}</Lozenge> },
-      { key: 's', content: <Text size="small" color="color.text.subtle">{s.bpiVendor ? `Real history: BPI 2019 ${s.bpiVendor}` : 'Learned from receipts'}{s.sample ? '; promises: sample' : ''}</Text> },
     ],
   }));
+  // The chart draws from the bottom up: this puts the least reliable supplier at the top.
+  const promises = data.suppliers.filter((s) => s.slip?.n).sort((a, b) => b.slip.keptRate - a.slip.keptRate)
+    .flatMap((s) => [{ supplier: s.name, result: 'Kept', promises: s.slip.n - s.slip.late }, { supplier: s.name, result: 'Late', promises: s.slip.late }]);
+  const p = st.policy || {};
   return (
     <Stack space="space.300">
-      <SectionMessage appearance="success" title={`Arrivals is running on ${st.projectKey}`}>
-        <Text>Buyers find the open-order list in the {st.projectName || st.projectKey} sidebar under Arrivals. A PO that needs a decision is assigned to {st.buyer?.name}, so it also shows in their Assigned to me queue.</Text>
-      </SectionMessage>
+      <Inline spread="space-between" alignBlock="center" space="space.200" rowSpace="space.100" shouldWrap>
+        <Inline space="space.100" alignBlock="center">
+          <Lozenge appearance="success">Running</Lozenge>
+          <Text>{st.projectName || st.projectKey} ({st.projectKey})</Text>
+          {queued != null ? <Text color="color.text.subtle">Checking {queued} open POs</Text> : null}
+        </Inline>
+        <Inline space="space.100">
+          <Button appearance="subtle" onClick={onTour}>Take the tour</Button>
+          <Button appearance="primary" isDisabled={saving} onClick={async () => setQueued((await invoke('admin.runNow')).queued)}>Run now</Button>
+        </Inline>
+      </Inline>
       {data.buyerAgent === false ? (
-        <SectionMessage appearance="warning" title={`${st.buyer?.name || 'The buyer'} isn't on the service team in ${st.projectKey}`}>
-          <Text>Jira Service Management treats their replies as a customer's, so requests don't move to Waiting for customer when Arrivals asks a supplier. Add them in Space settings › Access with the role Service Desk Team.</Text>
+        <SectionMessage appearance="warning" title={`Add ${st.buyer?.name || 'the buyer'} to the service team in ${st.projectKey}`}>
+          <Text>In Space settings › Access, give them the Service Desk Team role. Requests then wait for the supplier after each question.</Text>
         </SectionMessage>
       ) : null}
-      <Box xcss={card}>
-        <Stack space="space.200">
-          <Heading size="small">How Arrivals writes to suppliers</Heading>
-          <RadioGroup name="sendAs" value={st.sendAs} onChange={(e) => save({ sendAs: e.target.value })} options={[
-            { label: `As ${st.buyer?.name || 'the buyer'}, with a line saying Arrivals sent it (suppliers answer their buyer)`, value: 'buyer' },
-            { label: 'As the Arrivals app', value: 'app' },
-          ]} />
-          <Inline space="space.100" alignBlock="center">
-            <Toggle id="rb" isChecked={st.readBack !== false} onChange={() => save({ readBack: !(st.readBack !== false) })} />
-            <Label labelFor="rb">After each reply, confirm the dates back to the supplier in writing</Label>
-          </Inline>
-          <Text size="small" color="color.text.subtle">Questions go out as chosen above. Read-backs and “still on track?” checks need no answer, so they come from Arrivals itself and the request doesn't start waiting for the supplier.</Text>
-          <Text size="small" color="color.text.subtle">Working days only, {st.workHours?.[0] ?? 8}:00–{st.workHours?.[1] ?? 17}:00 {st.timezone}. At most one email per PO per day. Reminders after {st.policy?.nudgeAfter} working days; the buyer is told after {st.policy?.maxNudges} reminders. Re-checks {st.policy?.recheckReliable} working days before the promised date ({st.policy?.recheckUnreliable} for suppliers who are often late).</Text>
-          <Inline space="space.100">
-            <Button isDisabled={saving} onClick={async () => setQueued((await invoke('admin.runNow')).queued)}>Run Arrivals now</Button>
-            {queued != null ? <Text>Queued {queued} open POs.</Text> : null}
-          </Inline>
-        </Stack>
-      </Box>
-      <Stack space="space.100">
-        <Heading size="small">Suppliers</Heading>
-        <DynamicTable head={{ cells: [{ key: 'n', content: 'Supplier' }, { key: 'w', content: 'Supplies' }, { key: 'l', content: 'Usual order to receipt' }, { key: 'p', content: 'Promises' }, { key: 'r', content: 'Record' }, { key: 's', content: 'Data' }] }} rows={rows} />
-      </Stack>
-      {st.sample ? (
-        <Box xcss={card}>
-          <Stack space="space.150">
-            <Heading size="small">Sample project</Heading>
-            <Text>Start the sample again to put all 14 POs back as they were, with dates moved to today. Requests Arrivals created for the sample are deleted and recreated; what the sample suppliers' records learned from your receipts is forgotten.</Text>
-            {step ? <Stack space="space.100"><Text>{step}</Text><ProgressBar value={progress} /></Stack> : <Inline><Button onClick={restart}>Start the sample again</Button></Inline>}
-            {error ? <SectionMessage appearance="error" title="Restart stopped"><Text>{error}</Text></SectionMessage> : null}
-          </Stack>
-        </Box>
-      ) : null}
-      <Text size="small" color="color.text.subtle">Replies read today: {data.usage.calls} ({data.usage.input + data.usage.output} tokens). Arrivals uses Forge LLM (Claude Sonnet) only to read supplier replies; every email it sends is a fixed template.</Text>
+
+      <Tabs id="arrivals-settings">
+        <TabList>
+          <Tab>Suppliers</Tab>
+          <Tab>Messages</Tab>
+          {st.sample ? <Tab>Example data</Tab> : null}
+        </TabList>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            {data.suppliers.length ? (
+              <Stack space="space.300">
+                {promises.length ? (
+                  <Stack space="space.100">
+                    <Heading size="small">Delivery promises kept</Heading>
+                    <HorizontalStackBarChart data={promises} xAccessor="supplier" yAccessor="promises" colorAccessor="result" colorPalette={PROMISE_COLORS} height={300} plotMarginRight="space.300" showBorder={false} hideMenu />
+                  </Stack>
+                ) : null}
+                <DynamicTable head={{ cells: [{ key: 'n', content: 'Supplier' }, { key: 'w', content: 'Supplies' }, { key: 'l', content: 'Order to receipt' }, { key: 'p', content: 'Promises kept' }, { key: 'r', content: 'Record' }] }} rows={rows} />
+              </Stack>
+            ) : <EmptyState header="No suppliers yet" description="Suppliers appear here when you import open orders." />}
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box xcss={tabBody}>
+            <Stack space="space.300">
+              <Stack space="space.100">
+                <Heading size="small">Send questions as</Heading>
+                <RadioGroup name="sendAs" value={st.sendAs} onChange={(e) => save({ sendAs: e.target.value })} options={[
+                  { label: st.buyer?.name || 'The buyer', value: 'buyer' },
+                  { label: 'Arrivals', value: 'app' },
+                ]} />
+              </Stack>
+              <Inline space="space.100" alignBlock="center">
+                <Toggle id="rb" isChecked={st.readBack !== false} onChange={() => save({ readBack: !(st.readBack !== false) })} />
+                <Label labelFor="rb">Confirm dates to the supplier after each reply</Label>
+              </Inline>
+              <Stack space="space.100">
+                <Heading size="small">Schedule</Heading>
+                <Fact label="Working hours">{st.workHours?.[0] ?? 8}:00–{st.workHours?.[1] ?? 17}:00, {st.timezone}</Fact>
+                <Fact label="Email limit">1 per PO per day</Fact>
+                <Fact label="Reminder">After {p.nudgeAfter} working days</Fact>
+                <Fact label="Hand to buyer">After {p.maxNudges} reminders</Fact>
+                <Fact label="Re-check a promise">{p.recheckReliable} working days before ({p.recheckUnreliable} if often late)</Fact>
+              </Stack>
+            </Stack>
+          </Box>
+        </TabPanel>
+        {st.sample ? (
+          <TabPanel>
+            <Box xcss={tabBody}>
+              <Stack space="space.200">
+                <Heading size="small">Reset example data</Heading>
+                <Text color="color.text.subtle">Recreates the 14 example orders with dates from today. Their current requests are deleted.</Text>
+                {step ? <SetupProgress step={step} progress={progress} /> : <Inline><Button onClick={restart}>Reset example data</Button></Inline>}
+                {error ? <SectionMessage appearance="error" title="Reset stopped"><Text>{error}</Text></SectionMessage> : null}
+              </Stack>
+            </Box>
+          </TabPanel>
+        ) : null}
+      </Tabs>
     </Stack>
   );
 }
@@ -179,15 +253,22 @@ function Settings({ data, reload }) {
 function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const load = async () => {
-    try { setData(await invoke('admin.load')); } catch (e) { setError(errorText(e)); }
+  const [touring, setTouring] = useState(false);
+  const load = async (first) => {
+    try {
+      const d = await invoke('admin.load');
+      setData(d);
+      if (first === true && d?.tour) setTouring(true);
+    } catch (e) { setError(errorText(e)); }
   };
-  useEffect(() => { load(); }, []);
-  if (error) return <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>;
+  useEffect(() => { load(true); }, []);
+  if (error) return <SectionMessage appearance="error" title="Couldn't load settings"><Text>{error}</Text></SectionMessage>;
   if (!data) return <Spinner label="Loading" />;
+  const ready = Boolean(data.settings?.setupDone);
   return (
     <Stack space="space.300">
-      {data.settings?.setupDone ? <Settings data={data} reload={load} /> : <Setup data={data} onDone={load} />}
+      {ready ? <Settings data={data} reload={load} onTour={() => setTouring(true)} /> : <Setup data={data} onDone={load} onTour={() => setTouring(true)} />}
+      <Tour screen="setup" steps={ready ? SETTINGS_TOUR : SETUP_TOUR} isOpen={touring} onClose={() => setTouring(false)} />
     </Stack>
   );
 }

@@ -16,7 +16,7 @@ export async function panelPayload(issueKey, viewer = null) {
   const t = today(st);
   // What the agent would do next, from the same rules the hourly run uses, so the panel says it plainly.
   const next = decide(fresh, { today: t, holidays: st?.holidays || [], policy: st?.policy, supplier: supplierCtx(sup, po.supplierName) });
-  return panelView(fresh, { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: t, next, viewer });
+  return panelView(fresh, { settings: st, supplier: supplierCtx(sup, po.supplierName), today: t, next, viewer });
 }
 
 /** as: 'user' in the queue page (the viewer's permissions apply); an account id from the development trigger. */
@@ -40,7 +40,7 @@ export async function adminPayload(user) {
   const buyerAgent = st?.setupDone && st.projectKey && st.buyer?.accountId ? await isAgent(st.projectKey, st.buyer.accountId).catch(() => null) : null;
   return {
     settings: st, user, desks, usage, buyerAgent,
-    suppliers: suppliers.map((s) => ({ key: s.key, name: s.name, what: s.what, bpiVendor: s.bpiVendor, category: s.category, transitDays: s.transitDays, lead: s.stats?.lead, slip: s.stats?.slip, reliable: s.stats?.reliable, sample: s.sample })),
+    suppliers: suppliers.map((s) => ({ key: s.key, name: s.name, what: s.what, category: s.category, transitDays: s.transitDays, lead: s.stats?.lead, slip: s.stats?.slip, reliable: s.stats?.reliable, sample: s.sample })),
   };
 }
 

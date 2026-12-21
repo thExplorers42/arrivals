@@ -1,5 +1,5 @@
 // Sample data for the one-click sample project: a paint plant and six suppliers.
-// Supplier names, contacts, PO lines and past promises are invented (labelled "Sample data").
+// Supplier names, contacts, PO lines and past promises are invented (see DATA.md).
 // Each supplier's order→receipt history is REAL: the BPI Challenge 2019 vendor in the same material
 // category (sample-history.json), shifted by whole weeks so weekdays stay true.
 import history from './sample-history.json';
