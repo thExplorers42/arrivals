@@ -20,16 +20,32 @@ export async function listServiceDesks() {
 export const findServiceDesk = async (projectKey) => (await listServiceDesks()).find((s) => s.projectKey === projectKey) || null;
 
 /** Creates the JSM project (customer service template) unless it exists. as: 'user' or an accountId. */
+/** The field errors in a Jira REST error ("create project 400: {...}"), e.g. { projectName: 'A project with that name already exists.' }. */
+export function jiraErrors(e) {
+  const m = String(e?.message || '').match(/\{[\s\S]*\}$/);
+  try { return (m && JSON.parse(m[0]).errors) || {}; } catch { return {}; }
+}
+
 export async function ensureProject({ key, name, leadAccountId, as = 'user' }) {
   const existing = await findServiceDesk(key);
   if (existing) return { ...existing, created: false };
-  const { data } = await rest(route`/rest/api/3/project`, {
+  const create = (projectName) => rest(route`/rest/api/3/project`, {
     method: 'POST', as, label: 'create project',
     body: {
-      key, name, leadAccountId, projectTypeKey: 'service_desk', projectTemplateKey: TEMPLATE, assigneeType: 'UNASSIGNED',
+      key, name: projectName, leadAccountId, projectTypeKey: 'service_desk', projectTemplateKey: TEMPLATE, assigneeType: 'UNASSIGNED',
       description: 'Purchase orders tracked by Arrivals: one request per PO, the supplier as the customer.',
     },
   });
+  let data;
+  try {
+    ({ data } = await create(name));
+  } catch (e) {
+    const why = jiraErrors(e);
+    // Project names are unique too: a second sample project gets its key in its name.
+    if (why.projectName) ({ data } = await create(`${name} (${key})`));
+    else if (why.projectKey) throw new Error(`Jira won't create a project with the key ${key}: ${why.projectKey}`);
+    else throw e;
+  }
   for (let i = 0; i < 10; i++) {
     const sd = await findServiceDesk(key);
     if (sd) return { ...sd, created: true, projectId: String(data?.id || sd.projectId) };
@@ -213,7 +229,7 @@ export async function setupPOs({ from = 0, count = 4 } = {}) {
     }
     if (s.handed) {
       await assign(key, st.buyer.accountId).catch(() => null);
-      await addComment(key, T.handOffNote({ reason: s.handed, quote: lines.flatMap((l) => l.plan.map((p) => p.quote)).filter(Boolean).at(-1), supplierName: sup.name }), { internal: true, marker: { kind: 'handOff' } });
+      await addComment(key, T.handOffNote({ reason: s.handed, quote: lines.flatMap((l) => l.plan.map((p) => p.quote)).filter(Boolean).at(-1), supplierName: sup.name, late: Boolean(s.late) }), { internal: true, marker: { kind: 'handOff' } });
       rec.agent = { ...rec.agent, needsYou: true, reason: s.handed, handedFor: `sample:${def.number}`, handedAt: t };
     }
     await savePO(key, rec, { settings: st, supplier: sup });

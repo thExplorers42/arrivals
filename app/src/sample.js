@@ -105,7 +105,7 @@ export function samplePOs(today, holidays = []) {
       state: {
         asked: wd(-4), reply: wd(-3),
         plan: { '10': [{ kind: 'dock', qty: 6000, date: wd(1), quote: 'Six IBCs on site' }, { kind: 'dock', qty: 4000, date: wd(6), quote: 'the balance the week after' }] },
-        handed: 'Line 10 is expected after the need date: the last 4,000 kg arrives after the batches start',
+        handed: 'Line 10 is expected after the need date: the last 4,000 kg arrives after the batches start', late: true,
       },
     },
     {

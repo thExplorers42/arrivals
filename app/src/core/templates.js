@@ -108,12 +108,12 @@ export function readBack({ po, changes, contactName, buyerName }) {
 }
 
 /** Internal note on hand-off (not visible to the supplier). */
-export function handOffNote({ reason, quote, supplierName, done }) {
+export function handOffNote({ reason, quote, supplierName, done, late = false }) {
   return doc(
     p(strong('Needs you: '), t(reason)),
-    quote ? p(t(`${supplierName || 'Supplier'} wrote: `), em(`"${quote}"`)) : null,
+    quote ? p(t(`${supplierName || 'Supplier'} said: `), em(`"${quote}"`)) : null,
     done ? p(t(done)) : null,
-    p(t('In the Arrivals panel: Ask to expedite, Accept the new date, or I\'ll handle it.')),
+    p(t(late ? 'In the Arrivals panel: Ask to expedite, Accept the new date, or I\'ll handle it.' : 'In the Arrivals panel: I\'ll handle it, or Hand back to Arrivals to keep asking.')),
   );
 }
 

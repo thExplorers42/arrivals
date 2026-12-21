@@ -4,6 +4,7 @@ import ForgeReconciler, {
   ModalTitle, ModalTransition, SectionMessage, Select, Spinner, Stack, Strong, Text, TextArea, Textfield, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { errorText } from './text.js';
 
 // The Arrivals panel sits in the request's narrow right-hand column (about 320 px), so everything
 // stacks: no side-by-side label columns, short lozenges, one primary button at most.
@@ -67,7 +68,7 @@ function App() {
       if (v) setView(v);
       return v;
     } catch (e) {
-      setError(String(e?.message || e).replace(/^Error: /, ''));
+      setError(errorText(e));
       return null;
     } finally {
       setBusy(null);
@@ -107,6 +108,7 @@ function App() {
   if (needsYou) {
     if (a.expedite) buttons.push(<Button key="x" appearance="primary" isDisabled={isBusy} onClick={openExpedite}>Ask to expedite</Button>);
     if (a.accept) buttons.push(<Button key="a" appearance={a.expedite ? 'default' : 'primary'} isDisabled={isBusy} onClick={() => decide('accept')}>{busy === 'accept' ? 'Saving…' : 'Accept the new date'}</Button>);
+    else buttons.push(<Button key="b" isDisabled={isBusy} onClick={() => decide('handBack')}>{busy === 'handBack' ? 'Handing back…' : 'Hand back to Arrivals'}</Button>);
     buttons.push(<Button key="h" appearance="subtle" isDisabled={isBusy} onClick={() => decide('handle')}>I'll handle it</Button>);
   } else if (a.primary === 'handBack') {
     buttons.push(<Button key="b" isDisabled={isBusy} onClick={() => decide('handBack')}>{busy === 'handBack' ? 'Handing back…' : 'Hand back to Arrivals'}</Button>);

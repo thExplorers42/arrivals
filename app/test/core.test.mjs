@@ -249,6 +249,9 @@ test('rules: after a reply, read back, follow up, or hand over', () => {
 });
 
 test('templates: fixed ADF, no raw newlines, PO and need dates present', () => {
+  // The hand-off note offers only the choices that fit: a new date to accept exists only when a line is late.
+  assert.match(JSON.stringify(T.handOffNote({ reason: 'Line 10 is expected after the need date', quote: 'rest the week after', supplierName: 'Hollis Can Co.', late: true })), /Hollis Can Co\. said: .*Accept the new date/);
+  assert.doesNotMatch(JSON.stringify(T.handOffNote({ reason: 'No reply from Pacific Pail in 5 working days' })), /Accept the new date/);
   const po = PO();
   const d = T.ask({ po, contactName: 'Tom Reyes', buyerName: 'Dana Whitfield', today });
   const s = JSON.stringify(d);

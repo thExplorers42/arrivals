@@ -151,7 +151,7 @@ export function panelView(po, { settings, supplier, supplierRecord, today, next 
   const lateLine = open.find((l) => l.risk === 'late');
   const actions = {
     askNow: a.mode !== 'buyer' && !a.needsYou && s.risk !== 'done',
-    accept: Boolean(a.needsYou),
+    accept: Boolean(a.needsYou) && Boolean(lateLine || open.some((l) => l.risk === 'atRisk')),
     handle: Boolean(a.needsYou) || (a.mode !== 'buyer' && s.risk !== 'done'),
     handBack: a.mode === 'buyer' || Boolean(a.needsYou),
     expedite: Boolean(lateLine) || Boolean(a.needsYou && open.some((l) => l.risk === 'atRisk')),

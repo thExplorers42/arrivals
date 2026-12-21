@@ -4,6 +4,7 @@ import ForgeReconciler, {
   Textfield, Toggle, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { errorText } from './text.js';
 
 const card = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', padding: 'space.200' });
 
@@ -37,7 +38,7 @@ function Setup({ data, onDone }) {
       setStep(null);
       onDone();
     } catch (e) {
-      setError(String(e?.message || e));
+      setError(errorText(e));
       setStep(null);
     }
   };
@@ -51,7 +52,7 @@ function Setup({ data, onDone }) {
       setStep(null);
       onDone();
     } catch (e) {
-      setError(String(e?.message || e));
+      setError(errorText(e));
       setStep(null);
     }
   };
@@ -107,7 +108,7 @@ function Settings({ data, reload }) {
       setStep(null);
       await reload();
     } catch (e) {
-      setError(String(e?.message || e));
+      setError(errorText(e));
       setStep(null);
     }
   };
@@ -168,7 +169,7 @@ function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const load = async () => {
-    try { setData(await invoke('admin.load')); } catch (e) { setError(String(e?.message || e)); }
+    try { setData(await invoke('admin.load')); } catch (e) { setError(errorText(e)); }
   };
   useEffect(() => { load(); }, []);
   if (error) return <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>;

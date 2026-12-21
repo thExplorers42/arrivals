@@ -49,7 +49,8 @@ async function sendToSupplier(issueKey, po, kind, payload, { st, t }) {
 async function handOff(issueKey, po, { reason, key, quote, done, also }, { st, t }) {
   const buyer = buyerOf(po, st);
   if (buyer?.accountId) await assign(issueKey, buyer.accountId).catch((e) => console.log('assign failed', e.message));
-  await addComment(issueKey, T.handOffNote({ reason, quote, supplierName: po.supplierName, done }), { internal: true, marker: { kind: 'handOff' } });
+  const late = /^(late|overdue):/.test(String(key || ''));
+  await addComment(issueKey, T.handOffNote({ reason, quote, supplierName: po.supplierName, done, late }), { internal: true, marker: { kind: 'handOff' } });
   const agent = { ...(po.agent || {}), needsYou: true, reason, handedFor: key || `${t}:${reason}`, handedAt: t, handedAlso: !!also };
   return addLog({ ...po, agent }, { at: new Date().toISOString(), day: t, kind: 'handOff', by: 'Arrivals', text: `Handed to ${buyer?.name || 'the buyer'}: ${reason}` });
 }

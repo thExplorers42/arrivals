@@ -5,6 +5,7 @@ import ForgeReconciler, {
   TabPanel, Tabs, Text, TextArea,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { errorText } from './text.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -94,7 +95,7 @@ function ImportModal({ onClose, canSample }) {
       setPreview(p);
       if (p.ok) setStep('preview');
     } catch (e) {
-      setError(String(e?.message || e));
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -105,7 +106,7 @@ function ImportModal({ onClose, canSample }) {
       const r = await invoke('import.sample');
       setText(r.text); setSample(true);
     } catch (e) {
-      setError(String(e?.message || e));
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -118,7 +119,7 @@ function ImportModal({ onClose, canSample }) {
       const r = await invoke('import.decodeFile', { data: f.data, name: f.name });
       setText(r.text); setSample(false);
     } catch (e) {
-      setError(String(e?.message || e));
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -137,7 +138,7 @@ function ImportModal({ onClose, canSample }) {
       }
       setStep('done');
     } catch (e) {
-      setError(String(e?.message || e));
+      setError(errorText(e));
       setStep('done');
     }
   };
@@ -271,7 +272,7 @@ function App() {
       setData(d);
       if (pickTab && d?.counts) setTab(d.counts.needsYou ? 0 : d.counts.atRisk ? 1 : 2);
     } catch (e) {
-      setError(String(e?.message || e));
+      setError(errorText(e));
     }
   };
   useEffect(() => { load(true); }, []);
