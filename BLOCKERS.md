@@ -1,6 +1,9 @@
 # BLOCKERS and human-only steps
 
-Nothing blocks the build right now. Human steps are collected here; each has exact instructions.
+Human steps are collected here; each has exact instructions.
+
+## Blocking browser checks now (human, 2026-12-21 06:50 UTC)
+- **The shared Safari window shows a bot check on every demo-site page** ("Let's confirm you are human", Begin button). It appeared when this thread opened SDL's SLA settings page. Not clicked: it's a human-verification step. Someone needs to solve it in that window. Until then, real-browser checks (SLA cleanup, Rovo chat proof) wait; the build carries on without the browser. Coordinator told.
 
 ## To verify (human, needs the site owner's mailbox)
 1. **What suppliers actually receive.** On the demo site, one sample supplier contact uses a plus-addressed variant of the site owner's email. After running "Ask now" on that supplier's PO, check that inbox for:
