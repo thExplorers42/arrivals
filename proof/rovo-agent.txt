@@ -15,6 +15,26 @@ typically miss their promised date by a median of 3.5 days. Their orders usually
 (Fix made after this run: the action now returns the panel's own sentences and rounds the same way, so Rovo and the panel
  both say "late ones by 4 days at the median".)
 
+## 3. "What's arriving this week?" (07:22 UTC)
+Answer (abridged): "Four deliveries are expected at the dock this week." e.g.
+"PO 4500018366 line 10: 960 pcs of 20 L plastic pail with lid from Pacific Pail. Needed Thu 24 Dec, expected Tue 22 Dec.
+ "shipped yesterday, tracking PP-1Z-0049-2271" (Handled by Arrivals)"
+"PO 4500018345 line 10: 6,000 kg of Styrene-acrylic binder from Valmont Polymers. Needed Mon 28 Dec, expected Thu 24 Dec."
+
+## 4. "Hollis just called: the rest of PO 4500018342 ships Monday" (07:24 UTC): the write action
+Rovo showed its own confirmation card before writing anything: "Please review" > [x] Log a supplier update >
+"PO number or request key: 4500018342", "What the supplier said: ...", with Confirm selected / Cancel. Confirmed.
+The action ran the same pipeline as a supplier email (read by Forge LLM, checked in code, recorded, internal note).
+What it found: on that Monday, the build of the time read "Monday" as today and replaced all of line 10's plan,
+dropping "2,000 Thu 24 Dec". The entry was undone from the log, the reader was fixed (a bare weekday that names
+today means next week; a reply can replace part of a line), and the same words replayed on build 3.28.0 gave
+"Line 10: 2,000 pcs ships Thu 24 Dec; 2,000 pcs ships Mon 28 Dec · Line 20: ships Mon 28 Dec". See DECISIONS.md 35-37.
+
+## forge logs -e development: caller lines (each Rovo or MCP call is logged with who called it; build 3.26.0+)
+INFO    2026-12-21T07:22:49.845Z  called arriving via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T07:24:17.955Z  called log-supplier-update via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)
+(For comparison, the MCP calls in mcp.txt log "via MCP or another client" with context keys cloudId,moduleKey,userAccess.)
+
 ## forge logs -e development (action lines)
 INFO    2026-12-21T07:04:44.701Z a34218fd-2bec-4f8d-bd7e-51fb7da7493f action late-lines {"results":6,"within":10,"supplier":null}
 INFO    2026-12-21T07:05:37.956Z 284eea2d-9d31-447a-86eb-98e6e32b46cd action supplier-record {"found":true}
