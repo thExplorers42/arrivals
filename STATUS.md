@@ -1,17 +1,29 @@
 # STATUS: supplier-deliveries ("Arrivals")
 
-**Phase:** 5 (build). Phases 1–4 are done: USER.md, DATA.md, JUDGING-PLAN.md, SPEC.md.
+**Phase:** 5 (build), backend working end to end on the demo site. Phases 1–4 are done: USER.md, DATA.md, JUDGING-PLAN.md, SPEC.md.
 
-**What works**
-- Research: `research/user-research.md` (15 job ads, about 60 practitioner sources) and `research/market.md` (competitors, Marketplace, Codegeist overlap).
-- Real data: BPI 2019 processed on burst (120,128 goods PO lines, per-vendor lead-time stats in `data/bpi2019/`). SCMS evaluated and rejected.
-- Forge app registered, deployed and **installed on the demo site (Jira)**. Forge LLM verified from our app: `claude-haiku-5-5`, 1.1 s, correct date (2027-01-08 from "8th Jan").
-- Fixed: `"type": "module"` in package.json broke `@forge/resolver` (all functions failed to load).
+**What works (tested on the demo site, 2026-12-21)**
+- Engine (`app/src/core/`): dates with plant closed days, expected-date model (promise + transit + the supplier's promise record, or order history), extraction checks, rules, email templates. 16 unit tests pass (`cd app && node --test test/`).
+- Model choice by measurement: 48-case labelled eval (`eval/`). Sonnet 5.5 scored 48/48 with 0 harmful; Haiku 5.5 scored 30/48 with 2 harmful. The default model is Sonnet.
+- Setup on project **SDL**: project, "Delivery follow-up" request type, 6 sample suppliers (organizations + customers at plus-addressed demo emails, real BPI history), and 14 sample POs (SDL-15..28). Re-runnable. "Reset sample" deletes and recreates them and restores the suppliers' records.
+- Agent step (`runAgent`) on all 14 POs: asks, rechecks, hands off and closes as expected. Emails go out as the buyer with a disclosure footer.
+- **Real comment trigger proven end to end.** A supplier reply posted through the normal REST API (not the app) on a self-test PO in SDL2 led to: trigger → Sonnet read (3.6 s) → PO updated → one email reading back what was noted and asking about the undated line → hand-off note to the buyer ("the late date is your call").
+- Buyer decisions: accept, handle, hand back, receive and undo (receipts can be undone, and what they taught is forgotten).
+- All 6 Rovo/MCP actions run correctly through the dev trigger: late lines, PO status (by key, number or last digits), supplier record, arriving, log supplier update (phone note → read-back email), and ask supplier now.
+- Panel, queue and actions recompute risk as of today when they read a PO.
+- `forge lint` is clean. Deployed to development; the version number moves with each deploy.
 
-**Next:** build the engine (extraction + rules + expected-date model) with an eval set, then setup and sample data on project SDL, the comment trigger, the agent loop, the Delivery panel, the queue page, Rovo + MCP, and CSV import.
+**Next**
+1. A local UI render and screenshot script (the browser is not signed in): render delivery, queue and admin with real resolver output.
+2. A UI/UX pass on the three screens.
+3. CSV import ("Update from open-PO report") on the admin page.
+4. Hard testing: a fresh install path, and a held-out eval rerun.
+5. Submission kit: README, judge install steps (including enabling MCP tools), Devpost text, a 3-minute demo script, an architecture diagram, and a production manifest with no web triggers.
 
-**Blockers:** none. Human steps in BLOCKERS.md.
+**Waiting on humans (BLOCKERS.md):** inbox check of the emails suppliers get; Rovo chat and MCP proof in `forge logs` (needs a signed-in user); video; enabling MCP tools in admin.
 
-**Buddy watch:** LVG (vik) is parked until 05:05 UTC; check after that.
+**Dev tools:** `scripts/dev.sh '<json>' [jq]` drives the dev-run trigger as the admin (setup, runAgent, reply, customerComment, selfTestPO, decide, panel, queue, action, resetSample). `scripts/site.sh` is the REST helper. Both redact the site host and email.
 
-_Updated 2026-12-21 00:20 UTC._
+**Buddy watch:** LVG was running on vik at 05:10 UTC (resumed by the coordinator at 05:06). Next check at about 05:55.
+
+_Updated 2026-12-21 05:28 UTC._
