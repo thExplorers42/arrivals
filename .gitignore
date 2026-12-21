@@ -11,3 +11,7 @@ app/node_modules/
 .dev/
 app/manifest.prod.yml
 app/manifest.dev.yml.bak
+
+# Copies of third-party docs and VM logs stay local
+research/docs/
+data/bpi2019/burst.log
