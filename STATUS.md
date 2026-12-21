@@ -1,28 +1,49 @@
 # STATUS: supplier-deliveries ("Arrivals")
 
-**Phase:** 8 (submission kit). The build, the UI pass and the production proof are done. Left: production screenshots for the README, JUDGE-INSTALL.md, ARCHITECTURE.md, DEVPOST.md, README refresh, then DONE.md.
+**Phase:** done (DONE.md). The build, the UI pass, the production proof and the submission kit are complete. What is left needs a person (BLOCKERS.md).
 
 **Production (what judges install)**
-- The production build is installed on the demo site (major version 2; now 2.9.0). The development install is gone. `scripts/prod-manifest.sh --deploy` deploys without the development web triggers; `forge lint` is clean.
-- MCP tools are switched on for the production install. Deploying new versions keeps the switch on; only a reinstall resets it, so **don't reinstall**.
-- Fresh install, the judge's way (07:40–07:57 UTC): admin page › Set up sample project in about 50 s, then the golden journey through the real panel. A name clash found on the first run is fixed.
-- **Golden journey on the current sample (SDL-74, 09:02 UTC):** Add supplier update (phone) › Sonnet read the reply in 3.3 s › line 10 split and expected 4 working days late › read-back as the buyer, asking about line 20 › request moved to Waiting for customer › hand-off note › PO assigned to the buyer › "Supplier reply" SLA running. `proof/golden-journey.txt`.
-- **Rovo agent** answers in real Rovo chat ("Will the tins for filling run FR-2201 make it?"), `proof/rovo-agent.txt`. **MCP** from an outside client: 6 tools listed; read tools and both write tools (`ask-supplier-now`, `log-supplier-update`) called, `proof/mcp.txt`. Each call logs its caller in `forge logs`.
-- Statuses and SLA line up with JSM (decisions 41–42): asks go out as the buyer and make the request wait for the supplier; read-backs and "still on track?" checks need no answer, so they come from Arrivals itself and the SLA pauses. Setup puts the buyer on the service team, and the admin page warns if they're missing.
+- The production build is installed on the demo site: major version 2, now **2.11.0**. The development install is gone.
+  - `scripts/prod-manifest.sh --deploy` deploys without the development web triggers.
+  - `forge lint` is clean on both manifests.
+  - `forge eligibility -e production` says 2.11.0 is eligible for Runs on Atlassian.
+- MCP tools are switched on for the production install. Deploying keeps the switch on; only a reinstall resets it, so **don't reinstall**.
+- Proof, all on the production build (`proof/`):
+  - a fresh install set up from the admin page;
+  - the golden journey and its second half (expedite, good news, hand back);
+  - statuses and the SLA for each kind of message;
+  - Rovo chat;
+  - an outside MCP client calling read and write tools.
+- The sample on SDL has been used for tests:
+  - SDL-74, the hero PO, is back with Arrivals and on track, after the "lids too" check at 09:47 UTC;
+  - SDL-81 and SDL-84 have extra updates.
+  - **Run "Start the sample again" before filming.**
 
-**What works (all checked on the demo site)**
-- Engine (`app/src/core/`): working-day dates with plant closed days; expected dates from the promise, transit and the supplier's record; extraction checks (every date must quote the supplier); rules; email templates. 27 unit tests pass (`cd app && npm test`).
-- Reply reading by Forge LLM, measured: Sonnet 5.5 scored 48/48 and a held-out 24/24 with 0 harmful errors; Haiku 5.5 scored 30/48 and 16/24 (`eval/RESULTS.md`).
-- Panel, queue page (Needs you / At risk / All open / All), admin page (setup, sending, suppliers, start the sample again), open-PO report import with preview.
-- Buyer decisions: accept, I'll handle it, ask to expedite, hand back, receive, undo. Writing to the supplier in the thread takes the PO over and names the buyer.
+**Submission kit (`submission/`)**
+- README.md (repo root): the user-flow and architecture diagrams, screens, measured results, proof links, and setup from source.
+- JUDGE-INSTALL.md: install, sample setup, the journey, Rovo, MCP (including the admin switch), real email, own project, the optional SLA.
+- DEVPOST.md: every field, both bonus write-ups, and a gallery order with captions.
+- DEMO-SCRIPT.md: a 2:45 story-first film, with a runbook and a phone fallback while outgoing mail is off.
+- ARCHITECTURE.md, plus `diagrams/` (Mermaid sources, PNG and SVG).
+- `skills/arrivals-delivery-status/SKILL.md`: an open skill for MCP agents.
+- `screens/`: 5 production screenshots, cropped clean.
 
-**Next**
-1. Production screenshots on the current sample (queue, hero PO, Rovo, admin), cropped clean, into `submission/screens/`.
-2. `submission/JUDGE-INSTALL.md`, `submission/ARCHITECTURE.md`, `submission/DEVPOST.md`; refresh the README.
-3. `DONE.md`.
+**Checks (21 Dec 2026, about 09:30–09:56 UTC)**
+- `npm test`: 28 of 28 pass.
+- `forge lint` (dev and prod manifests): "No issues found".
+- Mermaid: all 7 diagrams in README, ARCHITECTURE and DEVPOST render.
+- `forge eligibility -e production`: eligible.
 
-**Waiting on humans (BLOCKERS.md):** outgoing mail is off site-wide on the demo site (needed for the mailbox check and the film's email scenes); the video; install-link sharing; Devpost.
+**Waiting on humans (BLOCKERS.md)**
+- Outgoing mail is off site-wide, which is needed for the mailbox check and the film's email scenes.
+- The video.
+- Sharing the install link.
+- The Devpost form.
 
-**Dev tools:** `scripts/site.sh` (REST, redacts host and email), `scripts/prod-manifest.sh --deploy`, `apps/tools/mcp-client/client.mjs` (MCP), the shared browser tools in `apps/tools/`. `scripts/dev.sh` needs a development install, which was removed for the fresh-install test.
+**Dev tools**
+- `scripts/site.sh` (REST; redacts host and email).
+- `scripts/prod-manifest.sh --deploy`.
+- `apps/tools/mcp-client/client.mjs` (MCP).
+- `scripts/dev.sh` needs a development install, which was removed for the fresh-install test.
 
-_Updated 2026-12-21 09:20 UTC. This thread runs on the yog account (moved from mon at its limit)._
+_Updated 2026-12-21 09:56 UTC (yog account)._

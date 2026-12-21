@@ -4,13 +4,14 @@ Paste these fields into the Devpost form. Items marked *(human)* are filled in a
 
 Devpost does not render Mermaid. Where a diagram appears below, insert the matching PNG from `submission/diagrams/` (`user-flow.png`, `architecture.png`, `reply-sequence.png`) with the editor's image button.
 
-**Image gallery** (real frames of the production install on the demo site, cropped to the app), in this order:
+**Image gallery**, in this order. Images 1 to 5 are real frames of the production install on the demo site, cropped to the app:
 1. `submission/screens/po-request.png`: "PO 4500018342 after the supplier's reply: Needs you, expected Fri 8 Jan against a need date of Mon 4 Jan, the supplier's own words, and the buyer's three choices."
 2. `submission/screens/arrivals-list.png`: "The Arrivals list in Jira Service Management opens on the POs that need the buyer, each with one sentence saying why."
 3. `submission/screens/panel-why.png`: "Each expected date says how it was reached, and the supplier's record says which part is real data."
 4. `submission/screens/rovo-answer.png`: "A planner asks the Arrivals agent in Rovo whether the tins for a filling run will make it."
-5. `submission/diagrams/user-flow.png`: "Who does what: blue is Arrivals, yellow is people."
-6. `submission/diagrams/architecture.png`: "One Forge app on Jira Service Management, Rovo and the Atlassian MCP server."
+5. `submission/screens/setup-sample.png`: "Setup on a new install: a sample paint plant with real supplier history in about a minute."
+6. `submission/diagrams/user-flow.png`: "Who does what: blue is Arrivals, yellow is people."
+7. `submission/diagrams/architecture.png`: "One Forge app on Jira Service Management, Rovo and the Atlassian MCP server."
 
 - **Project name:** Arrivals
 - **Tagline:** Supplier delivery follow-up in Jira Service Management. Arrivals asks suppliers for dates, reads their replies, and checks every promise against how that supplier keeps them.
@@ -260,6 +261,7 @@ The same six actions are MCP tools through `rovo:mcp`. A planner's own AI (Claud
 - 72 of 72 supplier replies read correctly, with no harmful errors. Every reading is still read back to the supplier and can be undone.
 - Real order-to-receipt history from a real paint and coatings company behind every sample supplier.
 - It adds no new portal for suppliers and no new screen habit for buyers. It uses JSM's own requests, customers, statuses, SLA and **Assigned to me**.
+- The production build is eligible for **Runs on Atlassian** (`forge eligibility`). There is no remote backend and no egress, and replies are read by Forge LLM inside Atlassian.
 
 ## What we learned
 

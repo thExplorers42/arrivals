@@ -69,6 +69,8 @@ Further down, each date says why, and the supplier's record says which part is r
 
 **Arrivals setup** (Jira settings › Apps): a sample project in about a minute, or one of your own service projects. It also shows how Arrivals writes to suppliers and each supplier's record.
 
+![Arrivals setup on a new install: Try it with a sample project, with the project key ARR, an optional switch to send the sample supplier emails to your own inbox, and Set up sample project](submission/screens/setup-sample.png)
+
 ## How it works
 
 ```mermaid

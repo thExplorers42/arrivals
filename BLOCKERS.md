@@ -18,9 +18,14 @@ JSM sends no email from this site: SDL › Space settings › Notifications › 
 
 ## 3. For the submission (human)
 - Record the video (`submission/DEMO-SCRIPT.md`, recording runbook). Start with admin page › **Start the sample again** so the dates are relative to the recording day.
-- Share the install link (developer console › Arrivals › Distribution) and fill in Devpost (`submission/DEVPOST.md`).
-- Judges must switch on MCP tools for the app themselves: admin.atlassian.com › Apps › Sites › (site) › Connected apps › Arrivals › View app details › "Expose tools to MCP-compatible apps" › Enable. This step is in `submission/JUDGE-INSTALL.md`. On our demo site it is on for the production install; a reinstall turns it off again (deploying a new version doesn't).
-- Optional: Marketplace listing submission (copy in `submission/DEVPOST.md`).
+- Share the install link (developer console › Arrivals › Distribution) for the **production** environment (2.11.0 is deployed and eligible for Runs on Atlassian). If the form asks what the app stores:
+  - Atlassian account ids and display names: the buyer, and the supplier contacts (JSM customers).
+  - The admin's own email address, only if they switch on "Send the sample supplier emails to my inbox".
+  - Suppliers' words quoted from request comments.
+  - Everything is kept in Forge storage and in the `arrivals` issue property on each PO request. Nothing leaves Atlassian; replies are read by Forge LLM.
+- Fill in Devpost from `submission/DEVPOST.md`: the gallery order and captions are at the top. Review the "AI assistance" paragraph; it is marked *(human)*.
+- Judges must switch on MCP tools for the app themselves: admin.atlassian.com › Apps › Sites › (site) › Connected apps › Arrivals - supplier deliveries › **Details** tab › **Tools** › "Expose tools to MCP-compatible apps" › Enable tools. This step is in `submission/JUDGE-INSTALL.md`. On our demo site it is on for the production install; a reinstall turns it off again (deploying a new version doesn't).
+- Optional: Marketplace listing submission (the Devpost text can serve as the listing copy).
 
 ## Resolved
 - 2026-12-21 06:50 UTC: the shared Safari window showed "Let's confirm you are human" on every demo-site page. A person cleared it; all later browser runs (production setup, panel, queue, Rovo) worked.
