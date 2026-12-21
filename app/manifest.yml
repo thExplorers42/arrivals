@@ -44,9 +44,47 @@ modules:
       function: onComment
       events:
         - avi:jira:commented:issue
+      filter:
+        expression: event.runtime.issue.properties['arrivals'].po != null
+        onError: RECEIVE_AND_LOG
+      payload:
+        include:
+          propertyPaths:
+            - issue.properties['arrivals'].po
+            - issue.properties['arrivals'].mode
   webtrigger:
     - key: llm-probe
       function: llmProbe
+    - key: dev-probe
+      function: probe
+    - key: dev-eval
+      function: evalCase
+  jira:entityProperty:
+    - key: arrivals-index
+      entityType: issue
+      propertyKey: arrivals
+      values:
+        - path: po
+          type: string
+          searchAlias: arrivalsPO
+        - path: summary.risk
+          type: string
+          searchAlias: arrivalsRisk
+        - path: summary.need
+          type: date
+          searchAlias: arrivalsNeed
+        - path: summary.expected
+          type: date
+          searchAlias: arrivalsExpected
+        - path: needs
+          type: date
+          searchAlias: arrivalsLineNeed
+        - path: supplier
+          type: string
+          searchAlias: arrivalsSupplier
+        - path: mode
+          type: string
+          searchAlias: arrivalsMode
   llm:
     - key: arrivals-llm
       model:
@@ -67,6 +105,10 @@ modules:
       handler: index.onComment
     - key: llmProbe
       handler: index.llmProbe
+    - key: probe
+      handler: probe.probe
+    - key: evalCase
+      handler: dev.evalCase
     - key: resolver
       handler: index.handler
 resources:
@@ -74,11 +116,17 @@ resources:
     path: src/frontend/index.jsx
 permissions:
   scopes:
-    - read:jira-work
-    - write:jira-work
-    - read:jira-user
-    - read:servicedesk-request
-    - write:servicedesk-request
-    - manage:servicedesk-customer
-    - manage:jira-configuration
-    - storage:app
+    read:jira-work:
+      allowImpersonation: true
+    write:jira-work:
+      allowImpersonation: true
+    read:jira-user: {}
+    read:servicedesk-request:
+      allowImpersonation: true
+    write:servicedesk-request:
+      allowImpersonation: true
+    manage:servicedesk-customer: {}
+    manage:jira-configuration: {}
+    read:requesttype:jira-service-management: {}
+    write:requesttype:jira-service-management: {}
+    storage:app: {}

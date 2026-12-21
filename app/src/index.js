@@ -12,9 +12,10 @@ export const getLineStatus = async (payload) => {
 export const onComment = async (event) => {
   const c = event?.comment || {};
   console.log('comment event', JSON.stringify({
-    issue: event?.issue?.key, selfGenerated: event?.selfGenerated,
-    authorType: c.author?.accountType, jsdPublic: c.jsdPublic, visibility: c.visibility,
-    bodyType: typeof c.body, created: c.created, updated: c.updated,
+    issue: event?.issue?.key, selfGenerated: event?.selfGenerated, atlassianIdIsAuthor: event?.atlassianId === c.author?.accountId,
+    authorType: c.author?.accountType, authorName: c.author?.displayName, jsdPublic: c.jsdPublic, visibility: c.visibility,
+    commentKeys: Object.keys(c), eventKeys: Object.keys(event || {}), include: event?.payloadIncludeProperties,
+    bodyType: typeof c.body, bodyStart: typeof c.body === 'string' ? c.body.slice(0, 60) : JSON.stringify(c.body || '').slice(0, 120),
   }));
 };
 

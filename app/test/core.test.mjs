@@ -1,0 +1,202 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addWorkdays, workdaysBetween, rollForward, fmt, todayIn, weekdayName } from '../src/core/dates.js';
+import { leadStats, slipStats, isReliable, quantile } from '../src/core/stats.js';
+import { assessPO, assessLine, dockOf } from '../src/core/plan.js';
+import { validateExtraction, quoteFound, checkDateWords, dayFactsIn, isoWeekMonday, buildUserPrompt } from '../src/core/extract.js';
+import { applyStatements, receive, undo } from '../src/core/apply.js';
+import { decide, afterReply } from '../src/core/rules.js';
+import * as T from '../src/core/templates.js';
+
+const HOLLIS = { name: 'Hollis Can Co.', transitDays: 2, lead: { n: 1308, p20: 22.0, p50: 34.6, p80: 45.1 }, slip: { n: 9, late: 6, keptRate: 0.33, median: 3, p20: 0, p80: 5, medianLate: 3 } };
+const PO = () => ({
+  number: '4500018342', orderDate: '2026-12-02', supplierName: 'Hollis Can Co.',
+  lines: [{ no: '10', description: '5 L open-top tin, lacquered', qty: 4000, uom: 'pcs', need: '2027-01-14', received: 0, plan: [] }],
+  agent: { mode: 'auto' },
+});
+const today = '2027-01-04'; // Monday
+
+test('dates: working days, formatting, time zones', () => {
+  assert.equal(addWorkdays('2027-01-08', 2), '2027-01-12');
+  assert.equal(addWorkdays('2027-01-12', -2), '2027-01-08');
+  assert.equal(workdaysBetween('2027-01-04', '2027-01-08'), 4);
+  assert.equal(workdaysBetween('2027-01-08', '2027-01-04'), -4);
+  assert.equal(rollForward('2027-01-09'), '2027-01-11');
+  assert.equal(fmt('2027-01-09'), 'Sat 9 Jan');
+  assert.equal(fmt('2027-01-09', '2026-12-21'), 'Sat 9 Jan 2027');
+  assert.equal(todayIn('America/New_York', new Date('2026-12-21T03:00:00Z')), '2026-12-20');
+  assert.equal(weekdayName('2027-01-08'), 'Fri');
+});
+
+test('stats: quantiles match pandas linear interpolation', () => {
+  assert.equal(quantile([1, 2, 3, 4, 5], 0.2), 1.8);
+  const s = leadStats([1, 2, 3, 4, 5].map((d) => ({ days: d })));
+  assert.deepEqual(s, { n: 5, p20: 1.8, p50: 3, p80: 4.2 });
+  const sl = slipStats([{ promised: '2027-01-04', received: '2027-01-07' }, { promised: '2027-01-04', received: '2027-01-04' }, { promised: '2027-01-04', received: '2027-01-06' }]);
+  assert.equal(sl.n, 3); assert.equal(sl.late, 2); assert.equal(sl.median, 2);
+  assert.equal(isReliable(sl), false);
+  assert.equal(isReliable({ n: 2, median: 9, keptRate: 0 }), true, 'too few promises to judge');
+});
+
+test('plan: promise + transit + supplier record gives the expected date and risk', () => {
+  const po = PO();
+  po.lines[0].plan = [{ qty: null, kind: 'ship', date: '2027-01-08', quote: 'ships fri' }];
+  const a = assessPO(po, { today, supplier: HOLLIS });
+  const l = a.lines[0];
+  assert.equal(dockOf(po.lines[0].plan[0], { transitDays: 2 }).dock, '2027-01-12');
+  assert.equal(l.expected.date, '2027-01-15');
+  assert.equal(l.risk, 'late');
+  assert.equal(l.daysLate, 1);
+  assert.match(l.parts[0].why, /last 9 promises: 6 late, by 3 days at the median/);
+  assert.equal(a.summary.risk, 'late');
+  assert.deepEqual(a.needs, ['2027-01-14']);
+});
+
+test('plan: no date yet falls back to order history', () => {
+  const a = assessPO(PO(), { today: '2026-12-21', supplier: HOLLIS });
+  const l = a.lines[0];
+  assert.equal(l.state, 'awaiting');
+  assert.equal(l.expected.date, '2027-01-06'); // 2 Dec + 35 days
+  assert.equal(l.expected.basis, 'history');
+  assert.equal(l.risk, 'atRisk'); // p80 (45 days) lands after the need date
+  assert.match(l.parts[0].why, /1,308 orders arrived 35 days after ordering/);
+});
+
+test('plan: split delivery and implicit undated remainder', () => {
+  const po = PO();
+  po.lines[0].plan = [{ qty: 2000, kind: 'ship', date: '2027-01-08' }];
+  const l = assessLine(po.lines[0], po, { today, supplier: { ...HOLLIS, slip: { n: 0 } } });
+  assert.equal(l.parts.length, 2);
+  assert.equal(l.parts[1].implicit, true);
+  assert.equal(l.state, 'noDate');
+});
+
+const HERO = 'we can ship 2000 tins fri, rest the week after – waiting on coil';
+const heroInput = () => ({ today, locale: 'en-GB', po: PO(), text: HERO });
+
+test('extract: hero reply becomes two dated parts', () => {
+  const raw = {
+    statements: [
+      { lines: ['10'], qty: 2000, kind: 'ship', date: '2027-01-08', date_words: 'fri', quote: 'we can ship 2000 tins fri' },
+      { lines: ['10'], kind: 'ship', window_from: '2027-01-11', window_to: '2027-01-15', date_words: 'the week after', quote: 'rest the week after - waiting on coil' },
+    ],
+    needs_human: false, no_new_info: false,
+  };
+  const v = validateExtraction(raw, heroInput());
+  assert.equal(v.needsHuman, false, v.reasons.join());
+  assert.deepEqual(v.lines['10'].parts.map((p) => [p.qty, p.kind, p.date, p.window?.from]), [[2000, 'ship', '2027-01-08', undefined], [2000, 'ship', null, '2027-01-11']]);
+});
+
+test('extract: code checks drop wrong weekdays, invented quotes and impossible quantities', () => {
+  const base = { needs_human: false, no_new_info: false };
+  let v = validateExtraction({ ...base, statements: [{ lines: ['10'], kind: 'ship', date: '2027-01-07', date_words: 'fri', quote: 'we can ship 2000 tins fri' }] }, heroInput());
+  assert.equal(v.needsHuman, true); assert.match(v.reasons.join(), /names a friday/i);
+  v = validateExtraction({ ...base, statements: [{ lines: ['10'], kind: 'ship', date: '2027-01-08', date_words: 'fri', quote: 'shipping all 4000 friday' }] }, heroInput());
+  assert.equal(v.needsHuman, true); assert.match(v.reasons.join(), /quote is not in the email/);
+  v = validateExtraction({ ...base, statements: [{ lines: ['10'], qty: 5000, kind: 'ship', date: '2027-01-08', date_words: 'fri', quote: 'we can ship 2000 tins fri' }] }, heroInput());
+  assert.equal(v.needsHuman, true);
+  v = validateExtraction({ ...base, statements: [{ lines: ['30'], kind: 'ship', date: '2027-01-08', date_words: 'fri', quote: 'we can ship 2000 tins fri' }] }, heroInput());
+  assert.match(v.reasons.join(), /not an open line/);
+});
+
+test('extract: date words in several languages and formats', () => {
+  assert.equal(checkDateWords('2027-01-08', 'Freitag', 'de-DE'), null);
+  assert.ok(checkDateWords('2027-01-07', 'viernes', 'es-ES'));
+  assert.equal(checkDateWords('2027-01-09', '1/9', 'en-US'), null);
+  assert.ok(checkDateWords('2027-01-09', '1/9', 'en-GB'));
+  assert.equal(checkDateWords('2027-01-12', 'the 12th', 'en-GB'), null);
+  assert.equal(checkDateWords('2027-01-12', '12. Januar', 'de-DE'), null);
+  assert.ok(checkDateWords('2027-01-13', 'Jan 12', 'en-US'));
+  assert.deepEqual(dayFactsIn('10.30 am'), []);
+  assert.equal(isoWeekMonday(2027, 3), '2027-01-18');
+  assert.ok(quoteFound('rest the week after – waiting on coil', HERO));
+  assert.ok(quoteFound('we can ship … fri', HERO));
+  assert.ok(!quoteFound('ship 3000', HERO));
+});
+
+test('extract: prompt lists open lines with requested dates', () => {
+  const s = buildUserPrompt(heroInput());
+  assert.match(s, /Today is Mon 2027-01-04/);
+  assert.match(s, /line 10: 4,000 pcs 5 L open-top tin, lacquered, requested at our dock by Thu 2027-01-14/);
+});
+
+test('apply: statements, slips, receipts and undo', () => {
+  let po = PO();
+  const src = { type: 'email', name: 'Tom' };
+  let r = applyStatements(po, { lines: { 10: { parts: [{ qty: null, kind: 'ship', date: '2027-01-08', quote: 'ships fri' }] } } }, { today, source: src, transitDays: 2 });
+  po = r.po;
+  assert.equal(po.lines[0].firstPromise.dock, '2027-01-12');
+  r = applyStatements(po, { lines: { 10: { parts: [{ qty: null, kind: 'ship', date: '2027-01-15', quote: 'now the 15th' }] } } }, { today, source: src, transitDays: 2 });
+  assert.equal(r.changes[0].slipped, true);
+  assert.equal(r.po.lines[0].slips, 1);
+  const logId = r.po.log.at(-1).id;
+  const u = undo(r.po, logId);
+  assert.equal(u.po.lines[0].plan[0].date, '2027-01-08');
+  const rec = receive(r.po, '10', 4000, '2027-01-20', { by: 'Dana' });
+  assert.equal(rec.po.lines[0].received, 4000);
+  assert.deepEqual(rec.learned.lead, { order: '2026-12-02', receipt: '2027-01-20' });
+  assert.deepEqual(rec.learned.slip, { promised: '2027-01-12', received: '2027-01-20' });
+});
+
+const ctx = (extra = {}) => ({ today, supplier: { name: 'Hollis Can Co.', reliable: false }, ...extra });
+const assessed = (po, t = today, sup = HOLLIS) => assessPO(po, { today: t, supplier: sup });
+
+test('rules: ask, wait, nudge, then hand to the buyer', () => {
+  const po = PO();
+  assert.equal(decide(assessed(po, '2026-12-21'), ctx({ today: '2026-12-21' })).action, 'ask');
+  po.agent = { mode: 'auto', lastAsked: '2026-12-21', askKind: 'dates', nudges: 0 };
+  assert.equal(decide(assessed(po, '2026-12-22'), ctx({ today: '2026-12-22' })).action, 'none');
+  assert.equal(decide(assessed(po, '2026-12-23'), ctx({ today: '2026-12-23' })).action, 'nudge');
+  po.agent.nudges = 2;
+  const d = decide(assessed(po, '2026-12-23'), ctx({ today: '2026-12-23' }));
+  assert.equal(d.action, 'handToBuyer'); assert.match(d.reason, /No reply from Hollis Can Co\. in 2 working days/);
+  po.agent.lastEmail = '2026-12-23'; po.agent.nudges = 0;
+  assert.equal(decide(assessed(po, '2026-12-23'), ctx({ today: '2026-12-23' })).action, 'none', 'one email per PO per day');
+  po.agent.mode = 'buyer';
+  assert.equal(decide(assessed(po, '2026-12-28'), ctx({ today: '2026-12-28' })).action, 'none');
+});
+
+test('rules: late goes to the buyer once; re-checks come earlier for unreliable suppliers', () => {
+  const po = PO();
+  po.agent = { mode: 'auto', lastAsked: '2026-12-21', lastReply: '2026-12-22' };
+  po.lines[0].plan = [{ qty: null, kind: 'ship', date: '2027-01-08' }];
+  const d = decide(assessed(po), ctx());
+  assert.equal(d.action, 'handToBuyer');
+  assert.match(d.reason, /expected after the need date/);
+  po.agent.handedFor = d.key;
+  assert.notEqual(decide(assessed(po), ctx()).action, 'handToBuyer');
+  // A reliable supplier, promise well before need: re-check 3 working days before the dock date.
+  const good = { ...HOLLIS, slip: { n: 0 } };
+  const po2 = PO();
+  po2.agent = { mode: 'auto', lastAsked: '2026-12-21', lastReply: '2026-12-22' };
+  po2.lines[0].plan = [{ qty: null, kind: 'dock', date: '2027-01-12' }];
+  const c2 = { today: '2027-01-06', supplier: { name: 'Hollis', reliable: true } };
+  assert.equal(decide(assessPO(po2, { today: '2027-01-06', supplier: good }), c2).action, 'none');
+  const c3 = { today: '2027-01-07', supplier: { name: 'Hollis', reliable: true } };
+  assert.equal(decide(assessPO(po2, { today: '2027-01-07', supplier: good }), c3).action, 'recheck');
+  const c4 = { today: '2027-01-04', supplier: { name: 'Hollis', reliable: false } };
+  assert.equal(decide(assessPO(po2, { today: '2027-01-04', supplier: good }), c4).action, 'recheck');
+});
+
+test('rules: after a reply, read back, follow up, or hand over', () => {
+  const po = PO();
+  po.lines[0].plan = [{ qty: null, kind: 'dock', date: '2027-01-12' }];
+  const ok = afterReply({ needsHuman: false, noNewInfo: false, reasons: [] }, assessPO(po, { today, supplier: { ...HOLLIS, slip: { n: 0 } } }), ctx());
+  assert.equal(ok.action, 'readBack');
+  po.lines[0].plan = [{ qty: null, kind: 'none', quote: 'waiting on coil' }];
+  const f = afterReply({ needsHuman: false, noNewInfo: false, reasons: [] }, assessPO(po, { today, supplier: { ...HOLLIS, lead: { n: 0 } } }), ctx());
+  assert.equal(f.action, 'followUp');
+  const h = afterReply({ needsHuman: true, noNewInfo: false, reasons: ['They propose 4 L tins instead'] }, assessPO(po, { today, supplier: HOLLIS }), ctx());
+  assert.equal(h.action, 'handToBuyer');
+});
+
+test('templates: fixed ADF, no raw newlines, PO and need dates present', () => {
+  const po = PO();
+  const d = T.ask({ po, contactName: 'Tom Reyes', buyerName: 'Dana Whitfield', today });
+  const s = JSON.stringify(d);
+  assert.match(s, /PO 4500018342/);
+  assert.match(s, /Thu 14 Jan/);
+  assert.match(s, /Sent by Arrivals for Dana Whitfield/);
+  assert.ok(!/\\n/.test(s), 'ADF text nodes must not contain newlines');
+  assert.match(T.expediteDraft({ po, line: { ...po.lines[0], expected: { date: '2027-01-15' } }, contactName: 'Tom', buyerName: 'Dana', today }), /Could you ship part of it earlier/);
+});
