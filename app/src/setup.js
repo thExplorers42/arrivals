@@ -3,7 +3,7 @@
 // Every step is idempotent, so the setup page can run it in small steps and re-run safely.
 import { route } from '@forge/api';
 import { JiraError, addComment, assign, rest, search, setReporter } from './jira.js';
-import { getSettings, getSupplier, saveSettings, savePO, saveSupplier, today } from './store.js';
+import { getSettings, getSupplier, listSuppliers, saveSettings, savePO, saveSupplier, today } from './store.js';
 import { SAMPLE_SUPPLIERS, realHistory, samplePOs, sampleSlips } from './sample.js';
 import { addDays, addWorkdays, fmt, todayIn } from './core/dates.js';
 import { addLog } from './core/apply.js';
@@ -57,7 +57,7 @@ export async function ensureRequestType(serviceDeskId, as = 'app') {
   }
 }
 
-async function ensureOrganization(name, serviceDeskId) {
+export async function ensureOrganization(name, serviceDeskId) {
   let start = 0;
   let found = null;
   for (;;) {
@@ -71,7 +71,7 @@ async function ensureOrganization(name, serviceDeskId) {
   return org.id;
 }
 
-async function ensureCustomer({ email, displayName }, serviceDeskId, orgId) {
+export async function ensureCustomer({ email, displayName }, serviceDeskId, orgId) {
   let accountId;
   const r = await rest(route`/rest/servicedeskapi/customer`, { method: 'POST', body: { email, displayName }, label: 'create customer', ok: [400, 409] });
   if (r.status < 300) accountId = r.data?.accountId;
@@ -112,7 +112,7 @@ export const poSummary = (number, supplierName) => `PO ${number} · ${supplierNa
 export function poDescription(po, today, sample) {
   const rows = po.lines.map((l) => `Line ${l.no}: ${n(l.qty)} ${l.uom} ${l.description}, needed ${fmt(l.need, today)}${l.neededFor ? ` (${l.neededFor})` : ''}`);
   return [
-    `Purchase order ${po.number} from ${po.supplierName}, ordered ${fmt(po.orderDate, today)}.`,
+    `Purchase order ${po.number} from ${po.supplierName}${po.orderDate ? `, ordered ${fmt(po.orderDate, today)}` : ''}.`,
     '',
     ...rows,
     '',
@@ -131,7 +131,7 @@ export function defaultHolidays(today) {
 export async function setupProject({ key, name, user, timezone, as = 'user', sample = true, emailMode = 'example', ownEmail = null }) {
   const project = await ensureProject({ key, name, leadAccountId: user.accountId, as });
   const rt = await ensureRequestType(project.id);
-  const current = await getSettings();
+  const current = (await getSettings()) || {};
   return saveSettings({
     holidays: current.holidays?.length ? current.holidays : defaultHolidays(todayIn(timezone || 'UTC')),
     projectKey: project.projectKey, projectId: String(project.projectId), projectName: project.projectName || name,
@@ -244,6 +244,11 @@ export async function resetSample() {
     const real = realHistory(sup.key, t);
     await saveSupplier({ ...rec, history: { leads: real.leads, slips: sampleSlips(sup, t) } });
     cleaned.push(sup.key);
+  }
+  // Suppliers added by a sample open-PO report are forgotten too, so the next run meets them as new.
+  const { kvs } = await import('@forge/kvs');
+  for (const rec of await listSuppliers()) {
+    if (rec.sample && rec.source === 'report' && !SAMPLE_SUPPLIERS.some((x) => x.key === rec.key)) { await kvs.delete(`supplier:${rec.key}`); cleaned.push(rec.key); }
   }
   await saveSettings({ setupDone: false, setupFinishedAt: null });
   return { deleted, cleaned };

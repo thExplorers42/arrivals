@@ -21,7 +21,7 @@
 2. A UI/UX pass on the three screens.
 3. CSV import ("Update from open-PO report") on the admin page.
 4. Hard testing: a fresh install path, and a held-out eval rerun.
-5. Submission kit: README, judge install steps (including enabling MCP tools), Devpost text, a 3-minute demo script, an architecture diagram, and a production manifest with no web triggers.
+5. Submission kit: README (user-flow Mermaid diagram at the top, architecture diagram in "How it works", both render-checked, PNG exports), judge install steps (including enabling MCP tools), Devpost text with the same diagrams, a 3-minute demo script, and a production manifest with no web triggers.
 
 **Waiting on humans (BLOCKERS.md):** inbox check of the emails suppliers get; Rovo chat and MCP proof in `forge logs` (needs a signed-in user); video; enabling MCP tools in admin.
 

@@ -5,12 +5,17 @@ import { getSettings, getSupplier, listSuppliers, loadPO, reassess, supplierCtx,
 import { listServiceDesks } from './setup.js';
 import { panelView, queueRows } from './view.js';
 import { expediteDraft } from './core/templates.js';
+import { decide } from './core/rules.js';
 
 export async function panelPayload(issueKey) {
   const [po, st] = await Promise.all([loadPO(issueKey), getSettings()]);
   if (!po) return { tracked: false };
   const sup = await getSupplier(po.supplierKey);
-  return panelView(reassess(po, st, sup), { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: today(st) });
+  const fresh = reassess(po, st, sup);
+  const t = today(st);
+  // What the agent would do next, from the same rules the hourly run uses, so the panel says it plainly.
+  const next = decide(fresh, { today: t, holidays: st?.holidays || [], policy: st?.policy, supplier: supplierCtx(sup, po.supplierName) });
+  return panelView(fresh, { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: t, next });
 }
 
 /** as: 'user' in the queue page (the viewer's permissions apply); an account id from the development trigger. */
@@ -19,7 +24,7 @@ export async function queuePayload({ as = 'user' } = {}) {
   if (!st?.setupDone) return { setup: false };
   const issues = await search(`project = "${st.projectKey}" AND issue.property[arrivals].po IS NOT EMPTY ORDER BY arrivalsNeed ASC`, ['summary', 'assignee', 'status'], { max: 500, as, properties: ['arrivals'] });
   const suppliers = await listSuppliers();
-  return { setup: true, ...queueRows(issues, { settings: st, suppliers, today: today(st), assess: (po, sup) => reassess(po, st, sup) }) };
+  return { setup: true, sample: Boolean(st.sample), ...queueRows(issues, { settings: st, suppliers, today: today(st), assess: (po, sup) => reassess(po, st, sup) }) };
 }
 
 export async function adminPayload(user) {

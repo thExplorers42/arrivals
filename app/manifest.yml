@@ -194,8 +194,8 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Delivery
-      label: Delivery
+      title: Arrivals
+      label: Delivery dates
       description: Needed, promised and expected dates for this purchase order
       dynamicProperties:
         function: contextProps

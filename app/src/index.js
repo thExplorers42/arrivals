@@ -3,9 +3,10 @@ import { Queue } from '@forge/events';
 import { adfToText, myself, search } from './jira.js';
 import { getSettings, getSupplier, loadPO, reassess, saveSettings, today } from './store.js';
 import { addElsewhereReply, buyerDecision, buyerTookOver, handleSupplierText, runAgent } from './agent.js';
-import { setupPOs, setupProject, setupSuppliers } from './setup.js';
-import { lozenge } from './view.js';
+import { resetSample, setupPOs, setupProject, setupSuppliers } from './setup.js';
+import { contextLabel, lozenge } from './view.js';
 import { adminPayload, expeditePayload, panelPayload, queuePayload } from './payloads.js';
+import { applyImport, decodeUpload, previewImport, sampleReport } from './importer.js';
 import { hourIn, isWorkday } from './core/dates.js';
 
 export { probe } from './probe.js';
@@ -71,7 +72,8 @@ export const contextProps = async (payload) => {
   const po = await loadPO(payload?.extension?.issue?.key).catch(() => null);
   if (!po) return {};
   const [st, sup] = await Promise.all([getSettings(), getSupplier(po.supplierKey)]);
-  return { status: { type: 'lozenge', value: lozenge(reassess(po, st, sup)) } };
+  const fresh = reassess(po, st, sup);
+  return { label: contextLabel(fresh, today(st)), status: { type: 'lozenge', value: lozenge(fresh) } };
 };
 
 // ---------- UI resolvers ----------
@@ -108,9 +110,25 @@ resolver.define('queue.load', async () => queuePayload({ as: 'user' }));
 
 resolver.define('admin.load', async () => adminPayload(await me()));
 
+resolver.define('import.preview', async ({ payload }) => previewImport({ text: String(payload?.text || ''), dateOrder: payload?.dateOrder || undefined, sample: Boolean(payload?.sample), user: await me() }));
+resolver.define('import.sample', async () => sampleReport());
+resolver.define('import.decodeFile', async ({ payload }) => ({ text: decodeUpload(payload?.data) }));
+resolver.define('import.apply', async ({ payload }) => applyImport({ id: payload?.id, from: Number(payload?.from) || 0, receiveMissing: Boolean(payload?.receiveMissing), user: await me() }));
+
 resolver.define('admin.setupProject', async ({ payload }) => {
   const user = await me();
   return setupProject({ key: payload.key, name: payload.name, user, timezone: user.timeZone, as: 'user', emailMode: payload.emailMode, ownEmail: payload.ownEmail || user.emailAddress });
+});
+resolver.define('admin.useProject', async ({ payload }) => {
+  // Real use: an existing service project, no sample data. POs come in from the open-PO report.
+  const user = await me();
+  await setupProject({ key: payload.key, name: payload.name, user, timezone: user.timeZone, as: 'user', sample: false, emailMode: 'real' });
+  return saveSettings({ setupDone: true, setupFinishedAt: new Date().toISOString() });
+});
+resolver.define('admin.resetSample', async () => {
+  const st = await getSettings();
+  if (!st?.sample) throw new Error('Only the sample project can be started again.');
+  return resetSample();
 });
 resolver.define('admin.setupSuppliers', async () => setupSuppliers());
 resolver.define('admin.setupPOs', async ({ payload }) => setupPOs({ from: payload?.from || 0, count: 4 }));

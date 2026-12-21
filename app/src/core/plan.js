@@ -71,18 +71,21 @@ export function expectPart(part, line, po, ctx) {
     let high = docked.dock;
     let basis = 'promise';
     const said = describePart(part, today);
+    const transit = supplier.transitDays || 0;
+    // "said it ships Thu 31 Dec: at your dock Tue 5 Jan with 2 days in transit" (no conversion when they named the dock date).
+    const atDock = part.kind === 'dock' ? '' : `: at your dock ${fmt(docked.dock, today)}${transit ? ` with ${plural(transit, 'working day')} in transit` : ''}`;
     let why;
     if (part.kind !== 'shipped' && slip.n >= 3 && slip.median > 0) {
       expected = rollForward(addDays(docked.dock, Math.round(slip.median)), holidays);
       high = rollForward(addDays(docked.dock, Math.max(Math.round(slip.p80 || 0), Math.round(slip.median))), holidays);
       basis = 'promise+record';
-      why = `${name} said it ${said}, which is ${fmt(docked.dock, today)} at your dock. Their last ${plural(slip.n, 'promise')}: ${slip.late} late, by ${plural(Math.round(slip.medianLate || slip.median), 'day')} at the median, so expect ${fmt(expected, today)}.`;
+      why = `${name} said it ${said}${atDock}. ${slip.late} of their last ${plural(slip.n, 'promise')} ran late, by ${plural(Math.round(slip.medianLate || slip.median), 'day')} at the median, so expect ${fmt(expected, today)}.`;
     } else if (part.kind !== 'shipped' && slip.n >= 3) {
-      why = `${name} said it ${said}, which is ${fmt(docked.dock, today)} at your dock. They kept ${slip.n - slip.late} of their last ${plural(slip.n, 'promise')}.`;
+      why = `${name} said it ${said}${atDock}. They kept ${slip.n - slip.late} of their last ${plural(slip.n, 'promise')}.`;
     } else {
       why = part.kind === 'shipped'
-        ? `${name} said it ${said}${part.tracking ? ` (tracking ${part.tracking})` : ''}; with ${plural(supplier.transitDays || 0, 'working day')} in transit that is ${fmt(docked.dock, today)}.`
-        : `${name} said it ${said}, which is ${fmt(docked.dock, today)} at your dock${slip.n ? ` (only ${plural(slip.n, 'past promise')} on record, so no adjustment yet)` : ' (no past promises on record yet, so no adjustment)'}.`;
+        ? `${name} said it ${said}${part.tracking ? ` (tracking ${part.tracking})` : ''}${atDock}.`
+        : `${name} said it ${said}${atDock}. ${slip.n ? `Only ${plural(slip.n, 'past promise')} on record` : 'No past promises on record yet'}, so no adjustment.`;
     }
     let overdue = false;
     if (expected < tomorrow && part.kind !== 'shipped') {
@@ -106,7 +109,7 @@ export function expectPart(part, line, po, ctx) {
     let expected = rollForward(addDays(po.orderDate, Math.round(lead.p50)), holidays);
     let low = rollForward(addDays(po.orderDate, Math.round(lead.p20)), holidays);
     let high = rollForward(addDays(po.orderDate, Math.round(lead.p80)), holidays);
-    let why = `No date from ${name} yet.${reason} Their last ${num(lead.n)} orders arrived ${Math.round(lead.p50)} days after ordering at the median (${Math.round(lead.p20)}–${Math.round(lead.p80)}), so expect about ${fmt(expected, today)}.`;
+    let why = `No date from ${name} yet.${reason} Their orders usually arrive ${Math.round(lead.p50)} days after ordering (${Math.round(lead.p20)}–${Math.round(lead.p80)} days across the last ${num(lead.n)}), so expect about ${fmt(expected, today)}.`;
     let overdue = false;
     if (expected < tomorrow) {
       overdue = true;
@@ -119,7 +122,7 @@ export function expectPart(part, line, po, ctx) {
   }
   return {
     qty: part.qty, kind: 'none', dock: null, low: null, high: null, expected: null, basis: 'none', overdue: false,
-    why: `No date from ${name} yet.${reason} Not enough history to estimate (${plural(lead.n || 0, 'past order')}).`,
+    why: `No date from ${name} yet.${reason} ${lead.n ? `Only ${plural(lead.n, 'past order')} on record` : 'No order history yet'}, so there is no estimate until they give a date.`,
   };
 }
 

@@ -35,6 +35,7 @@ import { adminPayload, expeditePayload, panelPayload, queuePayload } from './pay
 import { rest } from './jira.js';
 import { route } from '@forge/api';
 import * as actions from './actions.js';
+import { applyImport, previewImport, sampleReport } from './importer.js';
 
 export const devRun = async (req) => {
   const token = req?.headers?.['x-arrivals-dev-token']?.[0];
@@ -53,6 +54,9 @@ export const devRun = async (req) => {
       case 'reply': out = await handleSupplierText(b.issueKey, { text: b.text, source: { type: 'email', name: b.name || 'Supplier' } }); out = { step: out.step, reason: out.reason, changes: out.changes, needsHuman: out.needsHuman, reasons: out.reasons, summary: out.po?.summary, agent: out.po?.agent }; break;
       case 'elsewhere': out = await addElsewhereReply(b.issueKey, { text: b.text, how: b.how || 'phone', user: admin, as: admin.accountId }); out = { step: out.step, reason: out.reason, changes: out.changes, needsHuman: out.needsHuman, reasons: out.reasons }; break;
       case 'decide': out = await buyerDecision(b.issueKey, b.decision, { user: admin, text: b.text, lineNo: b.lineNo, qty: b.qty, date: b.date, as: admin.accountId }); out = { summary: out.summary, agent: out.agent }; break;
+      case 'importSample': out = await sampleReport(); break;
+      case 'importPreview': out = await previewImport({ text: b.text, dateOrder: b.dateOrder, sample: Boolean(b.sample), user: admin }); break;
+      case 'importApply': out = await applyImport({ id: b.id, from: b.from || 0, receiveMissing: Boolean(b.receiveMissing), user: admin }); break;
       case 'panel': out = await panelPayload(b.issueKey); break;
       case 'queue': out = await queuePayload({ as: admin.accountId }); break;
       case 'expediteDraft': out = await expeditePayload(b.issueKey, b.lineNo, admin); break;

@@ -23,7 +23,8 @@ test('dates: working days, formatting, time zones', () => {
   assert.equal(workdaysBetween('2027-01-08', '2027-01-04'), -4);
   assert.equal(rollForward('2027-01-09'), '2027-01-11');
   assert.equal(fmt('2027-01-09'), 'Sat 9 Jan');
-  assert.equal(fmt('2027-01-09', '2026-12-21'), 'Sat 9 Jan 2027');
+  assert.equal(fmt('2027-01-09', '2026-12-21'), 'Sat 9 Jan', 'next month needs no year');
+  assert.equal(fmt('2027-09-09', '2026-12-21'), 'Thu 9 Sep 2027', 'far dates keep the year');
   assert.equal(todayIn('America/New_York', new Date('2026-12-21T03:00:00Z')), '2026-12-20');
   assert.equal(weekdayName('2027-01-08'), 'Fri');
 });
@@ -47,7 +48,7 @@ test('plan: promise + transit + supplier record gives the expected date and risk
   assert.equal(l.expected.date, '2027-01-15');
   assert.equal(l.risk, 'late');
   assert.equal(l.daysLate, 1);
-  assert.match(l.parts[0].why, /last 9 promises: 6 late, by 3 days at the median/);
+  assert.match(l.parts[0].why, /6 of their last 9 promises ran late, by 3 days at the median/);
   assert.equal(a.summary.risk, 'late');
   assert.deepEqual(a.needs, ['2027-01-14']);
 });
@@ -59,7 +60,7 @@ test('plan: no date yet falls back to order history', () => {
   assert.equal(l.expected.date, '2027-01-06'); // 2 Dec + 35 days
   assert.equal(l.expected.basis, 'history');
   assert.equal(l.risk, 'atRisk'); // p80 (45 days) lands after the need date
-  assert.match(l.parts[0].why, /1,308 orders arrived 35 days after ordering/);
+  assert.match(l.parts[0].why, /usually arrive 35 days after ordering \(22–45 days across the last 1,308\)/);
 });
 
 test('plan: split delivery and implicit undated remainder', () => {

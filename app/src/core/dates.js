@@ -59,12 +59,13 @@ export const workdaysBetween = (a, b, holidays = []) => {
 export const maxDate = (...ds) => ds.filter(Boolean).sort().at(-1) || null;
 export const minDate = (...ds) => ds.filter(Boolean).sort()[0] || null;
 
-/** "Fri 9 Jan" (adds the year when it differs from the reference year). */
+/** "Fri 9 Jan". The year is added only when the date is more than about six months from the reference
+ * date, so "Mon 4 Jan" read in late December means next week, as people write it. */
 export const fmt = (s, ref) => {
   if (!s) return '';
   const d = new Date(toMs(s));
   const base = `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-  return ref && ref.slice(0, 4) !== s.slice(0, 4) ? `${base} ${s.slice(0, 4)}` : base;
+  return ref && Math.abs(diffDays(ref, s)) > 182 ? `${base} ${s.slice(0, 4)}` : base;
 };
 
 /** "9 Jan" */

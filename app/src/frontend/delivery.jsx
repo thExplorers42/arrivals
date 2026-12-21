@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box, Button, ButtonGroup, DatePicker, Heading, Inline, Label, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader,
-  ModalTitle, ModalTransition, SectionMessage, Select, Spinner, Stack, Text, TextArea, Textfield, xcss,
+  ModalTitle, ModalTransition, SectionMessage, Select, Spinner, Stack, Strong, Text, TextArea, Textfield, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
+// The Delivery panel sits in the request's narrow right-hand column (about 320 px), so everything
+// stacks: no side-by-side label columns, short lozenges, one primary button at most.
 const card = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', padding: 'space.150' });
 const needsYouCard = xcss({ backgroundColor: 'color.background.discovery', borderRadius: 'border.radius', padding: 'space.150' });
 const quoteBox = xcss({ borderLeftColor: 'color.border.bold', borderLeftStyle: 'solid', borderLeftWidth: 'border.width.outline', paddingLeft: 'space.100' });
@@ -12,16 +14,18 @@ const quoteBox = xcss({ borderLeftColor: 'color.border.bold', borderLeftStyle: '
 const HOW = [
   { label: 'Phone call', value: 'phone' },
   { label: 'Email to me', value: 'email' },
-  { label: 'Text message', value: 'text' },
+  { label: 'Text or chat message', value: 'text' },
   { label: 'In person', value: 'meeting' },
 ];
 
-function Row({ label, children }) {
+const MODEL_NAMES = { 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
+
+function Quote({ q }) {
+  const by = [q.by, q.how && q.how !== 'email' ? `by ${q.how}` : null, q.day].filter(Boolean).join(', ');
   return (
-    <Inline space="space.100" alignBlock="start">
-      <Box xcss={xcss({ width: '72px', flexShrink: 0 })}><Text color="color.text.subtle" size="small">{label}</Text></Box>
-      <Box xcss={xcss({ flexGrow: 1 })}>{children}</Box>
-    </Inline>
+    <Box xcss={quoteBox}>
+      <Text size="small">“{q.text}”{by ? ` — ${by}` : ''}</Text>
+    </Box>
   );
 }
 
@@ -29,21 +33,18 @@ function LineBlock({ line, multi }) {
   return (
     <Box xcss={card}>
       <Stack space="space.075">
-        <Inline spread="space-between" alignBlock="start">
-          <Text weight="semibold">{multi ? `Line ${line.no} · ` : ''}{line.qty} {line.description}</Text>
+        <Inline spread="space-between" alignBlock="center" space="space.100">
+          <Text weight="semibold">{multi ? `Line ${line.no} · ` : ''}{line.qty}</Text>
           <Lozenge appearance={line.risk.type}>{line.risk.label}</Lozenge>
         </Inline>
-        <Row label="Needed"><Text>{line.need}{line.neededFor ? ` · ${line.neededFor}` : ''}</Text></Row>
-        <Row label="Promised"><Text>{line.promised}</Text></Row>
-        <Row label="Expected"><Text weight="semibold">{line.expected}{line.range ? ` (${line.range})` : ''}</Text></Row>
-        {line.received ? <Row label="Received"><Text>{line.received}</Text></Row> : null}
-        {line.quotes.map((q, i) => (
-          <Box key={i} xcss={quoteBox}>
-            <Text size="small">“{q.text}”{q.by ? ` — ${q.by}` : ''}{q.how && q.how !== 'email' ? `, by ${q.how}` : ''}{q.day ? `, ${q.day}` : ''}</Text>
-          </Box>
-        ))}
+        <Text>{line.description}</Text>
+        <Text>Needed: <Strong>{line.need}</Strong>{line.neededFor ? ` for ${line.neededFor}` : ''}</Text>
+        {line.state === 'received' ? null : <Text>Promised: <Strong>{line.promised}</Strong></Text>}
+        {line.state === 'received' ? null : <Text>Expected: <Strong>{line.expected}</Strong>{line.upTo ? `, up to ${line.upTo}` : ''}</Text>}
+        {line.received ? <Text>{line.received}</Text> : null}
+        {line.quotes.map((q, i) => <Quote key={i} q={q} />)}
         {line.why.map((w, i) => <Text key={i} size="small" color="color.text.subtle">{w}</Text>)}
-        {line.slips > 1 ? <Text size="small" color="color.text.warning">This date has moved {line.slips} times.</Text> : null}
+        {line.slips > 1 ? <Text size="small" color="color.text.warning">The supplier has moved this date {line.slips} times.</Text> : null}
       </Stack>
     </Box>
   );
@@ -60,7 +61,7 @@ function App() {
   const [recv, setRecv] = useState({ line: null, qty: '', date: '' });
 
   const run = async (label, fn) => {
-    setBusy(label); setError(null);
+    setBusy(label); setError(null); setNotice(null);
     try {
       const v = await fn();
       if (v) setView(v);
@@ -75,15 +76,16 @@ function App() {
 
   useEffect(() => { run('load', () => invoke('panel.load')); }, []);
 
-  if (!view) return error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : <Spinner label="Loading delivery dates" />;
-  if (!view.tracked) return <Text color="color.text.subtle">Arrivals is not tracking this request.</Text>;
+  if (!view) return error ? <SectionMessage appearance="error" title="Couldn't load delivery dates"><Text>{error}</Text></SectionMessage> : <Spinner label="Loading delivery dates" />;
+  if (!view.tracked) return <Text color="color.text.subtle">Arrivals isn't tracking this request.</Text>;
 
   const multi = view.lines.length > 1;
+  const a = view.actions;
   const decide = (decision, extra = {}) => run(decision, () => invoke('panel.decide', { decision, ...extra }));
   const openExpedite = async () => {
     setText(''); setModal('expedite');
     try {
-      const d = await invoke('panel.expediteDraft', { lineNo: view.actions.expediteLine });
+      const d = await invoke('panel.expediteDraft', { lineNo: a.expediteLine });
       setText(typeof d?.text === 'string' ? d.text : '');
     } catch (e) {
       setText('');
@@ -94,51 +96,56 @@ function App() {
     if (v) {
       setModal(null); setText('');
       const r = v.reading;
-      setNotice(r?.needsHuman ? `Recorded. It needs you: ${r.reasons?.[0] || 'please review'}.` : r?.changes?.length ? `Recorded: ${r.changes.map((c) => `line ${c.no}: ${c.text}`).join('; ')}.` : 'Recorded. No new dates in that reply.');
+      setNotice(r?.needsHuman ? `Recorded. It needs you: ${r.reasons?.[0] || 'please review'}.` : r?.changes?.length ? `Recorded: ${r.changes.map((c) => `line ${c.no}: ${c.text}`).join('; ')}.` : 'Recorded. There were no new dates in it.');
     }
   };
-  const a = view.actions;
-  const primary = {
-    askNow: <Button appearance="primary" isDisabled={Boolean(busy)} onClick={() => run('askNow', () => invoke('panel.askNow'))}>{busy === 'askNow' ? 'Asking…' : 'Ask now'}</Button>,
-    expedite: <Button appearance="primary" isDisabled={Boolean(busy)} onClick={openExpedite}>Ask to expedite</Button>,
-    handle: <Button appearance="primary" isDisabled={Boolean(busy)} onClick={() => decide('handle')}>I'll handle it</Button>,
-    handBack: <Button appearance="primary" isDisabled={Boolean(busy)} onClick={() => decide('handBack')}>Hand back to Arrivals</Button>,
-  }[a.primary];
+  const isBusy = Boolean(busy);
+  const needsYou = view.handler.who === 'you' && view.lozenge.label === 'Needs you';
+
+  // The handling box: who has this PO now, and the one or two things that make sense next.
+  const buttons = [];
+  if (needsYou) {
+    if (a.expedite) buttons.push(<Button key="x" appearance="primary" isDisabled={isBusy} onClick={openExpedite}>Ask to expedite</Button>);
+    if (a.accept) buttons.push(<Button key="a" appearance={a.expedite ? 'default' : 'primary'} isDisabled={isBusy} onClick={() => decide('accept')}>{busy === 'accept' ? 'Saving…' : 'Accept the new date'}</Button>);
+    buttons.push(<Button key="h" appearance="subtle" isDisabled={isBusy} onClick={() => decide('handle')}>I'll handle it</Button>);
+  } else if (a.primary === 'handBack') {
+    buttons.push(<Button key="b" isDisabled={isBusy} onClick={() => decide('handBack')}>{busy === 'handBack' ? 'Handing back…' : 'Hand back to Arrivals'}</Button>);
+  } else if (a.askNow) {
+    buttons.push(<Button key="n" isDisabled={isBusy} onClick={() => run('askNow', () => invoke('panel.askNow'))}>{busy === 'askNow' ? 'Asking…' : 'Ask now'}</Button>);
+    if (a.handle) buttons.push(<Button key="h" appearance="subtle" isDisabled={isBusy} onClick={() => decide('handle')}>I'll handle it</Button>);
+  }
 
   return (
     <Stack space="space.200">
-      <Stack space="space.050">
-        <Inline spread="space-between" alignBlock="center">
-          <Heading size="small">{view.headline}</Heading>
-          <Lozenge appearance={view.lozenge.type} isBold>{view.lozenge.label}</Lozenge>
-        </Inline>
-        <Text color="color.text.subtle">{view.summary}</Text>
+      <Stack space="space.075">
+        <Inline><Lozenge appearance={view.lozenge.type} isBold>{view.lozenge.label}</Lozenge></Inline>
+        <Heading size="small">{view.headline}</Heading>
+        {view.sub ? <Text color="color.text.subtle">{view.sub}</Text> : null}
       </Stack>
 
       {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
       {notice ? <SectionMessage appearance="success"><Text>{notice}</Text></SectionMessage> : null}
 
-      <Box xcss={view.handler.who === 'you' && view.lozenge.label === 'Needs you' ? needsYouCard : card}>
+      <Box xcss={needsYou ? needsYouCard : card}>
         <Stack space="space.100">
           <Text weight="semibold">{view.handler.label}</Text>
           {view.handler.text ? <Text>{view.handler.text}</Text> : null}
+          {needsYou && view.handler.quote ? <Quote q={view.handler.quote} /> : null}
           {view.handler.next ? <Text size="small" color="color.text.subtle">{view.handler.next}</Text> : null}
-          <ButtonGroup>
-            {primary}
-            {a.accept && a.primary !== 'accept' ? <Button isDisabled={Boolean(busy)} onClick={() => decide('accept')}>Accept the new date</Button> : null}
-            {a.handle && a.primary !== 'handle' && view.lozenge.label === 'Needs you' ? <Button appearance="subtle" isDisabled={Boolean(busy)} onClick={() => decide('handle')}>I'll handle it</Button> : null}
-            {a.handBack && a.primary !== 'handBack' ? <Button appearance="subtle" isDisabled={Boolean(busy)} onClick={() => decide('handBack')}>Hand back</Button> : null}
-          </ButtonGroup>
+          {buttons.length ? <ButtonGroup>{buttons}</ButtonGroup> : null}
         </Stack>
       </Box>
 
       <Stack space="space.100">
         {view.lines.map((l) => <LineBlock key={l.no} line={l} multi={multi} />)}
+        {view.why?.length ? view.why.map((w, i) => <Text key={i} size="small" color="color.text.subtle">{w}</Text>) : null}
       </Stack>
 
       <ButtonGroup>
-        <Button onClick={() => { setText(''); setModal('elsewhere'); }}>Add a reply received elsewhere</Button>
-        <Button appearance="subtle" onClick={() => { setRecv({ line: view.lines.find((l) => l.open > 0)?.no || view.lines[0].no, qty: '', date: '' }); setModal('receive'); }}>Mark received</Button>
+        <Button onClick={() => { setText(''); setModal('elsewhere'); }}>Add supplier update</Button>
+        {view.lines.some((l) => l.open > 0) ? (
+          <Button appearance="subtle" onClick={() => { setRecv({ line: view.lines.find((l) => l.open > 0)?.no || view.lines[0].no, qty: '', date: '' }); setModal('receive'); }}>Mark received</Button>
+        ) : null}
       </ButtonGroup>
 
       {view.supplier ? (
@@ -156,32 +163,32 @@ function App() {
           {view.log.map((e) => (
             <Inline key={e.id} space="space.100" spread="space-between" alignBlock="start">
               <Text size="small" color={e.undone ? 'color.text.disabled' : 'color.text'}>{e.day ? `${e.day} · ` : ''}{e.by}: {e.text}{e.undone ? ' (undone)' : ''}</Text>
-              {e.canUndo ? <Button appearance="subtle" spacing="compact" isDisabled={Boolean(busy)} onClick={() => decide('undo', { text: e.id })}>Undo</Button> : null}
+              {e.canUndo ? <Button appearance="subtle" spacing="compact" isDisabled={isBusy} onClick={() => decide('undo', { text: e.id })}>Undo</Button> : null}
             </Inline>
           ))}
         </Stack>
       ) : null}
 
       {view.lastReading ? (
-        <Text size="small" color="color.text.subtle">Last reply read {view.lastReading.day} in {(view.lastReading.ms / 1000).toFixed(1)} s by {view.lastReading.model}. Every date shown quotes the supplier; anything Arrivals couldn't verify went to the buyer.</Text>
+        <Text size="small" color="color.text.subtle">Last reply read {view.lastReading.day} by {MODEL_NAMES[view.lastReading.model] || view.lastReading.model} in {(view.lastReading.ms / 1000).toFixed(1)} s. Every date quotes the supplier; anything Arrivals couldn't check went to the buyer.</Text>
       ) : null}
 
       <ModalTransition>
         {modal === 'elsewhere' ? (
           <Modal onClose={() => setModal(null)}>
-            <ModalHeader><ModalTitle>Add a reply received elsewhere</ModalTitle></ModalHeader>
+            <ModalHeader><ModalTitle>Add supplier update</ModalTitle></ModalHeader>
             <ModalBody>
               <Stack space="space.150">
-                <Text>Paste or type what {view.contactName || 'the supplier'} said. Arrivals reads it like an emailed reply{view.sendAs ? ' and confirms it in writing to the supplier' : ''}.</Text>
+                <Text>Type or paste what {view.contactName || 'the supplier'} told you. Arrivals reads it like an emailed reply{view.sendAs ? ' and confirms it to the supplier in writing' : ''}.</Text>
                 <Label labelFor="how">How did they tell you?</Label>
                 <Select inputId="how" options={HOW} value={how} onChange={(o) => setHow(o)} />
                 <Label labelFor="said">What they said</Label>
-                <TextArea id="said" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Tom called: 2,000 tins ship Friday, the rest the week after" />
+                <TextArea id="said" value={text} onChange={(e) => setText(e.target.value)} placeholder="Tom called: 2,000 tins ship Friday, the rest the week after" />
               </Stack>
             </ModalBody>
             <ModalFooter>
               <Button appearance="subtle" onClick={() => setModal(null)}>Cancel</Button>
-              <Button appearance="primary" isDisabled={!String(text || '').trim() || Boolean(busy)} onClick={submitElsewhere}>{busy === 'elsewhere' ? 'Reading…' : 'Record'}</Button>
+              <Button appearance="primary" isDisabled={!String(text || '').trim() || isBusy} onClick={submitElsewhere}>{busy === 'elsewhere' ? 'Reading…' : 'Add'}</Button>
             </ModalFooter>
           </Modal>
         ) : null}
@@ -196,7 +203,7 @@ function App() {
             </ModalBody>
             <ModalFooter>
               <Button appearance="subtle" onClick={() => setModal(null)}>Cancel</Button>
-              <Button appearance="primary" isDisabled={!String(text || '').trim() || Boolean(busy)} onClick={async () => { const v = await decide('expedite', { text }); if (v) { setModal(null); setNotice('Sent. You are handling this PO now.'); } }}>Send</Button>
+              <Button appearance="primary" isDisabled={!String(text || '').trim() || isBusy} onClick={async () => { const v = await decide('expedite', { text }); if (v) { setModal(null); setNotice('Sent. You are handling this PO now.'); } }}>{busy === 'expedite' ? 'Sending…' : 'Send'}</Button>
             </ModalFooter>
           </Modal>
         ) : null}
@@ -211,16 +218,16 @@ function App() {
                     <Select inputId="line" options={view.lines.filter((l) => l.open > 0).map((l) => ({ label: `Line ${l.no} · ${l.description}`, value: l.no }))} onChange={(o) => setRecv({ ...recv, line: o.value })} />
                   </>
                 ) : null}
-                <Label labelFor="qty">Quantity received (leave empty for all)</Label>
+                <Label labelFor="qty">Quantity received (leave empty for all of it)</Label>
                 <Textfield id="qty" type="number" value={recv.qty} onChange={(e) => setRecv({ ...recv, qty: e.target.value })} />
-                <Label labelFor="date">Received on</Label>
+                <Label labelFor="date">Received on (leave empty for today)</Label>
                 <DatePicker id="date" value={recv.date} onChange={(d) => setRecv({ ...recv, date: d })} />
                 <Text size="small" color="color.text.subtle">Each receipt teaches Arrivals how this supplier keeps promises.</Text>
               </Stack>
             </ModalBody>
             <ModalFooter>
               <Button appearance="subtle" onClick={() => setModal(null)}>Cancel</Button>
-              <Button appearance="primary" isDisabled={Boolean(busy)} onClick={async () => { const v = await decide('receive', { lineNo: recv.line, qty: recv.qty === '' ? null : Number(recv.qty), date: recv.date || null }); if (v) setModal(null); }}>Mark received</Button>
+              <Button appearance="primary" isDisabled={isBusy} onClick={async () => { const v = await decide('receive', { lineNo: recv.line, qty: recv.qty === '' ? null : Number(recv.qty), date: recv.date || null }); if (v) { setModal(null); setNotice('Recorded.'); } }}>{busy === 'receive' ? 'Saving…' : 'Mark received'}</Button>
             </ModalFooter>
           </Modal>
         ) : null}

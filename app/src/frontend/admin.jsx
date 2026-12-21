@@ -1,11 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, Heading, Inline, Label, Lozenge, ProgressBar, RadioGroup, SectionMessage, Spinner, Stack, Text,
+  Box, Button, DynamicTable, Heading, Inline, Label, Lozenge, ProgressBar, RadioGroup, SectionMessage, Select, Spinner, Stack, Text,
   Textfield, Toggle, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const card = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', padding: 'space.200' });
+
+/** Runs the sample's supplier and PO steps in short calls, reporting progress. */
+async function runSampleSteps(setStep, setProgress) {
+  setStep('Adding six suppliers with their real receipt history…'); setProgress(0.3);
+  await invoke('admin.setupSuppliers');
+  let from = 0;
+  while (from != null) {
+    const r = await invoke('admin.setupPOs', { from });
+    from = r.next;
+    setStep(`Creating purchase orders… ${Math.min(from ?? r.total, r.total)} of ${r.total}`);
+    setProgress(0.35 + 0.65 * ((from ?? r.total) / r.total));
+  }
+}
 
 function Setup({ data, onDone }) {
   const [key, setKey] = useState('ARR');
@@ -20,15 +33,21 @@ function Setup({ data, onDone }) {
     try {
       setStep('Creating the service project and request type…'); setProgress(0.1);
       await invoke('admin.setupProject', { key: key.trim().toUpperCase(), name: 'Supplier deliveries', emailMode: mine ? 'mine' : 'example', ownEmail: mine ? email : null });
-      setStep('Adding six suppliers with their real receipt history…'); setProgress(0.3);
-      await invoke('admin.setupSuppliers');
-      let from = 0;
-      while (from != null) {
-        const r = await invoke('admin.setupPOs', { from });
-        from = r.next;
-        setStep(`Creating purchase orders… ${Math.min(from ?? r.total, r.total)} of ${r.total}`);
-        setProgress(0.35 + 0.65 * ((from ?? r.total) / r.total));
-      }
+      await runSampleSteps(setStep, setProgress);
+      setStep(null);
+      onDone();
+    } catch (e) {
+      setError(String(e?.message || e));
+      setStep(null);
+    }
+  };
+
+  const desks = (data.desks || []).map((d) => ({ label: `${d.projectName} (${d.projectKey})`, value: d.projectKey }));
+  const [desk, setDesk] = useState(null);
+  const useProject = async () => {
+    setError(null); setStep(`Adding the Delivery follow-up request type to ${desk.value}…`); setProgress(0.5);
+    try {
+      await invoke('admin.useProject', { key: desk.value, name: desk.label });
       setStep(null);
       onDone();
     } catch (e) {
@@ -39,7 +58,7 @@ function Setup({ data, onDone }) {
 
   return (
     <Stack space="space.300">
-      <Text>Arrivals keeps your open purchase orders honest: it asks suppliers for dates, reads their replies, expects what their record says rather than what they promise, and tells you only when a person has to decide.</Text>
+      <Text>Arrivals follows up open purchase orders with suppliers in Jira Service Management. It asks each supplier for delivery dates, reads their replies, adjusts every promise by that supplier's record, and hands a PO to the buyer only when a person has to decide.</Text>
       <Box xcss={card}>
         <Stack space="space.200">
           <Heading size="small">Try it with a sample project</Heading>
@@ -52,9 +71,20 @@ function Setup({ data, onDone }) {
             <Toggle id="mine" isChecked={mine} onChange={() => setMine(!mine)} />
             <Label labelFor="mine">Send the sample supplier emails to my inbox (as plus-addresses of my email), so I can reply as the supplier</Label>
           </Inline>
-          {mine ? <Textfield value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" /> : <Text size="small" color="color.text.subtle">Otherwise sample contacts use example.com addresses, which receive nothing. You can still feed replies with "Add a reply received elsewhere".</Text>}
+          {mine ? <Textfield value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" /> : <Text size="small" color="color.text.subtle">Otherwise sample contacts use example.com addresses, which receive nothing. You can still give Arrivals a supplier's answer with "Add supplier update" on any PO.</Text>}
           {step ? <Stack space="space.100"><Text>{step}</Text><ProgressBar value={progress} /></Stack> : <Inline><Button appearance="primary" onClick={start} isDisabled={!/^[A-Z][A-Z0-9]{1,9}$/.test(key.trim().toUpperCase())}>Set up sample project</Button></Inline>}
           {error ? <SectionMessage appearance="error" title="Setup stopped"><Text>{error}</Text><Text>Running it again continues where it stopped.</Text></SectionMessage> : null}
+        </Stack>
+      </Box>
+      <Box xcss={card}>
+        <Stack space="space.200">
+          <Heading size="small">Use one of your service projects</Heading>
+          <Text>Adds a "Delivery follow-up" request type to the project and nothing else. Then bring your open POs in from the Arrivals page with Update from open-PO report: paste or upload the report your ERP already produces.</Text>
+          <Stack space="space.050">
+            <Label labelFor="desk">Service project</Label>
+            <Select inputId="desk" options={desks} value={desk} onChange={(o) => setDesk(o)} placeholder={desks.length ? 'Choose a project' : 'No service projects found'} />
+          </Stack>
+          <Inline><Button isDisabled={!desk || Boolean(step)} onClick={useProject}>Use this project</Button></Inline>
         </Stack>
       </Box>
     </Stack>
@@ -65,7 +95,22 @@ function Settings({ data, reload }) {
   const st = data.settings;
   const [saving, setSaving] = useState(false);
   const [queued, setQueued] = useState(null);
+  const [step, setStep] = useState(null);
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState(null);
   const save = async (patch) => { setSaving(true); await invoke('admin.saveSettings', patch); await reload(); setSaving(false); };
+  const restart = async () => {
+    setError(null); setStep('Removing the sample requests…'); setProgress(0.1);
+    try {
+      await invoke('admin.resetSample');
+      await runSampleSteps(setStep, setProgress);
+      setStep(null);
+      await reload();
+    } catch (e) {
+      setError(String(e?.message || e));
+      setStep(null);
+    }
+  };
   const rows = data.suppliers.map((s) => ({
     key: s.key,
     cells: [
@@ -80,8 +125,18 @@ function Settings({ data, reload }) {
   return (
     <Stack space="space.300">
       <SectionMessage appearance="success" title={`Arrivals is running on ${st.projectKey}`}>
-        <Text>Open the project's queues and choose Arrivals in the Apps section. Requests that need a decision are assigned to {st.buyer?.name}.</Text>
+        <Text>Buyers find the open-order list in the {st.projectName || st.projectKey} sidebar under Arrivals. A PO that needs a decision is assigned to {st.buyer?.name}, so it also shows in their Assigned to me queue.</Text>
       </SectionMessage>
+      {st.sample ? (
+        <Box xcss={card}>
+          <Stack space="space.150">
+            <Heading size="small">Sample project</Heading>
+            <Text>Start the sample again to put all 14 POs back as they were, with dates moved to today. Requests Arrivals created for the sample are deleted and recreated; what the sample suppliers' records learned from your receipts is forgotten.</Text>
+            {step ? <Stack space="space.100"><Text>{step}</Text><ProgressBar value={progress} /></Stack> : <Inline><Button onClick={restart}>Start the sample again</Button></Inline>}
+            {error ? <SectionMessage appearance="error" title="Restart stopped"><Text>{error}</Text></SectionMessage> : null}
+          </Stack>
+        </Box>
+      ) : null}
       <Box xcss={card}>
         <Stack space="space.200">
           <Heading size="small">How Arrivals writes to suppliers</Heading>
