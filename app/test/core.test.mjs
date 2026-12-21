@@ -307,3 +307,15 @@ test('extract + apply: "the rest ships Monday" replaces only the part it names',
   const bad = validateExtraction({ statements: [{ lines: ['10'], qty: 3000, kind: 'ship', date: '2026-12-28', date_words: 'Monday', quote: text, replaces: ['10.2'] }], needs_human: false, no_new_info: false }, { today: '2026-12-22', po, text });
   assert.deepEqual(applyStatements(po, bad, { today: '2026-12-22' }).po.lines[0].plan.map((p) => [p.qty, p.date]), [[3000, '2026-12-28']]);
 });
+
+test('panel: the person who took a PO over sees "You", a colleague sees their name', async () => {
+  const { panelView } = await import('../src/view.js');
+  const po = assessPO({ ...PO(), agent: { mode: 'buyer', takenBy: 'Dana Ruiz', takenById: 'acc-dana' } }, { today, supplier: HOLLIS, holidays: [] });
+  const opts = { settings: {}, supplier: HOLLIS, supplierRecord: null, today };
+  assert.equal(panelView(po, { ...opts, viewer: 'acc-dana' }).handler.label, "You're handling this PO");
+  assert.equal(panelView(po, { ...opts, viewer: 'acc-raj' }).handler.label, 'Dana Ruiz is handling this PO');
+  assert.match(panelView(po, { ...opts, viewer: 'acc-raj' }).handler.text, /until the PO is handed back/);
+  // Older records and the development trigger have no viewer or no id: keep the buyer's own wording.
+  assert.equal(panelView(po, opts).handler.label, "You're handling this PO");
+  assert.equal(panelView({ ...po, agent: { mode: 'buyer' } }, { ...opts, viewer: 'acc-raj' }).handler.label, "You're handling this PO");
+});

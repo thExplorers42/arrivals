@@ -98,23 +98,23 @@ const me = async () => {
 };
 
 
-resolver.define('panel.load', async ({ context }) => panelPayload(issueKeyOf(context)));
+resolver.define('panel.load', async ({ context }) => panelPayload(issueKeyOf(context), context?.accountId));
 
 resolver.define('panel.askNow', async ({ context }) => {
   const r = await runAgent(issueKeyOf(context), { trigger: 'askNow' });
-  return { ...(await panelPayload(issueKeyOf(context))), message: r.reason };
+  return { ...(await panelPayload(issueKeyOf(context), context?.accountId)), message: r.reason };
 });
 
 resolver.define('panel.decide', async ({ payload, context }) => {
   const user = await me();
   await buyerDecision(issueKeyOf(context), payload.decision, { user, ...payload });
-  return panelPayload(issueKeyOf(context));
+  return panelPayload(issueKeyOf(context), context?.accountId);
 });
 
 resolver.define('panel.elsewhere', async ({ payload, context }) => {
   const user = await me();
   const r = await addElsewhereReply(issueKeyOf(context), { text: payload.text, how: payload.how, user });
-  return { ...(await panelPayload(issueKeyOf(context))), reading: { step: r.step, reason: r.reason, changes: r.changes, needsHuman: r.needsHuman, reasons: r.reasons } };
+  return { ...(await panelPayload(issueKeyOf(context), context?.accountId)), reading: { step: r.step, reason: r.reason, changes: r.changes, needsHuman: r.needsHuman, reasons: r.reasons } };
 });
 
 resolver.define('panel.expediteDraft', async ({ payload, context }) => expeditePayload(issueKeyOf(context), payload?.lineNo, await me()));

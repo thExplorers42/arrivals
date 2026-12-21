@@ -40,7 +40,7 @@ const lineFacts = (key, po, l, t) => ({
   expected: l.expected?.date || null, expectedText: l.expected?.date ? fmt(l.expected.date, t) : 'no estimate',
   status: l.risk === 'late' ? `late by ${l.daysLate} working days` : l.risk,
   why: (l.parts || []).map((p) => p.why).filter(Boolean),
-  handledBy: po.agent?.needsYou ? `buyer (needs a decision: ${po.agent.reason})` : po.agent?.mode === 'buyer' ? 'buyer' : 'Arrivals',
+  handledBy: po.agent?.needsYou ? `buyer (needs a decision: ${po.agent.reason})` : po.agent?.mode === 'buyer' ? (po.agent.takenBy ? `${po.agent.takenBy} (buyer)` : 'buyer') : 'Arrivals',
 });
 
 const notSetUp = { error: 'Arrivals is not set up on this site yet. An admin can set it up under Jira settings > Apps > Arrivals setup.' };

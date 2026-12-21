@@ -80,7 +80,7 @@ function nextStepText(next, name, today) {
   }
 }
 
-export function panelView(po, { settings, supplier, supplierRecord, today, next = null }) {
+export function panelView(po, { settings, supplier, supplierRecord, today, next = null, viewer = null }) {
   const s = po.summary || {};
   const a = po.agent || {};
   const open = (po.lines || []).filter((l) => l.risk !== 'done');
@@ -113,7 +113,10 @@ export function panelView(po, { settings, supplier, supplierRecord, today, next 
   const handler = a.needsYou
     ? { who: 'you', label: 'Needs you', text: a.reason, quote: latestQuote }
     : a.mode === 'buyer'
-      ? { who: 'you', label: "You're handling this PO", text: 'Arrivals records what the supplier says but sends nothing until you hand it back.' }
+      ? (a.takenById && viewer && a.takenById !== viewer
+        // Someone else on the team took it over: say who, so a colleague opening the PO isn't told it's theirs.
+        ? { who: 'buyer', label: `${a.takenBy || 'A colleague'} is handling this PO`, text: 'Arrivals records what the supplier says but sends nothing until the PO is handed back.' }
+        : { who: 'you', label: "You're handling this PO", text: 'Arrivals records what the supplier says but sends nothing until you hand it back.' })
       : s.risk === 'done'
         ? { who: 'nobody', label: 'Nothing left to follow up', text: 'Every line has been received.' }
         : {
@@ -189,7 +192,7 @@ export function queueRows(issues, { suppliers, today, assess = (po) => po }) {
         rank: `${RISK_RANK[l.risk] ?? 9}:${l.need || '9999'}`,
         risk: { label: l.risk === 'late' ? `${plural(l.daysLate, 'day')} late` : RISK_LABEL[l.risk] || '', type: RISK_TYPE[l.risk] || 'default' },
         riskKey: l.risk, needsYou: Boolean(po.agent?.needsYou), reason: po.agent?.needsYou ? po.agent.reason : null,
-        handler: po.agent?.needsYou ? 'Needs you' : po.agent?.mode === 'buyer' ? (i.fields?.assignee?.displayName || 'Buyer') : 'Arrivals',
+        handler: po.agent?.needsYou ? 'Needs you' : po.agent?.mode === 'buyer' ? (i.fields?.assignee?.displayName || po.agent?.takenBy || 'Buyer') : 'Arrivals',
         poLozenge: loz, reliable: byKey[po.supplierKey]?.stats?.reliable !== false,
       });
     }

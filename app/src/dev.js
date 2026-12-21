@@ -57,7 +57,7 @@ export const devRun = async (req) => {
       case 'importSample': out = await sampleReport(); break;
       case 'importPreview': out = await previewImport({ text: b.text, dateOrder: b.dateOrder, sample: Boolean(b.sample), user: admin }); break;
       case 'importApply': out = await applyImport({ id: b.id, from: b.from || 0, receiveMissing: Boolean(b.receiveMissing), user: admin }); break;
-      case 'panel': out = await panelPayload(b.issueKey); break;
+      case 'panel': out = await panelPayload(b.issueKey, b.viewer === undefined ? admin.accountId : b.viewer); break;
       case 'queue': out = await queuePayload({ as: admin.accountId }); break;
       case 'expediteDraft': out = await expeditePayload(b.issueKey, b.lineNo, admin); break;
       case 'admin': out = await adminPayload({ accountId: admin.accountId, displayName: admin.displayName, timeZone: admin.timeZone }); break;

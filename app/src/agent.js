@@ -1,7 +1,7 @@
 // The Arrivals agent: reads supplier replies, decides the next step, writes to suppliers in the open
 // JSM thread (as the buyer, disclosed), and hands POs to the buyer when a person must decide.
 import { readReply } from './llm.js';
-import { addComment, assign, getIssue, setReporter, transitionTo } from './jira.js';
+import { addComment, assign, getIssue, setReporter, transitionTo, userName } from './jira.js';
 import { getSettings, getSupplier, learn, loadPO, recordUsage, savePO, supplierCtx, today, unlearn, usageToday, withLock } from './store.js';
 import { assessPO } from './core/plan.js';
 import { addLog, applyStatements, receive, undo as undoEntry } from './core/apply.js';
@@ -180,15 +180,22 @@ export async function runAgent(issueKey, { trigger = 'hourly', settings } = {}) 
   });
 }
 
-/** The buyer wrote to the supplier in the thread: Arrivals steps back. */
+/**
+ * Someone on the team wrote to the supplier in the thread: Arrivals steps back. Like "I'll handle it", the PO
+ * goes to that person's Assigned to me queue, unless someone already has it.
+ */
 export async function buyerTookOver(issueKey, author) {
+  const id = author?.accountId || null;
+  const name = author?.displayName || (id ? await userName(id).catch(() => null) : null);
   return withLock(issueKey, async () => {
     const po = await loadPO(issueKey);
     if (!po || po.agent?.mode === 'buyer') return po;
     const env = await context(po);
-    const next = addLog({ ...po, agent: { ...(po.agent || {}), mode: 'buyer', needsYou: false, takenBy: author?.displayName || null } }, {
-      at: new Date().toISOString(), day: env.t, kind: 'mode', by: author?.displayName || 'Buyer',
-      text: `${author?.displayName || 'The buyer'} wrote to the supplier, so Arrivals stepped back`,
+    const issue = await getIssue(issueKey, 'assignee').catch(() => null);
+    if (id && issue && !issue.fields?.assignee) await assign(issueKey, id).catch(() => null);
+    const next = addLog({ ...po, agent: { ...(po.agent || {}), mode: 'buyer', needsYou: false, takenBy: name, takenById: id } }, {
+      at: new Date().toISOString(), day: env.t, kind: 'mode', by: name || 'Buyer',
+      text: `${name || 'The buyer'} wrote to the supplier, so Arrivals stepped back`,
     });
     return savePO(issueKey, next, { settings: env.st, supplier: env.sup });
   });
@@ -211,17 +218,17 @@ export async function buyerDecision(issueKey, decision, { user, text, lineNo, qt
         await assign(issueKey, null).catch(() => null);
         break;
       case 'handle':
-        next = log({ ...po, agent: { ...ag, mode: 'buyer', needsYou: false } }, `${who} is handling this PO`);
+        next = log({ ...po, agent: { ...ag, mode: 'buyer', needsYou: false, takenBy: user?.displayName || null, takenById: user?.accountId || null } }, `${who} is handling this PO`);
         if (user?.accountId) await assign(issueKey, user.accountId).catch(() => null);
         break;
       case 'handBack':
-        next = log({ ...po, agent: { ...ag, mode: 'auto', needsYou: false, reason: null, nudges: 0, followUps: 0, lastAsked: ag.lastAsked } }, `${who} handed the PO back to Arrivals`);
+        next = log({ ...po, agent: { ...ag, mode: 'auto', needsYou: false, reason: null, nudges: 0, followUps: 0, lastAsked: ag.lastAsked, takenBy: null, takenById: null } }, `${who} handed the PO back to Arrivals`);
         await assign(issueKey, null).catch(() => null);
         break;
       case 'expedite': {
         if (!text?.trim()) throw new Error('The message is empty');
         await addComment(issueKey, T.plainDoc(text.trim()), { internal: false, as, marker: { kind: 'expedite', by: 'buyer' } });
-        next = log({ ...po, agent: { ...ag, mode: 'buyer', needsYou: false, lastAsked: t, askKind: 'dates' } }, `${who} asked ${po.supplierName} to expedite`);
+        next = log({ ...po, agent: { ...ag, mode: 'buyer', needsYou: false, lastAsked: t, askKind: 'dates', takenBy: user?.displayName || null, takenById: user?.accountId || null } }, `${who} asked ${po.supplierName} to expedite`);
         break;
       }
       case 'receive': {

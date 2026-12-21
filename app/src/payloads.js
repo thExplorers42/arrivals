@@ -7,7 +7,8 @@ import { panelView, queueRows } from './view.js';
 import { expediteDraft } from './core/templates.js';
 import { decide } from './core/rules.js';
 
-export async function panelPayload(issueKey) {
+/** viewer: the account id of the person looking at the panel (null from the development trigger). */
+export async function panelPayload(issueKey, viewer = null) {
   const [po, st] = await Promise.all([loadPO(issueKey), getSettings()]);
   if (!po) return { tracked: false };
   const sup = await getSupplier(po.supplierKey);
@@ -15,7 +16,7 @@ export async function panelPayload(issueKey) {
   const t = today(st);
   // What the agent would do next, from the same rules the hourly run uses, so the panel says it plainly.
   const next = decide(fresh, { today: t, holidays: st?.holidays || [], policy: st?.policy, supplier: supplierCtx(sup, po.supplierName) });
-  return panelView(fresh, { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: t, next });
+  return panelView(fresh, { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: t, next, viewer });
 }
 
 /** as: 'user' in the queue page (the viewer's permissions apply); an account id from the development trigger. */

@@ -76,6 +76,10 @@ export async function search(jql, fields = ['summary'], { max = 500, as = 'app',
 
 export const myself = async (as = 'user') => (await rest(route`/rest/api/3/myself`, { as, label: 'myself' })).data;
 
+/** A user's display name. Trigger payloads carry the author's account id and type, not always the name. */
+export const userName = async (accountId) =>
+  (await rest(route`/rest/api/3/user?accountId=${accountId}`, { label: 'user' })).data?.displayName || null;
+
 /** Plain text from an ADF document (paragraphs, line breaks, lists, mentions). */
 export function adfToText(node) {
   if (node == null) return '';
