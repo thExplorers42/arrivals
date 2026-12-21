@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { addWorkdays, workdaysBetween, rollForward, fmt, todayIn, weekdayName } from '../src/core/dates.js';
 import { leadStats, slipStats, isReliable, quantile } from '../src/core/stats.js';
 import { assessPO, assessLine, dockOf, expectPart } from '../src/core/plan.js';
-import { validateExtraction, quoteFound, checkDateWords, dayFactsIn, isoWeekMonday, buildUserPrompt } from '../src/core/extract.js';
+import { validateExtraction, quoteFound, checkDateWords, dayFactsIn, isoWeekMonday, buildUserPrompt, isBareWeekday } from '../src/core/extract.js';
 import { applyStatements, receive, undo } from '../src/core/apply.js';
-import { decide, afterReply, handOffQuote } from '../src/core/rules.js';
+import { decide, afterReply, handOffQuote, handOffResolved } from '../src/core/rules.js';
 import * as T from '../src/core/templates.js';
 
 const HOLLIS = { name: 'Hollis Can Co.', transitDays: 2, lead: { n: 1308, p20: 22.0, p50: 34.6, p80: 45.1 }, slip: { n: 9, late: 6, keptRate: 0.33, median: 3, p20: 0, p80: 5, medianLate: 3 } };
@@ -215,6 +215,27 @@ test('rules: a late reply goes to the buyer, and the routine follow-up still goe
   assert.equal(handOffQuote(a, step.lines), 'rest the week after – waiting on coil');
 });
 
+test('rules: a lateness hand-off ends when a reply puts the lines back in time', () => {
+  const po = PO();
+  po.lines[0].need = '2027-01-04';
+  po.lines[0].plan = [{ qty: null, kind: 'ship', window: { from: '2026-12-28', to: '2027-01-01' }, quote: 'the week after' }];
+  const c = ctx({ today: '2026-12-21', holidays: ['2026-12-25', '2027-01-01'] });
+  const at = (p) => assessPO(p, { today: '2026-12-21', holidays: c.holidays, supplier: HOLLIS });
+  const lateStep = decide(at(po), c);
+  assert.equal(lateStep.action, 'handToBuyer');
+  const handed = { mode: 'auto', needsYou: true, handedFor: lateStep.key, reason: lateStep.reason };
+  const clear = { needsHuman: false, noNewInfo: false, reasons: [] };
+  assert.equal(handOffResolved(handed, clear, at(po)), false, 'still late: the buyer still decides');
+  po.lines[0].plan = [{ qty: null, kind: 'ship', date: '2026-12-22', quote: 'ships tomorrow' }];
+  assert.equal(at(po).lines[0].risk !== 'late', true);
+  assert.equal(handOffResolved(handed, clear, at(po)), true);
+  assert.equal(handOffResolved(handed, { ...clear, needsHuman: true, reasons: ['x'] }, at(po)), false, 'the reply needs a person');
+  assert.equal(handOffResolved({ ...handed, handedAlso: true }, clear, at(po)), false, 'the hand-off also asked about the reply');
+  assert.equal(handOffResolved({ ...handed, mode: 'buyer' }, clear, at(po)), false, 'the buyer took it over');
+  assert.equal(handOffResolved({ ...handed, handedFor: 'reply:2026-12-21:x' }, clear, at(po)), false, 'not a lateness hand-off');
+  assert.equal(afterReply({ needsHuman: true, noNewInfo: false, reasons: ['Unclear'] }, assessPO({ ...PO(), lines: [{ ...PO().lines[0], need: '2027-01-04', plan: [{ qty: null, kind: 'ship', window: { from: '2026-12-28', to: '2027-01-01' } }] }] }, { today: '2026-12-21', holidays: c.holidays, supplier: HOLLIS }), c).also, true);
+});
+
 test('rules: after a reply, read back, follow up, or hand over', () => {
   const po = PO();
   po.lines[0].plan = [{ qty: null, kind: 'dock', date: '2027-01-12' }];
@@ -245,4 +266,41 @@ test('plan: the why sentence reads naturally for every kind of promise', () => {
   assert.match(expectPart({ kind: 'dock', date: '2026-12-29' }, line, {}, ctx2).why, /^Valmont Polymers said it arrives at your dock Tue 29 Dec\./);
   assert.match(expectPart({ kind: 'ready', date: '2026-12-29' }, line, {}, ctx2).why, /^Valmont Polymers said it is ready for collection Tue 29 Dec/);
   assert.match(expectPart({ kind: 'ship', date: '2026-12-29' }, line, {}, ctx2).why, /^Valmont Polymers said it ships Tue 29 Dec: at your dock Thu 31 Dec/);
+});
+
+test('extract: a bare weekday that names today means next week', () => {
+  assert.equal(isBareWeekday('Monday'), true);
+  assert.equal(isBareWeekday('on Mon.'), true);
+  assert.equal(isBareWeekday('this Monday'), false);
+  assert.equal(isBareWeekday('today'), false);
+  const po = { number: '1', lines: [{ no: '10', qty: 100, uom: 'pcs', need: '2027-01-15', received: 0 }] };
+  const input = { today: '2026-12-21', po, text: 'the rest ships Monday, the samples ship today' };
+  const v = validateExtraction({ statements: [{ lines: ['10'], kind: 'ship', date: '2026-12-21', date_words: 'Monday', quote: 'the rest ships Monday' }], needs_human: false, no_new_info: false }, input);
+  assert.equal(v.lines['10'].parts[0].date, '2026-12-28');
+  const w = validateExtraction({ statements: [{ lines: ['10'], kind: 'ship', date: '2026-12-21', date_words: 'today', quote: 'the samples ship today' }], needs_human: false, no_new_info: false }, input);
+  assert.equal(w.lines['10'].parts[0].date, '2026-12-21');
+});
+
+test('extract + apply: "the rest ships Monday" replaces only the part it names', () => {
+  const line = { no: '10', description: '5 L open-top tin', qty: 4000, uom: 'pcs', need: '2027-01-04', received: 0,
+    plan: [{ qty: 2000, kind: 'ship', date: '2026-12-24', quote: 'we can ship 2000 tins thu' }, { qty: 2000, kind: 'ship', window: { from: '2026-12-28', to: '2027-01-01' }, quote: 'rest the week after' }] };
+  const po = { number: '4500018342', lines: [line, { no: '20', description: '5 L lid', qty: 4000, uom: 'pcs', need: '2027-01-04', received: 0, plan: [] }] };
+  const prompt = buildUserPrompt({ today: '2026-12-22', po, text: 'x' });
+  assert.match(prompt, /current plan from earlier messages: \[10\.1\] 2,000 pcs ship Thu 2026-12-24 \("we can ship 2000 tins thu"\); \[10\.2\] 2,000 pcs ship between Mon 2026-12-28 and Fri 2027-01-01/);
+  assert.doesNotMatch(prompt.split('line 20')[1], /current plan/);
+  const text = 'the rest of PO 4500018342 ships Monday';
+  const v = validateExtraction({ statements: [
+    { lines: ['10'], qty: 2000, kind: 'ship', date: '2026-12-28', date_words: 'Monday', quote: text, replaces: ['10.2', '10.9', '20.1'] },
+    { lines: ['20'], kind: 'ship', date: '2026-12-28', date_words: 'Monday', quote: text },
+  ], needs_human: false, no_new_info: false }, { today: '2026-12-22', po, text });
+  assert.deepEqual(v.lines['10'].parts[0].replaces, ['10.2']);
+  const { po: out } = applyStatements(po, v, { today: '2026-12-22', transitDays: 2, holidays: ['2026-12-25', '2027-01-01'] });
+  const l10 = out.lines[0];
+  assert.deepEqual(l10.plan.map((p) => [p.qty, p.date]), [[2000, '2026-12-24'], [2000, '2026-12-28']]);
+  assert.equal(l10.plan[0].quote, 'we can ship 2000 tins thu');
+  assert.equal((l10.promises || []).length, 1);
+  assert.deepEqual(out.lines[1].plan.map((p) => [p.qty, p.date]), [[null, '2026-12-28']]);
+  // Ids whose quantities don't add up fall back to replacing the plan.
+  const bad = validateExtraction({ statements: [{ lines: ['10'], qty: 3000, kind: 'ship', date: '2026-12-28', date_words: 'Monday', quote: text, replaces: ['10.2'] }], needs_human: false, no_new_info: false }, { today: '2026-12-22', po, text });
+  assert.deepEqual(applyStatements(po, bad, { today: '2026-12-22' }).po.lines[0].plan.map((p) => [p.qty, p.date]), [[3000, '2026-12-28']]);
 });

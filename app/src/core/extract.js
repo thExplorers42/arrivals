@@ -23,13 +23,14 @@ kind
 - none: no date for this line (waiting on material, will advise, can't commit yet).
 
 Dates
-- A bare weekday ("fri") is the first such day on or after today. "next Friday" is the first Friday after today. "the 12th" is the next 12th on or after today. Numeric dates follow the supplier's locale.
+- A bare weekday ("fri") is the first such day after today: one that names today's weekday means next week's ("today" means today). "next Friday" is the first Friday after today. "the 12th" is the next 12th on or after today. Numeric dates follow the supplier's locale.
 - Use window_from/window_to for ranges, always working days: "week of 18 Jan" = that Monday to Friday; "KW 3" or "week 3" = ISO week 3, Monday to Friday; "early Feb" = 1–10 Feb; "mid Feb" = 11–20 Feb; "end of month" or "late Feb" = the last 5 working days of the month; "the week after" = Monday to Friday of the week after the date just mentioned.
 - If they accept the dates we asked for ("confirmed as requested", "as per your dates"), the kind is dock and the date is each line's requested date.
 
 Lines and quantities
 - Map statements to PO line numbers using item words, quantities or line numbers. lines ["all"] means every open line.
 - qty: the quantity in this statement; omit it when the statement covers the line's whole open quantity. When they split a line, give every part a quantity ("the rest" = open quantity minus the other parts).
+- A line may list its current plan from earlier messages, as parts with ids like [10.2]. When the message changes only some of those parts ("the rest", "the balance", "the second delivery"), give the statement that part's quantity and put the ids it replaces in replaces. Parts it doesn't replace keep their dates. When the message gives the whole line one new date, omit qty and replaces.
 
 needs_human = true, with a short reason, when the buyer must decide or answer something: a question; a proposed change other than a date (substitute, pack size, price, quantity, minimum order); cancellation or can't supply; it is unclear which line or which date is meant; a complaint or another topic. A later date on its own is NOT a reason, and neither is a line the reply doesn't mention (Arrivals asks about it separately).
 no_new_info = true when the message says nothing about delivery (out of office, thanks, will revert).`;
@@ -51,6 +52,7 @@ export const TOOL_SCHEMA = {
           date_words: { type: 'string', description: 'The exact words that give the date, or ""' },
           tracking: { type: 'string', description: 'Tracking or AWB number exactly as written' },
           quote: { type: 'string', description: "The supplier's exact words for this statement" },
+          replaces: { type: 'array', items: { type: 'string' }, description: 'Ids of current-plan parts this statement replaces, e.g. ["10.2"]. Omit when the line has no current plan or the statement covers the whole line.' },
         },
         required: ['lines', 'kind', 'date_words', 'quote'],
       },
@@ -70,12 +72,31 @@ const ASKED = {
   none: 'nothing yet (the supplier wrote first)',
 };
 
+const KIND_WORDS = { ship: 'ship', dock: 'at our dock', ready: 'ready for collection', shipped: 'shipped', none: 'no date' };
+const dayWords = (d) => `${weekdayName(d)} ${d}`;
+/** "2,000 pcs ship Thu 2026-12-24 ("we can ship 2000 tins thu")": one part of a line's current plan, for the model. */
+function planPartWords(p, uom) {
+  const qty = p.qty != null ? `${Number(p.qty).toLocaleString('en-US')} ${uom || ''}`.trim() : 'all open';
+  const when = p.date ? dayWords(p.date) : p.window ? `between ${dayWords(p.window.from)} and ${dayWords(p.window.to)}` : '';
+  return `${qty} ${KIND_WORDS[p.kind] || p.kind}${when ? ` ${when}` : ''}${p.quote ? ` ("${p.quote}")` : ''}`;
+}
+
+/** True when the date words are only a weekday ("fri", "Monday", "on Tue"), with nothing that pins the week. */
+export function isBareWeekday(words) {
+  const w = String(words || '').toLowerCase().replace(/[.,!]/g, ' ').replace(/^\s*(on|am|el|le|op|il)\s+/, '').trim();
+  return WEEKDAY_WORDS.some((ws) => ws.includes(w));
+}
+
 /** input: { today, locale, asked, supplierName, po: { number, orderDate, lines }, text } */
 export function buildUserPrompt(input) {
   const { today, locale = 'en-GB', asked = 'dates', supplierName = 'the supplier', po, text } = input;
   const lines = (po.lines || []).filter((l) => openQty(l) > 0 && !l.cancelled);
-  const rows = lines.map((l) => `- line ${l.no}: ${Number(openQty(l)).toLocaleString('en-US')} ${l.uom || ''} ${l.description || l.material || ''}`.replace(/\s+/g, ' ')
-    + `, requested at our dock by ${weekdayName(l.need)} ${l.need}`);
+  const rows = lines.flatMap((l) => {
+    const head = `- line ${l.no}: ${Number(openQty(l)).toLocaleString('en-US')} ${l.uom || ''} ${l.description || l.material || ''}`.replace(/\s+/g, ' ')
+      + `, requested at our dock by ${weekdayName(l.need)} ${l.need}`;
+    const plan = (l.plan || []).map((p, i) => `[${l.no}.${i + 1}] ${planPartWords(p, l.uom)}`);
+    return plan.length ? [head, `  current plan from earlier messages: ${plan.join('; ')}`] : [head];
+  });
   return [
     `Today is ${weekdayName(today)} ${today}.`,
     `Supplier: ${supplierName} (date format: ${locale}).`,
@@ -247,6 +268,8 @@ export function validateExtraction(raw, input) {
     let window = isISO(str(s.window_from)) && isISO(str(s.window_to)) ? { from: str(s.window_from), to: str(s.window_to) } : null;
     if (date && window) window = null;
     if (kind === 'none') { date = null; window = null; }
+    // "ships Monday" said on a Monday means next week: recording today would look on time when it isn't.
+    if (date === today && ['ship', 'dock', 'ready'].includes(kind) && isBareWeekday(words)) date = addDays(date, 7);
     if (['ship', 'dock', 'ready'].includes(kind) && !date && !window) { drop(s, 'no usable date'); continue; }
 
     const minDay = addDays(today, kind === 'shipped' ? -60 : -3);
@@ -272,7 +295,11 @@ export function validateExtraction(raw, input) {
       const line = byNo.get(no);
       if (qty != null && qty > openQty(line)) { drop(s, `quantity ${qty} is more than the ${openQty(line)} open on line ${no}`); continue; }
       const list = parts.get(no) || [];
-      list.push({ qty, kind, date, window, tracking: str(s.tracking) || null, quote, dateWords: words });
+      const replaces = arr(s.replaces).map((x) => String(x).trim()).filter((id) => {
+        const m = /^(.+)\.(\d+)$/.exec(id);
+        return m && m[1] === no && +m[2] >= 1 && +m[2] <= (line.plan || []).length;
+      });
+      list.push({ qty, kind, date, window, tracking: str(s.tracking) || null, quote, dateWords: words, ...(replaces.length ? { replaces } : {}) });
       parts.set(no, list);
     }
   }

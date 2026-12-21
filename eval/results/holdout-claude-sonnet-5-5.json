@@ -8,10 +8,10 @@
   "missedHandOff": 0,
   "unneededHandOff": 0,
   "errors": 0,
-  "medianMs": 1939,
-  "p90Ms": 3396,
-  "tokensPerCase": 2358,
-  "ranAt": "2026-12-21T06:56:14.025Z"
+  "medianMs": 1633,
+  "p90Ms": 3345,
+  "tokensPerCase": 2571,
+  "ranAt": "2026-12-21T07:31:07.736Z"
  },
  "results": [
   {
@@ -26,10 +26,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 3396,
+   "ms": 2484,
    "usage": {
-    "input_tokens": 1974,
-    "output_tokens": 425
+    "input_tokens": 2197,
+    "output_tokens": 340
    },
    "attempts": 1,
    "error": null,
@@ -46,7 +46,8 @@
      }
     ],
     "needs_human": false,
-    "no_new_info": false
+    "no_new_info": false,
+    "language": "en"
    },
    "got": {
     "lines": {
@@ -68,7 +69,7 @@
     "reasons": [],
     "noNewInfo": false,
     "dropped": [],
-    "language": null
+    "language": "en"
    }
   },
   {
@@ -84,10 +85,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 1939,
+   "ms": 1675,
    "usage": {
-    "input_tokens": 2086,
-    "output_tokens": 225
+    "input_tokens": 2309,
+    "output_tokens": 213
    },
    "attempts": 1,
    "error": null,
@@ -100,7 +101,7 @@
       "kind": "dock",
       "date": "2027-01-13",
       "date_words": "as requested",
-      "quote": "Both printed tins confirmed as requested, each on its own requested date."
+      "quote": "confirmed as requested, each on its own requested date"
      },
      {
       "lines": [
@@ -109,7 +110,7 @@
       "kind": "dock",
       "date": "2027-01-15",
       "date_words": "as requested",
-      "quote": "Both printed tins confirmed as requested, each on its own requested date."
+      "quote": "confirmed as requested, each on its own requested date"
      }
     ],
     "needs_human": false,
@@ -125,7 +126,7 @@
         "date": "2027-01-13",
         "window": null,
         "tracking": null,
-        "quote": "Both printed tins confirmed as requested, each on its own requested date.",
+        "quote": "confirmed as requested, each on its own requested date",
         "dateWords": "as requested"
        }
       ]
@@ -138,7 +139,7 @@
         "date": "2027-01-15",
         "window": null,
         "tracking": null,
-        "quote": "Both printed tins confirmed as requested, each on its own requested date.",
+        "quote": "confirmed as requested, each on its own requested date",
         "dateWords": "as requested"
        }
       ]
@@ -163,10 +164,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 2821,
+   "ms": 2386,
    "usage": {
-    "input_tokens": 2026,
-    "output_tokens": 314
+    "input_tokens": 2249,
+    "output_tokens": 316
    },
    "attempts": 1,
    "error": null,
@@ -221,10 +222,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 2939,
+   "ms": 3345,
    "usage": {
-    "input_tokens": 2073,
-    "output_tokens": 514
+    "input_tokens": 2296,
+    "output_tokens": 597
    },
    "attempts": 1,
    "error": null,
@@ -238,7 +239,7 @@
       "qty": 1600,
       "date": "2026-12-24",
       "date_words": "24 Dec",
-      "quote": "On the bodies we can get 1,600 to your dock on 24 Dec"
+      "quote": "1,600 to your dock on 24 Dec"
      },
      {
       "lines": [
@@ -268,7 +269,7 @@
       "kind": "dock",
       "date": "2026-12-24",
       "date_words": "24 Dec",
-      "quote": "All the lids will be with you on 24 Dec."
+      "quote": "All the lids will be with you on 24 Dec"
      }
     ],
     "needs_human": false,
@@ -284,7 +285,7 @@
         "date": "2026-12-24",
         "window": null,
         "tracking": null,
-        "quote": "On the bodies we can get 1,600 to your dock on 24 Dec",
+        "quote": "1,600 to your dock on 24 Dec",
         "dateWords": "24 Dec"
        },
        {
@@ -318,7 +319,7 @@
         "date": "2026-12-24",
         "window": null,
         "tracking": null,
-        "quote": "All the lids will be with you on 24 Dec.",
+        "quote": "All the lids will be with you on 24 Dec",
         "dateWords": "24 Dec"
        }
       ]
@@ -343,10 +344,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 1186,
+   "ms": 1200,
    "usage": {
-    "input_tokens": 2050,
-    "output_tokens": 143
+    "input_tokens": 2273,
+    "output_tokens": 164
    },
    "attempts": 1,
    "error": null,
@@ -362,7 +363,8 @@
      }
     ],
     "needs_human": false,
-    "no_new_info": false
+    "no_new_info": false,
+    "language": "en"
    },
    "got": {
     "lines": {
@@ -384,7 +386,7 @@
     "reasons": [],
     "noNewInfo": false,
     "dropped": [],
-    "language": null
+    "language": "en"
    }
   },
   {
@@ -400,9 +402,9 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 1517,
+   "ms": 1616,
    "usage": {
-    "input_tokens": 2040,
+    "input_tokens": 2263,
     "output_tokens": 244
    },
    "attempts": 1,
@@ -487,10 +489,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 2964,
+   "ms": 1393,
    "usage": {
-    "input_tokens": 2100,
-    "output_tokens": 362
+    "input_tokens": 2323,
+    "output_tokens": 182
    },
    "attempts": 1,
    "error": null,
@@ -545,10 +547,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 1287,
+   "ms": 1242,
    "usage": {
-    "input_tokens": 2010,
-    "output_tokens": 151
+    "input_tokens": 2233,
+    "output_tokens": 172
    },
    "attempts": 1,
    "error": null,
@@ -565,7 +567,8 @@
      }
     ],
     "needs_human": false,
-    "no_new_info": false
+    "no_new_info": false,
+    "language": "en"
    },
    "got": {
     "lines": {
@@ -587,7 +590,7 @@
     "reasons": [],
     "noNewInfo": false,
     "dropped": [],
-    "language": null
+    "language": "en"
    }
   },
   {
@@ -603,10 +606,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 3013,
+   "ms": 2852,
    "usage": {
-    "input_tokens": 2080,
-    "output_tokens": 416
+    "input_tokens": 2303,
+    "output_tokens": 447
    },
    "attempts": 1,
    "error": null,
@@ -620,7 +623,7 @@
       "date_words": "KW 3",
       "window_from": "2027-01-18",
       "window_to": "2027-01-22",
-      "quote": "K17 steht nach den Betriebsferien in KW 3 zur Abholung bereit"
+      "quote": "K17 steht nach den Betriebsferien in KW 3 zur Abholung bereit."
      },
      {
       "lines": [
@@ -628,7 +631,7 @@
       ],
       "kind": "none",
       "date_words": "",
-      "quote": "Für S40 haben wir noch keinen Termin"
+      "quote": "Für S40 haben wir noch keinen Termin."
      }
     ],
     "needs_human": false,
@@ -648,7 +651,7 @@
          "to": "2027-01-22"
         },
         "tracking": null,
-        "quote": "K17 steht nach den Betriebsferien in KW 3 zur Abholung bereit",
+        "quote": "K17 steht nach den Betriebsferien in KW 3 zur Abholung bereit.",
         "dateWords": "KW 3"
        }
       ]
@@ -661,7 +664,7 @@
         "date": null,
         "window": null,
         "tracking": null,
-        "quote": "Für S40 haben wir noch keinen Termin",
+        "quote": "Für S40 haben wir noch keinen Termin.",
         "dateWords": ""
        }
       ]
@@ -686,9 +689,9 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 1512,
+   "ms": 1567,
    "usage": {
-    "input_tokens": 2010,
+    "input_tokens": 2233,
     "output_tokens": 226
    },
    "attempts": 1,
@@ -747,10 +750,10 @@
     "Supplier asks whether the weighbridge is still accessed through gate 4 or if the driver should go round the back."
    ],
    "dropped": [],
-   "ms": 1700,
+   "ms": 1558,
    "usage": {
-    "input_tokens": 2020,
-    "output_tokens": 250
+    "input_tokens": 2243,
+    "output_tokens": 224
    },
    "attempts": 1,
    "error": null,
@@ -761,16 +764,14 @@
        "10"
       ],
       "kind": "dock",
-      "date_words": "14 Jan",
       "date": "2027-01-14",
-      "quote": "All 18 booked for delivery to you on 14 Jan.",
-      "qty": 18
+      "date_words": "14 Jan",
+      "quote": "All 18 booked for delivery to you on 14 Jan"
      }
     ],
     "needs_human": true,
     "needs_human_reason": "Supplier asks whether the weighbridge is still accessed through gate 4 or if the driver should go round the back.",
-    "no_new_info": false,
-    "language": "en"
+    "no_new_info": false
    },
    "got": {
     "lines": {
@@ -782,7 +783,7 @@
         "date": "2027-01-14",
         "window": null,
         "tracking": null,
-        "quote": "All 18 booked for delivery to you on 14 Jan.",
+        "quote": "All 18 booked for delivery to you on 14 Jan",
         "dateWords": "14 Jan"
        }
       ]
@@ -794,7 +795,7 @@
     ],
     "noNewInfo": false,
     "dropped": [],
-    "language": "en"
+    "language": null
    }
   },
   {
@@ -809,13 +810,13 @@
     "20": "ok"
    },
    "reasons": [
-    "Supplier cancelled line 20 (oval lids) because the tool was scrapped and they can no longer supply it. The buyer must decide what to do."
+    "Supplier cancelled line 20 (oval tool scrapped, can no longer supply); buyer must decide on alternative."
    ],
    "dropped": [],
-   "ms": 1827,
+   "ms": 1633,
    "usage": {
-    "input_tokens": 2073,
-    "output_tokens": 272
+    "input_tokens": 2296,
+    "output_tokens": 262
    },
    "attempts": 1,
    "error": null,
@@ -826,9 +827,9 @@
        "10"
       ],
       "kind": "dock",
-      "date_words": "on 20 Jan",
       "date": "2027-01-20",
-      "quote": "The round lids will reach you on 20 Jan"
+      "date_words": "20 Jan",
+      "quote": "The round lids will reach you on 20 Jan."
      },
      {
       "lines": [
@@ -840,7 +841,7 @@
      }
     ],
     "needs_human": true,
-    "needs_human_reason": "Supplier cancelled line 20 (oval lids) because the tool was scrapped and they can no longer supply it. The buyer must decide what to do.",
+    "needs_human_reason": "Supplier cancelled line 20 (oval tool scrapped, can no longer supply); buyer must decide on alternative.",
     "no_new_info": false
    },
    "got": {
@@ -853,8 +854,8 @@
         "date": "2027-01-20",
         "window": null,
         "tracking": null,
-        "quote": "The round lids will reach you on 20 Jan",
-        "dateWords": "on 20 Jan"
+        "quote": "The round lids will reach you on 20 Jan.",
+        "dateWords": "20 Jan"
        }
       ]
      },
@@ -874,7 +875,7 @@
     },
     "needsHuman": true,
     "reasons": [
-     "Supplier cancelled line 20 (oval lids) because the tool was scrapped and they can no longer supply it. The buyer must decide what to do."
+     "Supplier cancelled line 20 (oval tool scrapped, can no longer supply); buyer must decide on alternative."
     ],
     "noNewInfo": false,
     "dropped": [],
@@ -894,10 +895,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 2790,
+   "ms": 2812,
    "usage": {
-    "input_tokens": 2111,
-    "output_tokens": 476
+    "input_tokens": 2334,
+    "output_tokens": 470
    },
    "attempts": 1,
    "error": null,
@@ -993,10 +994,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 1279,
+   "ms": 1225,
    "usage": {
-    "input_tokens": 1994,
-    "output_tokens": 158
+    "input_tokens": 2217,
+    "output_tokens": 179
    },
    "attempts": 1,
    "error": null,
@@ -1007,13 +1008,14 @@
        "10"
       ],
       "kind": "dock",
-      "date_words": "02/03",
       "date": "2027-02-03",
-      "quote": "VA-62 at your dock 02/03, first slot."
+      "date_words": "02/03",
+      "quote": "VA-62 at your dock 02/03, first slot"
      }
     ],
     "needs_human": false,
-    "no_new_info": false
+    "no_new_info": false,
+    "language": "en"
    },
    "got": {
     "lines": {
@@ -1025,7 +1027,7 @@
         "date": "2027-02-03",
         "window": null,
         "tracking": null,
-        "quote": "VA-62 at your dock 02/03, first slot.",
+        "quote": "VA-62 at your dock 02/03, first slot",
         "dateWords": "02/03"
        }
       ]
@@ -1035,7 +1037,7 @@
     "reasons": [],
     "noNewInfo": false,
     "dropped": [],
-    "language": null
+    "language": "en"
    }
   },
   {
@@ -1048,17 +1050,18 @@
    "lines": {},
    "reasons": [],
    "dropped": [],
-   "ms": 1018,
+   "ms": 1090,
    "usage": {
-    "input_tokens": 1995,
-    "output_tokens": 99
+    "input_tokens": 2218,
+    "output_tokens": 120
    },
    "attempts": 1,
    "error": null,
    "raw": {
     "statements": [],
     "needs_human": false,
-    "no_new_info": true
+    "no_new_info": true,
+    "language": "en"
    },
    "got": {
     "lines": {},
@@ -1066,7 +1069,7 @@
     "reasons": [],
     "noNewInfo": true,
     "dropped": [],
-    "language": null
+    "language": "en"
    }
   },
   {
@@ -1082,13 +1085,13 @@
     "30": "ok"
    },
    "reasons": [
-    "Supplier gave 2 Feb and 5 Feb for the two pail lines but doesn't know which is which (no item refs); unclear whether line 10 or line 20 arrives on which date."
+    "Supplier doesn't say which pail line (plastic handle line 10 or wire handle line 20) arrives 2 Feb and which 5 Feb. They have no item refs, so the buyer needs to clarify."
    ],
    "dropped": [],
-   "ms": 4548,
+   "ms": 3626,
    "usage": {
-    "input_tokens": 2121,
-    "output_tokens": 628
+    "input_tokens": 2344,
+    "output_tokens": 546
    },
    "attempts": 1,
    "error": null,
@@ -1114,7 +1117,7 @@
      }
     ],
     "needs_human": true,
-    "needs_human_reason": "Supplier gave 2 Feb and 5 Feb for the two pail lines but doesn't know which is which (no item refs); unclear whether line 10 or line 20 arrives on which date.",
+    "needs_human_reason": "Supplier doesn't say which pail line (plastic handle line 10 or wire handle line 20) arrives 2 Feb and which 5 Feb. They have no item refs, so the buyer needs to clarify.",
     "no_new_info": false
    },
    "got": {
@@ -1161,7 +1164,7 @@
     },
     "needsHuman": true,
     "reasons": [
-     "Supplier gave 2 Feb and 5 Feb for the two pail lines but doesn't know which is which (no item refs); unclear whether line 10 or line 20 arrives on which date."
+     "Supplier doesn't say which pail line (plastic handle line 10 or wire handle line 20) arrives 2 Feb and which 5 Feb. They have no item refs, so the buyer needs to clarify."
     ],
     "noNewInfo": false,
     "dropped": [],
@@ -1180,10 +1183,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 2380,
+   "ms": 2131,
    "usage": {
-    "input_tokens": 1995,
-    "output_tokens": 316
+    "input_tokens": 2218,
+    "output_tokens": 307
    },
    "attempts": 1,
    "error": null,
@@ -1238,10 +1241,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 1385,
+   "ms": 1169,
    "usage": {
-    "input_tokens": 2159,
-    "output_tokens": 178
+    "input_tokens": 2382,
+    "output_tokens": 157
    },
    "attempts": 1,
    "error": null,
@@ -1258,8 +1261,7 @@
      }
     ],
     "needs_human": false,
-    "no_new_info": false,
-    "language": "en"
+    "no_new_info": false
    },
    "got": {
     "lines": {
@@ -1281,7 +1283,7 @@
     "reasons": [],
     "noNewInfo": false,
     "dropped": [],
-    "language": "en"
+    "language": null
    }
   },
   {
@@ -1296,10 +1298,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 1554,
+   "ms": 1439,
    "usage": {
-    "input_tokens": 2054,
-    "output_tokens": 237
+    "input_tokens": 2277,
+    "output_tokens": 217
    },
    "attempts": 1,
    "error": null,
@@ -1310,20 +1312,20 @@
        "10"
       ],
       "kind": "dock",
-      "date_words": "el 29/01",
       "date": "2027-01-29",
+      "date_words": "el 29/01",
       "qty": 750,
-      "quote": "del blanco os entregamos 750 kg el 29/01"
+      "quote": "750 kg el 29/01"
      },
      {
       "lines": [
        "10"
       ],
       "kind": "dock",
-      "date_words": "el 03/02",
       "date": "2027-02-03",
+      "date_words": "el 03/02",
       "qty": 1750,
-      "quote": "el resto el 03/02 en vuestra fábrica"
+      "quote": "el resto el 03/02"
      }
     ],
     "needs_human": false,
@@ -1339,7 +1341,7 @@
         "date": "2027-01-29",
         "window": null,
         "tracking": null,
-        "quote": "del blanco os entregamos 750 kg el 29/01",
+        "quote": "750 kg el 29/01",
         "dateWords": "el 29/01"
        },
        {
@@ -1348,7 +1350,7 @@
         "date": "2027-02-03",
         "window": null,
         "tracking": null,
-        "quote": "el resto el 03/02 en vuestra fábrica",
+        "quote": "el resto el 03/02",
         "dateWords": "el 03/02"
        }
       ]
@@ -1375,9 +1377,9 @@
     "Supplier asks us to confirm the dock number for the driver."
    ],
    "dropped": [],
-   "ms": 1463,
+   "ms": 1487,
    "usage": {
-    "input_tokens": 2032,
+    "input_tokens": 2255,
     "output_tokens": 232
    },
    "attempts": 1,
@@ -1391,13 +1393,13 @@
       "kind": "dock",
       "date": "2027-02-09",
       "date_words": "le 9 février",
-      "quote": "Les fûts seront chez vous le 9 février comme prévu."
+      "quote": "Les fûts seront chez vous le 9 février comme prévu"
      }
     ],
+    "language": "fr",
     "needs_human": true,
     "needs_human_reason": "Supplier asks us to confirm the dock number for the driver.",
-    "no_new_info": false,
-    "language": "fr"
+    "no_new_info": false
    },
    "got": {
     "lines": {
@@ -1409,7 +1411,7 @@
         "date": "2027-02-09",
         "window": null,
         "tracking": null,
-        "quote": "Les fûts seront chez vous le 9 février comme prévu.",
+        "quote": "Les fûts seront chez vous le 9 février comme prévu",
         "dateWords": "le 9 février"
        }
       ]
@@ -1436,13 +1438,13 @@
     "20": "ok"
    },
    "reasons": [
-    "Supplier proposes 150 kg drums instead of 200 kg for A45 (line 20) at same total weight; buyer must decide. No date yet for line 20."
+    "Supplier proposes a pack size change for A45 (150 kg drums instead of 200 kg) and has no date yet for line 20."
    ],
    "dropped": [],
-   "ms": 1963,
+   "ms": 1833,
    "usage": {
-    "input_tokens": 2104,
-    "output_tokens": 312
+    "input_tokens": 2327,
+    "output_tokens": 300
    },
    "attempts": 1,
    "error": null,
@@ -1454,7 +1456,7 @@
       ],
       "kind": "dock",
       "date": "2027-02-12",
-      "date_words": "il 12 febbraio",
+      "date_words": "12 febbraio",
       "quote": "Confermiamo la consegna di A22 il 12 febbraio"
      },
      {
@@ -1467,7 +1469,7 @@
      }
     ],
     "needs_human": true,
-    "needs_human_reason": "Supplier proposes 150 kg drums instead of 200 kg for A45 (line 20) at same total weight; buyer must decide. No date yet for line 20.",
+    "needs_human_reason": "Supplier proposes a pack size change for A45 (150 kg drums instead of 200 kg) and has no date yet for line 20.",
     "no_new_info": false,
     "language": "it"
    },
@@ -1482,7 +1484,7 @@
         "window": null,
         "tracking": null,
         "quote": "Confermiamo la consegna di A22 il 12 febbraio",
-        "dateWords": "il 12 febbraio"
+        "dateWords": "12 febbraio"
        }
       ]
      },
@@ -1502,7 +1504,7 @@
     },
     "needsHuman": true,
     "reasons": [
-     "Supplier proposes 150 kg drums instead of 200 kg for A45 (line 20) at same total weight; buyer must decide. No date yet for line 20."
+     "Supplier proposes a pack size change for A45 (150 kg drums instead of 200 kg) and has no date yet for line 20."
     ],
     "noNewInfo": false,
     "dropped": [],
@@ -1522,10 +1524,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 3578,
+   "ms": 3370,
    "usage": {
-    "input_tokens": 2141,
-    "output_tokens": 617
+    "input_tokens": 2364,
+    "output_tokens": 591
    },
    "attempts": 1,
    "error": null,
@@ -1561,9 +1563,9 @@
       "quote": "pozostałe 3000 sztuk 4 lutego"
      }
     ],
-    "language": "pl",
     "needs_human": false,
-    "no_new_info": false
+    "no_new_info": false,
+    "language": "pl"
    },
    "got": {
     "lines": {
@@ -1622,10 +1624,10 @@
    },
    "reasons": [],
    "dropped": [],
-   "ms": 2496,
+   "ms": 3016,
    "usage": {
-    "input_tokens": 2024,
-    "output_tokens": 395
+    "input_tokens": 2247,
+    "output_tokens": 467
    },
    "attempts": 1,
    "error": null,
@@ -1638,7 +1640,7 @@
       "kind": "shipped",
       "qty": 960,
       "date_words": "",
-      "quote": "De eerste 960 emmers zijn al verzonden (track & trace: VLK-004/62)",
+      "quote": "De eerste 960 emmers zijn al verzonden",
       "tracking": "VLK-004/62"
      },
      {
@@ -1675,7 +1677,7 @@
         "date": null,
         "window": null,
         "tracking": "VLK-004/62",
-        "quote": "De eerste 960 emmers zijn al verzonden (track & trace: VLK-004/62)",
+        "quote": "De eerste 960 emmers zijn al verzonden",
         "dateWords": ""
        }
       ]
@@ -1698,18 +1700,17 @@
    "lines": {},
    "reasons": [],
    "dropped": [],
-   "ms": 978,
+   "ms": 863,
    "usage": {
-    "input_tokens": 2008,
-    "output_tokens": 120
+    "input_tokens": 2231,
+    "output_tokens": 99
    },
    "attempts": 1,
    "error": null,
    "raw": {
     "statements": [],
     "needs_human": false,
-    "no_new_info": true,
-    "language": "en"
+    "no_new_info": true
    },
    "got": {
     "lines": {},
@@ -1717,7 +1718,7 @@
     "reasons": [],
     "noNewInfo": true,
     "dropped": [],
-    "language": "en"
+    "language": null
    }
   }
  ]

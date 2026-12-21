@@ -122,6 +122,18 @@ export function decide(po, ctx) {
 }
 
 /**
+ * A hand-off made only because a line was late (or a promised delivery hadn't come) is over when a reply
+ * puts every open line back in time: nothing is left for the buyer to decide. A hand-off that also carried
+ * a question about the reply stays with the buyer.
+ */
+export function handOffResolved(agent = {}, ext = {}, assessed = {}) {
+  if (!agent.needsYou || agent.mode === 'buyer' || agent.handedAlso || ext.needsHuman) return false;
+  if (!/^(late|overdue):/.test(String(agent.handedFor || ''))) return false;
+  const open = (assessed.lines || []).filter((l) => l.risk !== 'done');
+  return open.every((l) => l.risk !== 'late' && !(l.parts || []).some((p) => p.overdue && p.dock && p.kind !== 'shipped'));
+}
+
+/**
  * What to do right after a supplier reply has been read and applied.
  * ext: validateExtraction output; assessed: assessPO of the updated PO.
  */
@@ -131,7 +143,7 @@ export function afterReply(ext, assessed, ctx) {
     // Lead with lateness when the reply also made a line late: that is the decision the buyer faces.
     const late = decide({ ...assessed, agent: { ...a, lastAsked: null, needsYou: false, handedFor: a.handedFor } }, ctx);
     const said = ext.reasons[0] || 'The reply needs you';
-    if (late.action === 'handToBuyer') return { ...late, reason: `${late.reason}. Also: ${said.charAt(0).toLowerCase()}${said.slice(1)}` };
+    if (late.action === 'handToBuyer') return { ...late, also: true, reason: `${late.reason}. Also: ${said.charAt(0).toLowerCase()}${said.slice(1)}` };
     return { action: 'handToBuyer', reason: said, key: `reply:${ctx.today}:${ext.reasons.join('|')}` };
   }
   if (ext.noNewInfo) return { action: 'none', reason: 'The reply had no delivery news' };

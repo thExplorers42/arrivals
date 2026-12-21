@@ -5,7 +5,7 @@ import { addComment, assign, getIssue, setReporter, transitionTo } from './jira.
 import { getSettings, getSupplier, learn, loadPO, recordUsage, savePO, supplierCtx, today, unlearn, usageToday, withLock } from './store.js';
 import { assessPO } from './core/plan.js';
 import { addLog, applyStatements, receive, undo as undoEntry } from './core/apply.js';
-import { afterReply, decide, handOffQuote, isEmailAction } from './core/rules.js';
+import { afterReply, decide, handOffQuote, handOffResolved, isEmailAction } from './core/rules.js';
 import * as T from './core/templates.js';
 import { fmt } from './core/dates.js';
 
@@ -46,12 +46,22 @@ async function sendToSupplier(issueKey, po, kind, payload, { st, t }) {
 }
 
 /** Assigns the PO to the buyer with one internal note saying why. */
-async function handOff(issueKey, po, { reason, key, quote, done }, { st, t }) {
+async function handOff(issueKey, po, { reason, key, quote, done, also }, { st, t }) {
   const buyer = buyerOf(po, st);
   if (buyer?.accountId) await assign(issueKey, buyer.accountId).catch((e) => console.log('assign failed', e.message));
   await addComment(issueKey, T.handOffNote({ reason, quote, supplierName: po.supplierName, done }), { internal: true, marker: { kind: 'handOff' } });
-  const agent = { ...(po.agent || {}), needsYou: true, reason, handedFor: key || `${t}:${reason}`, handedAt: t };
+  const agent = { ...(po.agent || {}), needsYou: true, reason, handedFor: key || `${t}:${reason}`, handedAt: t, handedAlso: !!also };
   return addLog({ ...po, agent }, { at: new Date().toISOString(), day: t, kind: 'handOff', by: 'Arrivals', text: `Handed to ${buyer?.name || 'the buyer'}: ${reason}` });
+}
+
+/** Ends a lateness hand-off that new dates resolved: unassigns the buyer and says why in one internal note. */
+async function backFromBuyer(issueKey, po, { t }) {
+  await assign(issueKey, null).catch((e) => console.log('unassign failed', e.message));
+  const open = (po.lines || []).filter((l) => l.risk !== 'done' && l.expected?.date);
+  const dates = open.map((l) => `line ${l.no} ${fmt(l.expected.date, t)}`).join(', ');
+  await addComment(issueKey, T.agentNote(`Back with Arrivals: the new dates are in time${dates ? ` (expected ${dates})` : ''}. Nothing needs you on this PO now.`), { internal: true, marker: { kind: 'backFromBuyer' } });
+  const agent = { ...(po.agent || {}), needsYou: false, reason: null, handedFor: null };
+  return addLog({ ...po, agent }, { at: new Date().toISOString(), day: t, kind: 'handBack', by: 'Arrivals', text: 'The new dates are in time, so the PO is back with Arrivals' });
 }
 
 /** Runs one decided action. Returns the updated (unsaved) PO. */
@@ -114,8 +124,15 @@ export async function handleSupplierText(issueKey, { text, source }) {
         text: ext.noNewInfo ? 'Reply with no delivery news' : ext.needsHuman ? `Reply needs you: ${ext.reasons[0] || ''}` : 'Reply read; nothing changed',
       });
     }
-    const assessed = assessPO(next, env.ctx);
+    let assessed = assessPO(next, env.ctx);
     const step = afterReply(ext, assessed, env.ctx);
+    // Handed over because a line was late, and the new dates are in time: that decision is gone. The PO goes
+    // back to Arrivals, or, when the reply raises something else, the new reason replaces the old one below.
+    if (handOffResolved(next.agent, ext, assessed)) {
+      if (step.action === 'handToBuyer') next = { ...next, agent: { ...next.agent, needsYou: false } };
+      else next = await backFromBuyer(issueKey, assessed, env);
+      assessed = assessPO(next, env.ctx);
+    }
     const auto = (next.agent?.mode || 'auto') === 'auto';
     if (step.action === 'handToBuyer' && !next.agent?.needsYou) {
       const quote = (step.lines?.length && handOffQuote(assessed, step.lines)) || changes.flatMap((c) => c.after.map((p) => p.quote)).filter(Boolean)[0] || ext.dropped[0]?.quote || String(text).slice(0, 160);
@@ -128,7 +145,7 @@ export async function handleSupplierText(issueKey, { text, source }) {
         handed = assessPO(await sendToSupplier(issueKey, assessed, 'readBack', { changes }, env), env.ctx);
         done = 'Arrivals wrote back to confirm what was noted. The late date is your call.';
       }
-      next = await handOff(issueKey, handed, { reason: step.reason, key: step.key, quote, done }, env);
+      next = await handOff(issueKey, handed, { reason: step.reason, key: step.key, quote, done, also: step.also }, env);
     } else if (auto && !next.agent?.needsYou && step.action === 'followUp') {
       next = await execute(issueKey, assessed, { action: 'followUp', lines: step.lines, changes }, env);
     } else if (auto && !next.agent?.needsYou && step.action === 'readBack' && st?.readBack !== false && changes.length) {

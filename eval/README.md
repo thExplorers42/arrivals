@@ -86,7 +86,7 @@ new expected date with the need date.
 
 - Each case includes `notes`, one or two sentences explaining its labels. When a weekday names a part's date, `dateWords` maps that ISO date to the word in the reply, e.g. `{"2027-01-08": "Fri"}`.
 - Use `qty: null` only for a single part covering the whole open line. Give every split part a quantity in the PO unit. Subtract the other parts from the open quantity to get “the rest”.
-- A bare weekday means the first occurrence on or after `today`. Cases avoid a bare weekday matching today. “Next Friday” means the first Friday strictly after today. A day without a month means the next such date on or after today.
+- A bare weekday means the first occurrence after `today`; one that names today's weekday means next week's (changed on 21 Dec 2026, after a live "ships Monday" said on a Monday was read as that day; no case depends on it). Cases avoid a bare weekday matching today. “Next Friday” means the first Friday strictly after today. A day without a month means the next such date on or after today.
 - Windows start and end on working days (Monday–Friday). “The week after” runs Monday–Friday of the week following the date just mentioned, or following today's week if no date was given. “Week of 18 Jan”, “KW 3” and “week 3” all mean 18–22 January in 2027 (ISO week 3).
 - “Early Feb” covers 1–10 February and “mid Feb” covers 11–20 February. Clip each range to its first and last working days. “End of month” and “late Feb” cover the last five working days of the relevant month.
 - Keep dated parts when a supplier also asks a question or proposes a non-date change, and set `needsHuman` to true. A delay alone leaves it false. For ambiguity, flag the case and keep only unambiguous lines.

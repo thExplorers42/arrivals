@@ -34,3 +34,18 @@ Sonnet held up on replies the prompt had never seen. Haiku again asked for the b
 
 Combined: Sonnet 72/72 across both sets. By the rule of three, the true error rate is probably below about 4% (95%).
 Per-case output: `results/holdout-<model>.json`.
+
+## Re-run after the "current plan" change (phase 6, 21 Dec 2026 07:31 UTC)
+
+A live test through Rovo found a real bug: on Monday, "the rest ships Monday" was read as *today*, and it replaced the whole line instead of only the open part. Two changes fixed it:
+- The prompt now lists each line's current plan, with part ids like `[10.2]`, and a reply can say which parts it `replaces`. Parts it doesn't mention keep their dates (`mergePlan` in `apply.js`; the quantities must add up, or the whole line is replaced as before).
+- A bare weekday that names today's weekday means next week's, both in the prompt and as a code check (`isBareWeekday` in `extract.js`).
+
+Both sets were then run again on the changed prompt, with no other change:
+
+| Set | Model | Cases correct | Harmful | Missed hand-off | Unneeded hand-off | Latency median / p90 | Tokens per reply |
+|---|---|---|---|---|---|---|---|
+| main (48) | claude-sonnet-5-5 | 48/48 (100%) | 0 | 0 | 0 | 1.5 s / 2.3 s | 2,459 |
+| held-out (24) | claude-sonnet-5-5 | 24/24 (100%) | 0 | 0 | 0 | 1.6 s / 3.3 s | 2,571 |
+
+No case in either set has a current plan, so these runs show the change broke nothing. They do not test it. The unit tests do (`app/test/core.test.mjs`: "the rest ships Monday replaces only part [10.2]"), and so did the live replay on PO 4500018342: "Line 10: 2,000 pcs ships Thu 24 Dec; 2,000 pcs ships Mon 28 Dec · Line 20: ships Mon 28 Dec". The per-case files in `results/` are from this re-run.
