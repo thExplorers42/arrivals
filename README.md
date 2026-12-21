@@ -31,7 +31,7 @@ A buyer at a mid-size manufacturer owns a few hundred open order lines with doze
 
 Arrivals does that follow-up in Jira Service Management. Each PO is one request, each supplier is a JSM organization with its contacts as customers, and the email thread is the record. It keeps three dates per line: **Needed** (at your dock), **Promised** (the supplier's own words) and **Expected** (the promise adjusted by how this supplier kept past promises). It hands a PO to the buyer only when a person has to decide.
 
-Built for Atlassian Codegeist 2026 on Forge (category: Apps for Business Teams, for purchasing; the worked example is a paint plant). The judge steps are in [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md), the architecture in [submission/ARCHITECTURE.md](submission/ARCHITECTURE.md), the film script in [submission/DEMO-SCRIPT.md](submission/DEMO-SCRIPT.md) and proof from the demo site in [proof/](proof/).
+Built for Atlassian Codegeist 2026 on Forge (category: Apps for Business Teams, for purchasing; the worked example is a paint plant). The judge steps are in [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md), every screen and action end to end (checked on the production install) in [USAGE-E2E.md](USAGE-E2E.md), the architecture in [submission/ARCHITECTURE.md](submission/ARCHITECTURE.md), the film script in [submission/DEMO-SCRIPT.md](submission/DEMO-SCRIPT.md) and proof from the demo site in [proof/](proof/).
 
 ## What it does
 

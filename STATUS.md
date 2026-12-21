@@ -1,6 +1,6 @@
 # STATUS: supplier-deliveries ("Arrivals")
 
-**Phase:** done (DONE.md). The build, the UI pass, the production proof and the submission kit are complete. What is left needs a person (BLOCKERS.md).
+**DONE.** **Phase:** done (DONE.md). The build, the UI pass, the production proof, the submission kit and the end-to-end usage guide ([USAGE-E2E.md](USAGE-E2E.md), linked from the README, 21 Dec 16:08–16:58 UTC) are complete. What is left needs a person (BLOCKERS.md).
 
 **Production (what judges install)**
 - The production build is installed on the demo site: major version 2, now **2.14.0** (the final review's fixes, the quota handling, the agent-permission check, then sample statuses). The development install is gone.
@@ -49,4 +49,6 @@
 - `apps/tools/mcp-client/client.mjs` (MCP).
 - `scripts/dev.sh` needs a development install, which was removed for the fresh-install test.
 
-_Updated 2026-12-21 12:35 UTC (yog account)._
+**USAGE-E2E.md (21 Dec, 16:08–16:58 UTC, production 2.14.0, by hand):** Tom's reply (read in 3.4 s), the hand-off, Ask to expedite, the good news while the PO was the buyer's, Hand back, Rovo's supplier-record answer and its "Please review" card for the write (not confirmed), the hourly run's log lines and JQL counts. Not re-checked in this walk, and marked so in the doc: the open-PO report, Rovo's Confirm on production, a fresh MCP call. The shared Safari window was minimized, so new screenshots came out blank; the doc uses earlier production screenshots (two new crops in `submission/usage/`) and the gallery cards. Start the sample again was run at the end, so the demo site is back at its starting state (new request keys).
+
+_Updated 2026-12-21 16:58 UTC (yog account)._

@@ -2,6 +2,8 @@
 
 The definition of done in SHARED-BRIEF §7 is met, as of 21 Dec 2026, 10:00 UTC, and re-checked at 10:50 UTC after the final review's fixes, at 11:30 UTC after the Forge LLM quota count and the Ask now refusal tests, and at 12:35 UTC after the ignoreSelf check (below). The production build that judges install, **2.14.0**, is on the demo site. It runs the golden journey, and its Rovo agent and MCP tools work, with `forge logs` lines for each. The submission kit is drafted. What is left needs a person: see "Human steps left" below.
 
+**21 Dec 2026, 16:58 UTC:** the end-to-end usage guide, [USAGE-E2E.md](USAGE-E2E.md), is written from a walk on the production install (16:08–16:58 UTC) and linked from the README. Steps not repeated in that walk are marked "not re-checked today". The sample was started again at the end, so the demo site is at its starting state.
+
 ## Definition of done, item by item
 
 | Item | Evidence |
