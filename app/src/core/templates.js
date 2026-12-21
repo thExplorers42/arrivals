@@ -46,10 +46,22 @@ export function nudge({ po, lines, contactName, buyerName, today, count = 1 }) {
   );
 }
 
-export function followUp({ po, lines, contactName, buyerName, today }) {
+/** "Line 10 (5 L open-top tin)" on a multi-line PO, otherwise just the item. */
+const lineName = (po, l) => {
+  const what = l.description || l.material || '';
+  return (po.lines || []).length > 1 ? `Line ${l.no}${what ? ` (${what})` : ''}` : what;
+};
+const notedList = (po, changes) => ul(changes.map((c) => {
+  const l = (po.lines || []).find((x) => String(x.no) === String(c.no)) || {};
+  return [t(`${lineName(po, l)}: ${c.text}`)];
+}));
+
+/** Asks for the lines still without a date; after a reply, first reads back what was noted (one email, not two). */
+export function followUp({ po, lines, changes = [], contactName, buyerName, today }) {
   const ls = pick(po, lines);
+  const thanks = `Thanks${contactName ? ` ${first(contactName)}` : ''}`;
   return doc(
-    p(t(`Thanks${contactName ? ` ${first(contactName)}` : ''}. Do you have a date we can plan with for:`)),
+    ...(changes.length ? [p(t(`${thanks}, noted for PO ${po.number}:`)), notedList(po, changes), p(t('Do you also have a date we can plan with for:'))] : [p(t(`${thanks}. Do you have a date we can plan with for:`))]),
     ul(ls.map((l) => {
       const undated = (l.parts || []).filter((x) => x.kind === 'none').reduce((a, x) => a + (x.qty || 0), 0);
       const qty = undated && undated < openQty(l) ? `the remaining ${n(undated)} ${l.uom || ''} of ` : '';
@@ -88,10 +100,7 @@ export function askShipped({ po, lines, contactName, buyerName, today }) {
 export function readBack({ po, changes, contactName, buyerName }) {
   return doc(
     p(t(`Thanks${contactName ? ` ${first(contactName)}` : ''}, noted for PO ${po.number}:`)),
-    ul(changes.map((c) => {
-      const l = (po.lines || []).find((x) => String(x.no) === String(c.no)) || {};
-      return [t(`${lineLabel(po, l)}${l.description || l.material || ''}: ${c.text}`)];
-    })),
+    notedList(po, changes),
     p(t("Reply if that's not right.")),
     p(t(first(buyerName))),
     footer(buyerName),
@@ -99,10 +108,11 @@ export function readBack({ po, changes, contactName, buyerName }) {
 }
 
 /** Internal note on hand-off (not visible to the supplier). */
-export function handOffNote({ reason, quote, supplierName }) {
+export function handOffNote({ reason, quote, supplierName, done }) {
   return doc(
     p(strong('Needs you: '), t(reason)),
     quote ? p(t(`${supplierName || 'Supplier'} wrote: `), em(`"${quote}"`)) : null,
+    done ? p(t(done)) : null,
     p(t('In the Delivery panel: Ask to expedite, Accept the new date, or I\'ll handle it.')),
   );
 }

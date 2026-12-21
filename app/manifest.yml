@@ -4,61 +4,161 @@ app:
     name: nodejs24.x
   rovo:
     tag: arrivals
-    description: Tracks supplier delivery promises on open purchase-order lines
+    description: Tracks supplier delivery promises on open purchase orders in Jira Service Management
     keywords:
       - procurement
+      - purchasing
       - suppliers
       - deliveries
+      - expediting
 modules:
   rovo:agent:
     - key: arrivals-agent
       name: Arrivals
-      description: Answers questions about open purchase-order lines, supplier
-        promises and late deliveries.
-      prompt: You help buyers and planners track supplier deliveries. Use the
-        get-line-status action.
+      description: Answers what is late or arriving on open purchase orders, with the supplier's own words, and records supplier updates.
+      prompt: resource:agent-prompt;prompt.md
       conversationStarters:
-        - What is the status of SDL2-1?
+        - What's late or at risk for the next 10 working days?
+        - What's arriving this week?
+        - How reliable is Hollis Can Co.?
+        - "Hollis just called: the rest of PO 4500018342 ships Monday"
       actions:
-        - get-line-status
+        - late-lines
+        - po-status
+        - supplier-record
+        - arriving
+        - log-supplier-update
+        - ask-supplier-now
   rovo:mcp:
     - key: arrivals-mcp
       name: Arrivals
       tools:
-        - get-line-status
+        - late-lines
+        - po-status
+        - supplier-record
+        - arriving
+        - log-supplier-update
+        - ask-supplier-now
   action:
-    - key: get-line-status
-      name: Get order line status
-      function: getLineStatus
+    - key: late-lines
+      name: Late or at-risk PO lines
+      function: lateLines
       actionVerb: GET
-      description: Return the delivery status of one open purchase-order line tracked
-        as a Jira request.
+      description: Open purchase-order lines expected after the date they are needed at our dock (late) or that might be (at risk), with the supplier's own words, the expected date and why. Filters - supplier, material, needed within N working days.
       inputs:
-        issueKey:
-          title: Issue key
+        withinWorkingDays:
+          title: Needed within (working days)
+          type: integer
+          required: false
+          description: Only lines needed at our dock within this many working days from today
+        supplier:
+          title: Supplier
+          type: string
+          required: false
+          description: Part of the supplier name, for example Hollis
+        material:
+          title: Material
+          type: string
+          required: false
+          description: Part of the material description, for example tins
+    - key: po-status
+      name: Purchase order status
+      function: poStatus
+      actionVerb: GET
+      description: One purchase order tracked by Arrivals - each line's needed, promised and expected dates, the supplier's own words, and who is handling it.
+      inputs:
+        po:
+          title: PO number or request key
           type: string
           required: true
-          description: The Jira request key of the order line, for example SDL-12
+          description: The purchase order number (for example 4500018342) or the Jira request key
+    - key: supplier-record
+      name: Supplier delivery record
+      function: supplierRecord
+      actionVerb: GET
+      description: How a supplier keeps delivery promises and how long their orders usually take, from their real order and receipt history.
+      inputs:
+        supplier:
+          title: Supplier
+          type: string
+          required: true
+          description: Part of the supplier name
+    - key: arriving
+      name: Expected arrivals
+      function: arrivingFn
+      actionVerb: GET
+      description: Deliveries expected at our dock between two dates (default today to 5 working days ahead), with quantities and the supplier's words.
+      inputs:
+        from:
+          title: From (YYYY-MM-DD)
+          type: string
+          required: false
+          description: First day, ISO date
+        to:
+          title: To (YYYY-MM-DD)
+          type: string
+          required: false
+          description: Last day, ISO date
+    - key: log-supplier-update
+      name: Log a supplier update
+      function: logSupplierUpdate
+      actionVerb: CREATE
+      description: Records what a supplier said by phone, text or email about a purchase order. Arrivals reads it like an emailed reply, updates the dates, and tells the buyer if a decision is needed.
+      inputs:
+        po:
+          title: PO number or request key
+          type: string
+          required: true
+          description: The purchase order number or the Jira request key
+        text:
+          title: What the supplier said
+          type: string
+          required: true
+          description: The supplier's words, as close to verbatim as possible
+        how:
+          title: How they said it
+          type: string
+          required: false
+          description: phone, email, text or meeting
+    - key: ask-supplier-now
+      name: Ask the supplier now
+      function: askSupplierNow
+      actionVerb: TRIGGER
+      description: Asks the supplier for dates (or re-checks a promised date) right now, in the purchase order's request thread, as the buyer.
+      inputs:
+        po:
+          title: PO number or request key
+          type: string
+          required: true
+          description: The purchase order number or the Jira request key
   trigger:
     - key: on-comment
       function: onComment
       events:
         - avi:jira:commented:issue
       filter:
+        ignoreSelf: true
         expression: event.runtime.issue.properties['arrivals'].po != null
         onError: RECEIVE_AND_LOG
-      payload:
-        include:
-          propertyPaths:
-            - issue.properties['arrivals'].po
-            - issue.properties['arrivals'].mode
+  scheduledTrigger:
+    - key: arrivals-hourly
+      function: hourly
+      interval: hour
+  consumer:
+    - key: arrivals-agent-consumer
+      queue: arrivals-agent
+      function: agentStep
   webtrigger:
-    - key: llm-probe
-      function: llmProbe
     - key: dev-probe
       function: probe
     - key: dev-eval
       function: evalCase
+    - key: dev-run
+      function: devRun
+  llm:
+    - key: arrivals-llm
+      model:
+        - claude
   jira:entityProperty:
     - key: arrivals-index
       entityType: issue
@@ -79,54 +179,97 @@ modules:
         - path: needs
           type: date
           searchAlias: arrivalsLineNeed
-        - path: supplier
+        - path: supplierName
           type: string
           searchAlias: arrivalsSupplier
         - path: mode
           type: string
           searchAlias: arrivalsMode
-  llm:
-    - key: arrivals-llm
-      model:
-        - claude
+        - path: needsYou
+          type: string
+          searchAlias: arrivalsNeedsYou
   jira:issueContext:
-    - key: arrivals-context
-      resource: main
+    - key: arrivals-delivery
+      resource: delivery
       resolver:
         function: resolver
       render: native
       title: Delivery
       label: Delivery
-      description: Supplier promise, expected arrival and what depends on this line
+      description: Needed, promised and expected dates for this purchase order
+      dynamicProperties:
+        function: contextProps
+      displayConditions:
+        entityPropertyExists:
+          entity: issue
+          propertyKey: arrivals
+  jiraServiceManagement:queuePage:
+    - key: arrivals-queue
+      resource: queue
+      resolver:
+        function: resolver
+      render: native
+      title: Arrivals
+  jira:adminPage:
+    - key: arrivals-admin
+      resource: admin
+      resolver:
+        function: resolver
+      render: native
+      title: Arrivals setup
   function:
-    - key: getLineStatus
-      handler: index.getLineStatus
+    - key: lateLines
+      handler: index.lateLines
+    - key: poStatus
+      handler: index.poStatus
+    - key: supplierRecord
+      handler: index.supplierRecord
+    - key: arrivingFn
+      handler: index.arriving
+    - key: logSupplierUpdate
+      handler: index.logSupplierUpdate
+    - key: askSupplierNow
+      handler: index.askSupplierNow
     - key: onComment
       handler: index.onComment
-    - key: llmProbe
-      handler: index.llmProbe
-    - key: probe
-      handler: probe.probe
-    - key: evalCase
-      handler: dev.evalCase
+    - key: hourly
+      handler: index.hourly
+    - key: agentStep
+      handler: index.agentStep
+    - key: contextProps
+      handler: index.contextProps
     - key: resolver
       handler: index.handler
+    - key: probe
+      handler: index.probe
+    - key: evalCase
+      handler: index.evalCase
+    - key: devRun
+      handler: index.devRun
 resources:
-  - key: main
-    path: src/frontend/index.jsx
+  - key: delivery
+    path: src/frontend/delivery.jsx
+  - key: queue
+    path: src/frontend/queue.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+  - key: agent-prompt
+    path: src/rovo
 permissions:
   scopes:
     read:jira-work:
       allowImpersonation: true
     write:jira-work:
       allowImpersonation: true
-    read:jira-user: {}
+    read:jira-user:
+      allowImpersonation: true
     read:servicedesk-request:
       allowImpersonation: true
     write:servicedesk-request:
       allowImpersonation: true
     manage:servicedesk-customer: {}
-    manage:jira-configuration: {}
+    manage:jira-configuration:
+      allowImpersonation: true
     read:requesttype:jira-service-management: {}
     write:requesttype:jira-service-management: {}
     storage:app: {}

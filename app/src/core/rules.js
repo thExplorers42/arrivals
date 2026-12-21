@@ -23,6 +23,8 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
  * Returns { action, reason, key?, lines?: [no], nextCheck }.
  * Actions: done | none | ask | nudge | followUp | recheck | askShipped | handToBuyer
  */
+const possessive = (n) => (/s$/i.test(n) ? `${n}'` : `${n}'s`);
+
 export function decide(po, ctx) {
   const { today, holidays = [], supplier = {} } = ctx;
   const policy = { ...DEFAULT_POLICY, ...(ctx.policy || {}) };
@@ -42,8 +44,13 @@ export function decide(po, ctx) {
     return r;
   };
 
-  // 1. Expected after the need date: the buyer decides (expedite, accept, or handle).
-  const late = open.filter((l) => l.risk === 'late');
+  // 1. Expected after the need date: the buyer decides (expedite, accept, or handle). A line counts when
+  //    the lateness rests on the supplier's own date (promise, or promise checked against its record).
+  //    Lateness predicted only from order history is first put to the supplier as a question, unless
+  //    the need date is too close to wait for the answer.
+  const supplierLate = (l) => (l.parts || []).some((p) => p.risk === 'late' && String(p.basis).startsWith('promise'));
+  const tooClose = (l) => workdaysBetween(today, l.need, holidays) <= policy.handIfNeedWithin;
+  const late = open.filter((l) => l.risk === 'late' && (supplierLate(l) || tooClose(l)));
   if (late.length) {
     const key = `late:${late.map((l) => `${l.no}@${l.expected?.date}`).join(',')}`;
     if (a.handedFor !== key) {
@@ -80,7 +87,7 @@ export function decide(po, ctx) {
       }
       return { action: 'none', reason: 'Waiting for the supplier', nextCheck: null };
     }
-    return { action: 'none', reason: `Waiting for ${name}'s reply`, nextCheck: addWorkdays(a.lastAsked, policy.nudgeAfter, holidays) };
+    return { action: 'none', reason: `Waiting for ${possessive(name)} reply`, nextCheck: addWorkdays(a.lastAsked, policy.nudgeAfter, holidays) };
   }
 
   // 4. Lines with no date.
@@ -123,7 +130,13 @@ export function afterReply(ext, assessed, ctx) {
   if (ext.needsHuman) return { action: 'handToBuyer', reason: ext.reasons[0] || 'The reply needs you', key: `reply:${ctx.today}:${ext.reasons.join('|')}` };
   if (ext.noNewInfo) return { action: 'none', reason: 'The reply had no delivery news' };
   const d = decide({ ...assessed, agent: { ...a, lastAsked: null, needsYou: false, handedFor: a.handedFor } }, ctx);
-  if (d.action === 'handToBuyer') return d;
+  if (d.action === 'handToBuyer') {
+    // The late date is the buyer's call, but confirming what was noted, and asking about any line
+    // still without a date, is routine: Arrivals sends that in the same turn.
+    const rest = decide({ ...assessed, agent: { ...a, lastAsked: null, needsYou: false, handedFor: d.key } }, ctx);
+    const ask = (rest.action === 'followUp' || rest.action === 'ask') && (a.followUps || 0) < (ctx.policy?.maxFollowUps ?? DEFAULT_POLICY.maxFollowUps);
+    return { ...d, alsoSend: ask ? { action: 'followUp', lines: rest.lines } : { action: 'readBack' } };
+  }
   if (d.action === 'followUp' || d.action === 'ask') {
     if ((a.followUps || 0) < (ctx.policy?.maxFollowUps ?? DEFAULT_POLICY.maxFollowUps)) return { action: 'followUp', lines: d.lines, reason: 'No date for every line' };
     return { action: 'handToBuyer', reason: d.reason || 'Still no date', lines: d.lines, key: `nodate:${ctx.today}` };

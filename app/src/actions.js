@@ -1,0 +1,137 @@
+// Rovo actions, also exposed as MCP tools. Reads run as the calling user, so JQL permissions apply:
+// nobody sees a PO through Rovo or MCP that they couldn't open in Jira.
+import { search } from './jira.js';
+import { getSettings, listSuppliers, today } from './store.js';
+import { addElsewhereReply, runAgent } from './agent.js';
+import { promisedText } from './view.js';
+import { addWorkdays, fmt, isISO } from './core/dates.js';
+
+const n = (x) => Number(x).toLocaleString('en-US');
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const matches = (hay, needle) => !needle || norm(hay).includes(norm(needle));
+
+async function openPOs(st, { as = 'user', includeDone = false } = {}) {
+  // `as` is 'user' for Rovo and MCP calls; the development web trigger passes an account id.
+  const jql = `project = "${st.projectKey}" AND issue.property[arrivals].po IS NOT EMPTY${includeDone ? '' : ' AND arrivalsRisk in (late, atRisk, unknown, onTrack)'} ORDER BY arrivalsNeed ASC`;
+  const issues = await search(jql, ['summary'], { max: 500, as, properties: ['arrivals'] });
+  return issues.map((i) => ({ key: i.key, po: i.properties?.arrivals })).filter((x) => x.po);
+}
+
+const lineFacts = (key, po, l, t) => ({
+  request: key, po: po.number, supplier: po.supplierName, line: l.no, material: l.description,
+  quantity: `${n(l.qty)} ${l.uom || ''}`.trim(), neededFor: l.neededFor || null,
+  needed: l.need, neededText: fmt(l.need, t),
+  promised: promisedText(l, t),
+  supplierSaid: (l.plan || []).map((p) => p.quote).filter(Boolean),
+  expected: l.expected?.date || null, expectedText: l.expected?.date ? fmt(l.expected.date, t) : 'no estimate',
+  status: l.risk === 'late' ? `late by ${l.daysLate} working days` : l.risk,
+  why: (l.parts || []).map((p) => p.why).filter(Boolean),
+  handledBy: po.agent?.needsYou ? `buyer (needs a decision: ${po.agent.reason})` : po.agent?.mode === 'buyer' ? 'buyer' : 'Arrivals',
+});
+
+const notSetUp = { error: 'Arrivals is not set up on this site yet. An admin can set it up under Jira settings > Apps > Arrivals setup.' };
+
+/** Late or at-risk lines, optionally needed within N working days, for one supplier or material. */
+export async function lateLines(payload, context, opts = {}) {
+  const st = await getSettings();
+  if (!st?.setupDone) return notSetUp;
+  const t = today(st);
+  const within = Number(payload?.withinWorkingDays) > 0 ? addWorkdays(t, Number(payload.withinWorkingDays)) : null;
+  const out = [];
+  for (const { key, po } of await openPOs(st, opts)) {
+    if (!matches(po.supplierName, payload?.supplier)) continue;
+    for (const l of po.lines || []) {
+      if (!['late', 'atRisk'].includes(l.risk)) continue;
+      if (within && l.need > within) continue;
+      if (!matches(`${l.description} ${l.material}`, payload?.material)) continue;
+      out.push(lineFacts(key, po, l, t));
+    }
+  }
+  console.log('action late-lines', JSON.stringify({ results: out.length, within: payload?.withinWorkingDays || null, supplier: payload?.supplier || null }));
+  return { today: t, count: out.length, lines: out, note: 'expected = the supplier\'s promise adjusted by how they kept past promises; needed = date at our dock.' };
+}
+
+/** Everything about one PO: lines, the supplier's own words, expected dates, who is handling it. */
+export async function poStatus(payload, context, opts = {}) {
+  const st = await getSettings();
+  if (!st?.setupDone) return notSetUp;
+  const t = today(st);
+  const q = String(payload?.po || '').trim();
+  const all = await openPOs(st, { ...opts, includeDone: true });
+  const hit = all.find((x) => x.key.toLowerCase() === q.toLowerCase() || x.po.number === q.replace(/^po\s*/i, ''));
+  console.log('action po-status', JSON.stringify({ found: Boolean(hit) }));
+  if (!hit) return { error: `No PO ${q} found that you can see.` };
+  const { key, po } = hit;
+  return {
+    request: key, po: po.number, supplier: po.supplierName, contact: po.contact?.name || null, ordered: po.orderDate,
+    summary: po.summary?.text, lines: po.lines.map((l) => lineFacts(key, po, l, t)),
+    recentActivity: (po.log || []).slice(-5).map((e) => `${e.day || ''} ${e.by}: ${e.text}`),
+  };
+}
+
+/** How a supplier keeps promises and how long they usually take. */
+export async function supplierRecord(payload) {
+  const st = await getSettings();
+  if (!st?.setupDone) return notSetUp;
+  const sups = await listSuppliers();
+  const s = sups.find((x) => matches(x.name, payload?.supplier));
+  console.log('action supplier-record', JSON.stringify({ found: Boolean(s) }));
+  if (!s) return { error: `No supplier matching "${payload?.supplier}". Known: ${sups.map((x) => x.name).join(', ')}` };
+  const { lead, slip, reliable } = s.stats || {};
+  return {
+    supplier: s.name, supplies: s.what || s.category, transitDays: s.transitDays,
+    orderToReceiptDays: lead?.n ? { median: lead.p50, p20: lead.p20, p80: lead.p80, orders: lead.n } : null,
+    promises: slip?.n ? { recorded: slip.n, late: slip.late, keptRate: slip.keptRate, medianDaysLateWhenLate: slip.medianLate } : null,
+    keepsPromises: reliable, recheckLeadWorkingDays: reliable ? st.policy?.recheckReliable ?? 3 : st.policy?.recheckUnreliable ?? 7,
+    dataNote: s.sample ? 'Sample supplier. Its order-to-receipt history is real (BPI Challenge 2019); its promise record is sample data.' : null,
+  };
+}
+
+/** Expected arrivals between two dates (defaults: today to 5 working days ahead). */
+export async function arriving(payload, context, opts = {}) {
+  const st = await getSettings();
+  if (!st?.setupDone) return notSetUp;
+  const t = today(st);
+  const from = isISO(payload?.from) ? payload.from : t;
+  const to = isISO(payload?.to) ? payload.to : addWorkdays(t, 5);
+  const out = [];
+  for (const { key, po } of await openPOs(st, opts)) {
+    for (const l of po.lines || []) {
+      for (const p of l.parts || []) {
+        if (p.expected && p.expected >= from && p.expected <= to) out.push({ ...lineFacts(key, po, l, t), quantityInDelivery: p.qty != null ? `${n(p.qty)} ${l.uom}` : 'all open', arrivesAround: p.expected, dock: p.dock });
+      }
+    }
+  }
+  out.sort((a, b) => (a.arrivesAround < b.arrivesAround ? -1 : 1));
+  console.log('action arriving', JSON.stringify({ from, to, results: out.length }));
+  return { from, to, count: out.length, deliveries: out };
+}
+
+/** Records what a supplier said by phone, text or email ("Hollis just called: the rest ships Monday"). */
+export async function logSupplierUpdate(payload, context, opts = {}) {
+  const st = await getSettings();
+  if (!st?.setupDone) return notSetUp;
+  const q = String(payload?.po || '').trim();
+  const all = await openPOs(st, opts);
+  const hit = all.find((x) => x.key.toLowerCase() === q.toLowerCase() || x.po.number === q.replace(/^po\s*/i, ''));
+  if (!hit) return { error: `No open PO ${q} found that you can see.` };
+  const text = String(payload?.text || '').trim();
+  if (!text) return { error: 'Say what the supplier said.' };
+  const how = ['phone', 'email', 'text', 'meeting'].includes(payload?.how) ? payload.how : 'phone';
+  const r = await addElsewhereReply(hit.key, { text, how, user: { displayName: 'Rovo (for the user)' }, as: opts.as || 'user' });
+  console.log('action log-supplier-update', JSON.stringify({ step: r.step, changes: r.changes?.length || 0 }));
+  return { request: hit.key, recorded: r.changes, nextStep: r.step, reason: r.reason, needsBuyer: r.needsHuman, why: r.reasons };
+}
+
+/** Asks the supplier now (or re-checks), as the buyer, through the JSM thread. */
+export async function askSupplierNow(payload, context, opts = {}) {
+  const st = await getSettings();
+  if (!st?.setupDone) return notSetUp;
+  const q = String(payload?.po || '').trim();
+  const hit = (await openPOs(st, opts)).find((x) => x.key.toLowerCase() === q.toLowerCase() || x.po.number === q.replace(/^po\s*/i, ''));
+  if (!hit) return { error: `No open PO ${q} found that you can see.` };
+  if (hit.po.agent?.mode === 'buyer') return { error: `${hit.po.agent?.takenBy || 'The buyer'} is handling PO ${hit.po.number}; Arrivals won't write to the supplier until it is handed back.` };
+  const r = await runAgent(hit.key, { trigger: 'askNow' });
+  console.log('action ask-supplier-now', JSON.stringify({ action: r.action }));
+  return { request: hit.key, did: r.action, reason: r.reason };
+}

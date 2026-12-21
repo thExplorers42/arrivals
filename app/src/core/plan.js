@@ -4,7 +4,7 @@
 // and a quantity). Each part becomes a dock date (ship + transit days), and then an *expected* date,
 // adjusted by how this supplier has kept past promises. Lines without a stated date are estimated from
 // the supplier's order-to-receipt history.
-import { addDays, addWorkdays, diffDays, fmt, fmtWindow, maxDate, minDate, rollForward, workdaysBetween } from './dates.js';
+import { addDays, addWorkdays, diffDays, fmt, fmtWindow, maxDate, minDate, rollForward, weekday, workdaysBetween } from './dates.js';
 
 export const RISK_ORDER = { late: 0, atRisk: 1, unknown: 2, onTrack: 3, done: 4 };
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -36,12 +36,17 @@ export function dockOf(part, { transitDays = 0, holidays = [], today } = {}) {
   }
 }
 
+/** "in the week of Mon 28 Dec" for a Monday-to-Friday window, otherwise "between Tue 29 Dec and Tue 5 Jan". */
+const windowWords = (w, ref) => (weekday(w.from) === 1 && diffDays(w.from, w.to) === 4
+  ? `in the week of ${fmt(w.from, ref)}`
+  : `between ${fmt(w.from, ref)} and ${fmt(w.to, ref)}`);
+
 const describePart = (part, ref) => {
-  const when = part.date ? fmt(part.date, ref) : part.window ? fmtWindow(part.window, ref) : '';
+  const when = part.date ? fmt(part.date, ref) : part.window ? windowWords(part.window, ref) : '';
   switch (part.kind) {
-    case 'dock': return `at your dock ${part.window ? `between ${when}` : when}`;
-    case 'ship': return `ships ${part.window ? `between ${when}` : when}`;
-    case 'ready': return `ready for collection ${part.window ? `between ${when}` : when}`;
+    case 'dock': return `at your dock ${when}`;
+    case 'ship': return `ships ${when}`;
+    case 'ready': return `ready for collection ${when}`;
     case 'shipped': return part.date ? `shipped ${when}` : 'shipped';
     default: return 'no date yet';
   }

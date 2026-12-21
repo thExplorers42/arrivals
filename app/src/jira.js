@@ -12,10 +12,10 @@ export class JiraError extends Error {
 const actor = (as) => (as === 'user' ? api.asUser() : as && as !== 'app' ? api.asUser(as) : api.asApp());
 
 /** as: 'app' (default) | 'user' (current user) | accountId (offline impersonation) */
-export async function rest(path, { method = 'GET', body, as = 'app', label, ok = [] } = {}) {
+export async function rest(path, { method = 'GET', body, as = 'app', label, ok = [], headers = {} } = {}) {
   const res = await actor(as).requestJira(path, {
     method,
-    headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
   const text = await res.text();

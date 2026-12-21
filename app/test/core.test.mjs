@@ -178,6 +178,35 @@ test('rules: late goes to the buyer once; re-checks come earlier for unreliable 
   assert.equal(decide(assessPO(po2, { today: '2027-01-04', supplier: good }), c4).action, 'recheck');
 });
 
+test('rules: lateness predicted only from history is asked about first, unless the need is close', () => {
+  const po = PO();
+  po.lines[0].need = '2026-12-31'; // history says about 5 Jan
+  const a = assessed(po, '2026-12-21');
+  assert.equal(a.lines[0].risk, 'late');
+  assert.equal(decide(a, ctx({ today: '2026-12-21' })).action, 'ask');
+  const close = decide(assessed(po, '2026-12-28'), ctx({ today: '2026-12-28' }));
+  assert.equal(close.action, 'handToBuyer');
+  assert.equal(decide(assessed(po, '2026-12-21'), ctx({ today: '2026-12-21', supplier: { name: 'Brenner Minerals' } })).action, 'ask');
+  po.agent = { mode: 'auto', lastAsked: '2026-12-21', askKind: 'dates' };
+  assert.match(decide(assessed(po, '2026-12-22'), ctx({ today: '2026-12-22', supplier: { name: 'Brenner Minerals' } })).reason, /Brenner Minerals' reply/);
+});
+
+test('rules: a late reply goes to the buyer, and the routine follow-up still goes out', () => {
+  const po = PO();
+  po.lines[0].need = '2027-01-04';
+  po.lines[0].plan = [{ qty: 2000, kind: 'ship', date: '2026-12-25' }, { qty: 2000, kind: 'ship', window: { from: '2026-12-28', to: '2027-01-01' } }];
+  po.lines.push({ no: '20', description: '5 L lid', qty: 4000, uom: 'pcs', need: '2027-01-04', received: 0, plan: [] });
+  po.agent = { mode: 'auto', lastAsked: '2026-12-18', lastReply: '2026-12-21', followUps: 0 };
+  const c = ctx({ today: '2026-12-21', holidays: ['2026-12-25', '2027-01-01'] });
+  const a = assessPO(po, { today: '2026-12-21', holidays: c.holidays, supplier: HOLLIS });
+  const step = afterReply({ needsHuman: false, noNewInfo: false, reasons: [] }, a, c);
+  assert.equal(step.action, 'handToBuyer');
+  assert.deepEqual(step.alsoSend, { action: 'followUp', lines: ['20'] });
+  const msg = JSON.stringify(T.followUp({ po: a, lines: ['20'], changes: [{ no: '10', text: '2,000 pcs ships Fri 25 Dec' }], contactName: 'Tom Reyes', buyerName: 'Sam Buyer', today: '2026-12-21' }));
+  assert.match(msg, /Thanks Tom, noted for PO 4500018342/);
+  assert.match(msg, /Do you also have a date we can plan with for/);
+});
+
 test('rules: after a reply, read back, follow up, or hand over', () => {
   const po = PO();
   po.lines[0].plan = [{ qty: null, kind: 'dock', date: '2027-01-12' }];
