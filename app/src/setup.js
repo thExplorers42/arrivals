@@ -234,6 +234,17 @@ export async function resetSample() {
     await rest(route`/rest/api/3/issue/${issue.key}`, { method: 'DELETE', label: 'delete sample request' });
     deleted.push(issue.key);
   }
+  // The sample suppliers' records go back to their starting history (real BPI receipts + sample promises),
+  // so whatever Arrivals learned from receipts during a demo is forgotten.
+  const t = today(st);
+  const cleaned = [];
+  for (const sup of SAMPLE_SUPPLIERS) {
+    const rec = await getSupplier(sup.key);
+    if (!rec) continue;
+    const real = realHistory(sup.key, t);
+    await saveSupplier({ ...rec, history: { leads: real.leads, slips: sampleSlips(sup, t) } });
+    cleaned.push(sup.key);
+  }
   await saveSettings({ setupDone: false, setupFinishedAt: null });
-  return { deleted };
+  return { deleted, cleaned };
 }

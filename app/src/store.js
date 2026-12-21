@@ -67,11 +67,19 @@ export async function learn(key, learned) {
   const s = await getSupplier(key);
   if (!s || (!learned?.lead && !learned?.slip)) return s;
   const history = { leads: [...(s.history?.leads || [])], slips: [...(s.history?.slips || [])] };
-  if (learned.lead) history.leads.push({ ...learned.lead, source: 'arrivals' });
-  if (learned.slip) history.slips.push({ ...learned.slip, source: 'arrivals' });
+  if (learned.lead) history.leads.push({ ...learned.lead, source: 'arrivals', ref: learned.ref || null });
+  if (learned.slip) history.slips.push({ ...learned.slip, source: 'arrivals', ref: learned.ref || null });
   history.leads = history.leads.slice(-HISTORY_CAP);
   history.slips = history.slips.slice(-HISTORY_CAP);
   return saveSupplier({ ...s, history });
+}
+
+/** Forgets what one receipt taught (when that receipt is undone). */
+export async function unlearn(key, ref) {
+  const s = await getSupplier(key);
+  if (!s || !ref) return s;
+  const keep = (x) => x.ref !== ref;
+  return saveSupplier({ ...s, history: { leads: (s.history?.leads || []).filter(keep), slips: (s.history?.slips || []).filter(keep) } });
 }
 
 /** What the engine needs to know about a supplier. */
@@ -86,13 +94,20 @@ export function supplierCtx(s, fallbackName) {
 // ---------- POs ----------
 export const loadPO = (issueKey) => getProperty(issueKey, PROP);
 
+/** Expected dates and risk as of today (screens and actions read through this, so nothing shown is stale). */
+export function reassess(po, st, sup) {
+  if (!po) return po;
+  const assessed = assessPO(po, { today: today(st), holidays: st?.holidays || [], supplier: supplierCtx(sup, po.supplierName) });
+  assessed.mode = assessed.agent?.mode || 'auto';
+  assessed.needsYou = Boolean(assessed.agent?.needsYou);
+  return assessed;
+}
+
 /** Recomputes expected dates and risk, then writes the PO back to its request. */
 export async function savePO(issueKey, po, { settings, supplier } = {}) {
   const st = settings || (await getSettings());
   const sup = supplier || (await getSupplier(po.supplierKey));
-  const assessed = assessPO(po, { today: today(st), holidays: st?.holidays || [], supplier: supplierCtx(sup, po.supplierName) });
-  assessed.mode = assessed.agent?.mode || 'auto';
-  assessed.needsYou = Boolean(assessed.agent?.needsYou);
+  const assessed = reassess(po, st, sup);
   assessed.updatedAt = new Date().toISOString();
   await setProperty(issueKey, PROP, assessed);
   return assessed;

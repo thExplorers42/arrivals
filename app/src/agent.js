@@ -2,7 +2,7 @@
 // JSM thread (as the buyer, disclosed), and hands POs to the buyer when a person must decide.
 import { readReply } from './llm.js';
 import { addComment, assign, getIssue, setReporter, transitionTo } from './jira.js';
-import { getSettings, getSupplier, learn, loadPO, recordUsage, savePO, supplierCtx, today, usageToday, withLock } from './store.js';
+import { getSettings, getSupplier, learn, loadPO, recordUsage, savePO, supplierCtx, today, unlearn, usageToday, withLock } from './store.js';
 import { assessPO } from './core/plan.js';
 import { addLog, applyStatements, receive, undo as undoEntry } from './core/apply.js';
 import { afterReply, decide, isEmailAction } from './core/rules.js';
@@ -210,12 +210,14 @@ export async function buyerDecision(issueKey, decision, { user, text, lineNo, qt
       case 'receive': {
         const r = receive(po, lineNo, qty == null ? null : Number(qty), date || t, { by: who, source: 'panel' });
         next = r.po;
-        await learn(po.supplierKey, r.learned);
+        await learn(po.supplierKey, { ...r.learned, ref: next.log?.at(-1)?.id });
         break;
       }
       case 'undo': {
+        const entry = (po.log || []).find((e) => e.id === text);
         const r = undoEntry(po, text);
         if (!r.ok) throw new Error('Nothing to undo');
+        if (entry?.kind === 'receipt') await unlearn(po.supplierKey, entry.id);
         next = log(r.po, `${who} undid a change`);
         break;
       }

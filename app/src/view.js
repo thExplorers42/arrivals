@@ -91,7 +91,7 @@ export function panelView(po, { settings, supplier, supplierRecord, today }) {
     primary: a.needsYou ? (lateLine ? 'expedite' : 'handle') : a.mode === 'buyer' ? 'handBack' : 'askNow',
   };
   const log = [...(po.log || [])].reverse().slice(0, 10).map((e) => ({
-    id: e.id, day: e.day ? fmt(e.day, today) : '', by: e.by, text: e.text, kind: e.kind, canUndo: Boolean(e.undo) && !e.undone && e.kind === 'statement', undone: Boolean(e.undone),
+    id: e.id, day: e.day ? fmt(e.day, today) : '', by: e.by, text: e.text, kind: e.kind, canUndo: Boolean(e.undo) && !e.undone && (e.kind === 'statement' || e.kind === 'receipt'), undone: Boolean(e.undone),
   }));
   return {
     tracked: true, number: po.number, supplierName: po.supplierName, contactName: po.contact?.name || null, sample: Boolean(po.sample),
@@ -102,12 +102,12 @@ export function panelView(po, { settings, supplier, supplierRecord, today }) {
   };
 }
 
-export function queueRows(issues, { suppliers, today }) {
+export function queueRows(issues, { suppliers, today, assess = (po) => po }) {
   const byKey = Object.fromEntries((suppliers || []).map((s) => [s.key, s]));
   const rows = [];
   const pos = [];
   for (const i of issues) {
-    const po = i.properties?.arrivals;
+    const po = i.properties?.arrivals ? assess(i.properties.arrivals, byKey[i.properties.arrivals.supplierKey]) : null;
     if (!po) continue;
     const loz = lozenge(po);
     pos.push({ key: i.key, needsYou: Boolean(po.agent?.needsYou), risk: po.summary?.risk, mode: po.agent?.mode || 'auto' });

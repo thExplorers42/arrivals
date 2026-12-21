@@ -1,7 +1,7 @@
 // Rovo actions, also exposed as MCP tools. Reads run as the calling user, so JQL permissions apply:
 // nobody sees a PO through Rovo or MCP that they couldn't open in Jira.
 import { search } from './jira.js';
-import { getSettings, listSuppliers, today } from './store.js';
+import { getSettings, listSuppliers, reassess, today } from './store.js';
 import { addElsewhereReply, runAgent } from './agent.js';
 import { promisedText } from './view.js';
 import { addWorkdays, fmt, isISO } from './core/dates.js';
@@ -13,8 +13,9 @@ const matches = (hay, needle) => !needle || norm(hay).includes(norm(needle));
 async function openPOs(st, { as = 'user', includeDone = false } = {}) {
   // `as` is 'user' for Rovo and MCP calls; the development web trigger passes an account id.
   const jql = `project = "${st.projectKey}" AND issue.property[arrivals].po IS NOT EMPTY${includeDone ? '' : ' AND arrivalsRisk in (late, atRisk, unknown, onTrack)'} ORDER BY arrivalsNeed ASC`;
-  const issues = await search(jql, ['summary'], { max: 500, as, properties: ['arrivals'] });
-  return issues.map((i) => ({ key: i.key, po: i.properties?.arrivals })).filter((x) => x.po);
+  const [issues, suppliers] = await Promise.all([search(jql, ['summary'], { max: 500, as, properties: ['arrivals'] }), listSuppliers()]);
+  const byKey = Object.fromEntries(suppliers.map((s) => [s.key, s]));
+  return issues.filter((i) => i.properties?.arrivals).map((i) => ({ key: i.key, po: reassess(i.properties.arrivals, st, byKey[i.properties.arrivals.supplierKey]) }));
 }
 
 const lineFacts = (key, po, l, t) => ({

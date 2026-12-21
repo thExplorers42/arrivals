@@ -26,7 +26,7 @@ export const evalCase = async (req) => {
 // Development-only: drives setup, the agent and the actions without a browser (the dev web trigger
 // has no user, so calls that would run as the clicking user impersonate the given admin instead).
 import { createRequest, poSummary, resetSample, setupPOs, setupProject, setupSuppliers } from './setup.js';
-import { savePO } from './store.js';
+import { reassess, savePO } from './store.js';
 import { addWorkdays, addDays } from './core/dates.js';
 import { addElsewhereReply, buyerDecision, handleSupplierText, runAgent } from './agent.js';
 import { getSettings, getSupplier, loadPO, supplierCtx, today } from './store.js';
@@ -57,13 +57,13 @@ export const devRun = async (req) => {
         const po = await loadPO(b.issueKey);
         const st = await getSettings();
         const sup = await getSupplier(po.supplierKey);
-        out = panelView(po, { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: today(st) });
+        out = panelView(reassess(po, st, sup), { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: today(st) });
         break;
       }
       case 'queue': {
         const st = await getSettings();
         const issues = await search(`project = "${st.projectKey}" AND issue.property[arrivals].po IS NOT EMPTY ORDER BY arrivalsNeed ASC`, ['summary', 'assignee'], { max: 500, properties: ['arrivals'] });
-        out = queueRows(issues, { settings: st, suppliers: await listSuppliers(), today: today(st) });
+        out = queueRows(issues, { settings: st, suppliers: await listSuppliers(), today: today(st), assess: (po, sup) => reassess(po, st, sup) });
         break;
       }
       case 'customerComment': {
@@ -79,7 +79,7 @@ export const devRun = async (req) => {
         // ordinary REST API (not via the app) fires the real comment trigger end to end.
         const st = await getSettings();
         const t = today(st);
-        const sup = await getSupplier('hollis');
+        const sup = null; // no supplier record: a self-test must not teach a demo supplier anything
         const number = b.number || `9900${String(Date.now()).slice(-6)}`;
         const key = await createRequest({ serviceDeskId: b.serviceDeskId, requestTypeId: b.requestTypeId, summary: `${poSummary(number, 'Self-test supplier')} (trigger test)`, description: 'Trigger test: the supplier contact is the site admin, so an ordinary REST comment from the admin acts as the supplier reply.' });
         const lines = [
@@ -87,7 +87,7 @@ export const devRun = async (req) => {
           { no: '20', material: 'LID-5L', description: '5 L lid for open-top tin', qty: 4000, uom: 'pcs', need: addWorkdays(t, 8, st.holidays || []), received: 0, receipts: [], plan: [] },
         ];
         const rec = {
-          v: 1, po: number, number, supplierKey: 'hollis', supplierName: 'Self-test supplier', orderDate: addDays(t, -24), selfTest: true,
+          v: 1, po: number, number, supplierKey: 'selftest', supplierName: 'Self-test supplier', orderDate: addDays(t, -24), selfTest: true,
           buyer: st.buyer, contact: { accountId: admin.accountId, name: admin.displayName }, lines,
           agent: { mode: 'auto', askKind: 'dates', lastAsked: addWorkdays(t, -1, st.holidays || []), lastEmail: addWorkdays(t, -1, st.holidays || []), contactedAt: addWorkdays(t, -1, st.holidays || []), nudges: 0, followUps: 0 },
           log: [],

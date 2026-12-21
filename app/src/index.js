@@ -1,7 +1,7 @@
 import Resolver from '@forge/resolver';
 import { Queue } from '@forge/events';
 import { adfToText, myself, search } from './jira.js';
-import { getSettings, getSupplier, listSuppliers, loadPO, saveSettings, supplierCtx, today, usageToday } from './store.js';
+import { getSettings, getSupplier, listSuppliers, loadPO, reassess, saveSettings, supplierCtx, today, usageToday } from './store.js';
 import { addElsewhereReply, buyerDecision, buyerTookOver, handleSupplierText, runAgent } from './agent.js';
 import { listServiceDesks, setupPOs, setupProject, setupSuppliers } from './setup.js';
 import { panelView, queueRows, lozenge } from './view.js';
@@ -69,7 +69,9 @@ export const agentStep = async (event) => {
 /** Collapsed Delivery panel: the answer without opening it. */
 export const contextProps = async (payload) => {
   const po = await loadPO(payload?.extension?.issue?.key).catch(() => null);
-  return po ? { status: { type: 'lozenge', value: lozenge(po) } } : {};
+  if (!po) return {};
+  const [st, sup] = await Promise.all([getSettings(), getSupplier(po.supplierKey)]);
+  return { status: { type: 'lozenge', value: lozenge(reassess(po, st, sup)) } };
 };
 
 // ---------- UI resolvers ----------
@@ -84,7 +86,7 @@ async function panelPayload(issueKey) {
   const [po, st] = await Promise.all([loadPO(issueKey), getSettings()]);
   if (!po) return { tracked: false };
   const sup = await getSupplier(po.supplierKey);
-  return panelView(po, { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: today(st) });
+  return panelView(reassess(po, st, sup), { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: today(st) });
 }
 
 resolver.define('panel.load', async ({ context }) => panelPayload(issueKeyOf(context)));
@@ -117,7 +119,7 @@ resolver.define('queue.load', async () => {
   if (!st?.setupDone) return { setup: false };
   const issues = await search(`project = "${st.projectKey}" AND issue.property[arrivals].po IS NOT EMPTY ORDER BY arrivalsNeed ASC`, ['summary', 'assignee', 'status'], { max: 500, properties: ['arrivals'] });
   const suppliers = await listSuppliers();
-  return { setup: true, ...queueRows(issues, { settings: st, suppliers, today: today(st) }) };
+  return { setup: true, ...queueRows(issues, { settings: st, suppliers, today: today(st), assess: (po, sup) => reassess(po, st, sup) }) };
 });
 
 resolver.define('admin.load', async () => {
