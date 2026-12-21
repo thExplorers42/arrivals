@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, ButtonGroup, DatePicker, Heading, Inline, Label, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader,
+  Box, Button, DatePicker, Heading, Inline, Label, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader,
   ModalTitle, ModalTransition, SectionMessage, Select, Spinner, Stack, Strong, Text, TextArea, Textfield, xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
@@ -134,7 +134,8 @@ function App() {
           {view.handler.text ? <Text>{view.handler.text}</Text> : null}
           {needsYou && view.handler.quote ? <Quote q={view.handler.quote} /> : null}
           {view.handler.next ? <Text size="small" color="color.text.subtle">{view.handler.next}</Text> : null}
-          {buttons.length ? <ButtonGroup>{buttons}</ButtonGroup> : null}
+          {/* Wraps: three buttons are wider than Jira's right column, and a row that can't wrap widens the whole panel. */}
+          {buttons.length ? <Inline space="space.100" rowSpace="space.100" shouldWrap>{buttons}</Inline> : null}
         </Stack>
       </Box>
 
@@ -143,12 +144,12 @@ function App() {
         {view.why?.length ? view.why.map((w, i) => <Text key={i} size="small" color="color.text.subtle">{w}</Text>) : null}
       </Stack>
 
-      <ButtonGroup>
+      <Inline space="space.100" rowSpace="space.100" shouldWrap>
         <Button onClick={() => { setText(''); setModal('elsewhere'); }}>Add supplier update</Button>
         {view.lines.some((l) => l.open > 0) ? (
           <Button appearance="subtle" onClick={() => { setRecv({ line: view.lines.find((l) => l.open > 0)?.no || view.lines[0].no, qty: '', date: '' }); setModal('receive'); }}>Mark received</Button>
         ) : null}
-      </ButtonGroup>
+      </Inline>
 
       {view.supplier ? (
         <Stack space="space.050">
