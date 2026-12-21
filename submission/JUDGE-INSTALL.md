@@ -53,8 +53,8 @@ Click **Add**. Within a few seconds:
 **Your decision.** The panel offers **Ask to expedite**, **Accept the new date** and **I'll handle it**.
 1. Click **Ask to expedite**. A draft opens; edit it and **Send**. It goes to Tom in the request thread, from you, and Arrivals leaves the PO to you.
 2. Tom answers. Click **Add supplier update** again and paste:
-   > good news, coil came in early, all 4000 ship tomorrow
-3. Line 10 moves back before the need date. Click **Hand back to Arrivals**. Arrivals carries on and checks again before the date.
+   > good news, coil came in early, all 4000 tins and the lids ship tomorrow
+3. Both lines now ship tomorrow, so both are expected before the need date and the panel shows **On track**. While the PO is yours, Arrivals only records and writes nothing to Tom. Click **Hand back to Arrivals**: it carries on and checks again before the date.
 
 Every recorded statement in the panel's activity has **Undo**.
 

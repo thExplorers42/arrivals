@@ -99,7 +99,7 @@ flowchart LR
     end
     erp -- "paste, preview, apply" --> screens
     buyer -- "decides" --> screens
-    mine -- "her POs" --> buyer
+    mine -- "their POs" --> buyer
     supplier <-- "email" --> req
     planner -- "asks" --> rovo
     screens --> resolvers --> engine
@@ -120,10 +120,10 @@ flowchart LR
     style forge fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
 ```
 
-- **The language model only reads.** Code decides every action and writes every word a supplier receives, from fixed templates. A statement the model extracts is kept only if its quote appears word for word in the reply, its date matches its phrase (weekday names must agree), it maps to one PO line, and its quantity fits the open quantity. If a check fails, the PO goes to the buyer instead of guessing.
+- **The language model only reads.** Code decides every action and writes every word a supplier receives, from fixed templates. A statement the model extracts is kept only if its quote appears word for word in the reply, its date matches its phrase (weekday names must agree), it names open lines on the PO, and its quantity fits what is still open. If a check fails, the PO goes to the buyer instead of guessing.
 - **One engine for every surface.** The panel, the list, the hourly agent run, the Rovo agent and the MCP tools all call the same code (`app/src/core/`), and they re-assess each PO as of today when they read it.
 - **Native pieces do the plumbing.** JSM's email channel threads supplier replies onto the request. The `avi:jira:commented:issue` trigger (filtered to POs, ignoring the app's own comments) starts the reading. An hourly scheduled trigger queues one agent step per open PO on an async queue. Asks go out as the buyer through offline user impersonation, with a line saying Arrivals sent them, and move the request to Waiting for customer as JSM's own reply does. Read-backs and "still on track?" checks need no answer, so they come from the app and leave the status alone. Setup puts the buyer on the project's service team, so JSM's own status rule treats their messages as an agent's. The PO record is an issue property indexed for JQL (`arrivalsRisk`, `arrivalsNeed`, `arrivalsSupplier`, `arrivalsNeedsYou` and more), and the hand-off is a plain assignment. A JSM SLA, **Supplier reply** (2 working days, paused while the request waits for support; a one-minute setting in the install guide), times every ask natively.
-- **The supplier's record** lives in Forge storage: order-to-receipt pairs and promise-to-receipt pairs, capped at 200 per supplier, with cached statistics. Receipts add to it; undo removes what they added.
+- **The supplier's record** lives in Forge storage: order-to-receipt pairs and promise-to-receipt pairs, the latest 200 of each per supplier, each tagged with where it came from. Receipts add to it; undo removes what they added.
 
 The reply path, step by step:
 
@@ -142,7 +142,7 @@ sequenceDiagram
     L-->>T: Statements, each with a verbatim quote
     T->>E: Code drops any quote not in the text and checks dates, lines and quantities
     E->>R: Updates each line's promise and Expected date, logged with Undo
-    E->>R: Read-back saying what was noted (from Arrivals; as the buyer when it also asks about open lines)
+    E->>R: Read-back saying what was noted, from Arrivals (or as the buyer when it also asks about open lines)
     alt A line now misses its need date, or the reply asks a question
         E->>R: Assigns the PO to the buyer with an internal note and the quote
         R->>B: The PO appears in Assigned to me
@@ -199,7 +199,7 @@ Developer tools: `scripts/dev.sh` drives the `dev-run` trigger (setup, agent ste
 
 - It doesn't write to your ERP. The open-PO report comes in; dates go out through Rovo, MCP, JQL and the list.
 - It doesn't let the language model write to suppliers or decide anything.
-- It doesn't send email outside working hours, or more than one email per PO per day.
+- On its own, it doesn't send email outside working hours, or more than one email per PO per day. **Ask now** (in the panel, or `ask-supplier-now`) sends when a person asks.
 - It doesn't email suppliers more than needed: one ask per PO, a reminder only when there's no reply, and one re-check before the promised date (closer to the date for suppliers who keep their promises).
 
 ## Credits

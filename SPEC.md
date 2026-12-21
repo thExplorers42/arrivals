@@ -1,5 +1,7 @@
 # SPEC.md: Arrivals
 
+The build spec, written before the build. Names below were updated on 21 Dec 2026 to match the app. The final behaviour, with what was measured, is in README.md and submission/ARCHITECTURE.md; the decisions that changed the plan are in DECISIONS.md.
+
 ## Golden journey (what the video shows, and what a judge can repeat)
 1. **Set up (once).** An admin opens *Arrivals setup* and clicks **Set up sample project**. Arrivals creates a JSM service project (external template), a "Delivery follow-up" request type, six suppliers (organizations + contacts), 14 open POs for a paint plant, and each supplier's **real** receipt history (BPI 2019). Real use: pick an existing service project and import the open-PO report instead.
 2. **The buyer's morning.** Dana opens the **Arrivals** queue page. Every open line shows **Needed / Promised / Expected**. Three POs sit in her **Assigned to me** queue, each with one sentence saying why. Everything else is being handled.
@@ -8,7 +10,7 @@
    - line 10 split into 2,000 shipping Fri 9 Jan and 2,000 shipping the week of 18 Jan, quoted;
    - each converted to a dock date with the supplier's transit days;
    - **Expected** adjusted by this supplier's record ("their last 9 promises: 6 late, by 3 days at the median");
-   - a short read-back email to the supplier ("noted: …, reply if this isn't right").
+   - a short read-back to the supplier ("noted: …, reply if that's not right"), from Arrivals itself because it needs no answer; when it also asks about lines without a date, it goes out as Dana.
 5. **Hand-off.** The second half is now expected after Thursday's filling run, so Arrivals assigns the PO to Dana with an internal note: what changed, the quote, the conflict. Her options: **Ask to expedite** (a draft she edits and sends), **Accept the new date**, or **I'll handle it**.
 6. **Take over at any moment.** Dana phones the supplier and types the outcome into the thread herself. Arrivals sees a human reply and steps back ("You're handling this PO"). **Hand back** returns it.
 7. **Nobody asks Dana.** Raj (planning) asks Rovo: "What's late for next week's filling?" The Arrivals agent answers with POs, dates and the supplier's own words. The same question works from Claude through MCP.
@@ -21,7 +23,7 @@
   - `expected` {date, low, high, basis, explanation};
   - `risk` late|atRisk|onTrack|unknown and `state` awaitingAck|confirmed|received|cancelled.
 
-  Also `summary` (worst line, need, expected, risk, daysLate), `agent` (mode auto|buyer, lastAsked, nextCheck, nudges, reason) and `log[]` (every change, with undo data). Indexed aliases: `arrivalsRisk`, `arrivalsNeed`, `arrivalsExpected`, `arrivalsSupplier`, `arrivalsMode`, `arrivalsPO`.
+  Also `summary` (worst line, need, expected, risk, daysLate), `agent` (mode auto|buyer, lastAsked, nextCheck, nudges, reason) and `log[]` (every change, with undo data). Indexed aliases: `arrivalsRisk`, `arrivalsNeed`, `arrivalsExpected`, `arrivalsLineNeed`, `arrivalsSupplier`, `arrivalsMode`, `arrivalsNeedsYou`, `arrivalsPO`.
 - **KVS:** settings (project, service desk, request type, buyer, send-as, policy). Per supplier: transit days, contacts, BPI source vendor, and `history` (order→receipt pairs and promise→receipt pairs, capped at 200) with cached stats.
 
 ## Expected date (deterministic code, explainable in one sentence)
@@ -57,19 +59,19 @@ Hand to buyer = assign to the buyer and add one internal note (reason + quote). 
 - Model choice is decided by measurement (`eval/`, Haiku 5.5 vs Sonnet 5.5 on the labelled set). Token use is logged per call, with a rate limit per site.
 
 ## Screens (UI Kit, Atlassian components)
-1. **Delivery** (`jira:issueContext`, collapsed lozenge via `dynamicProperties`: *On track*, *3 days late*, *Waiting for reply*, *Needs you*).
+1. **Arrivals panel** (`jira:issueContext`, shown only on PO requests; collapsed lozenge via `dynamicProperties`: *On track*, *3 days late*, *Waiting for reply*, *Needs you*).
    - Top line: "Expected Fri 15 Jan · needed Thu 14 Jan".
    - Who's handling it, with the next check or **Hand back**.
    - One block per line: the three dates, the quote, Edit and Undo.
    - "Why expected": one sentence of evidence.
-   - One primary action that fits the state (Ask now / Ask to expedite / Hand back), plus "Add a reply received elsewhere" and "Mark received".
+   - One primary action that fits the state (Ask now / Ask to expedite / Hand back), plus **Add supplier update** (phone, text, meeting or email) and **Mark received**.
 2. **Arrivals** (`jiraServiceManagement:queuePage`): the live open-order list. Filters: *Needs you*, *At risk*, *All open*. Columns: PO, supplier, material, qty, needed, promised, expected, status; sorted by needed date. Plus **Update from open-PO report** (paste or upload CSV, preview the diff, apply).
 3. **Arrivals setup** (`jira:adminPage`): sample project or existing project, buyer, send-as, policy, health checks, data sources (real vs sample).
 
 ## Atlassian pieces
 - **JSM:** service project, request type, customers, organizations, email channel, customer notifications, the portal as-is, the Assigned to me queue.
 - **Jira:** indexed issue property, comments + comment properties (marks Arrivals' own messages), assignment, transitions (Waiting for customer / Pending / Resolved when they exist), JQL.
-- **Forge:** UI Kit, triggers (comment, issue updated), scheduled trigger, async events, KVS, LLM, offline user impersonation, `rovo:agent` + 6 `action`s, `rovo:mcp`.
+- **Forge:** UI Kit, the comment trigger, an hourly scheduled trigger, async events, KVS, LLM, offline user impersonation, `rovo:agent` + 6 `action`s, `rovo:mcp`.
 
 **Rovo / MCP actions:**
 - `late-lines` (GET): late or at risk, by date window, supplier or material;

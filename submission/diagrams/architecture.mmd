@@ -25,14 +25,14 @@ flowchart LR
     end
     erp -- "paste, preview, apply" --> screens
     buyer -- "decides" --> screens
-    mine -- "her POs" --> buyer
+    mine -- "their POs" --> buyer
     supplier <-- "email" --> req
     planner -- "asks" --> rovo
     screens --> resolvers --> engine
     req -- "new comment" --> triggers --> llm --> engine
     rovo --> actions --> engine
     engine <--> store
-    engine -- "asks and read-backs, sent as the buyer" --> req
+    engine -- "asks as the buyer, read-backs from Arrivals" --> req
     engine -- "hand-off: assign and a note" --> mine
 
     classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D

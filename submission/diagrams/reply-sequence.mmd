@@ -12,7 +12,7 @@ sequenceDiagram
     L-->>T: Statements, each with a verbatim quote
     T->>E: Code drops any quote not in the text and checks dates, lines and quantities
     E->>R: Updates each line's promise and Expected date, logged with Undo
-    E->>R: Read-back email as the buyer, saying what was noted
+    E->>R: Read-back saying what was noted, from Arrivals (or as the buyer when it also asks about open lines)
     alt A line now misses its need date, or the reply asks a question
         E->>R: Assigns the PO to the buyer with an internal note and the quote
         R->>B: The PO appears in Assigned to me
