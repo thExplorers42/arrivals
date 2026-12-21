@@ -62,6 +62,17 @@ async function teamRoleId(projectKey, as = 'app') {
   return url ? String(url).split('/').pop() : null;
 }
 
+/**
+ * Does the calling person have JSM's agent permission ("Service project agent") in this project? It covers team
+ * members added one by one and those added through a group. Throws if Jira doesn't report the permission.
+ */
+export async function hasAgentPermission(projectKey, as = 'user') {
+  const { data } = await rest(route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=SERVICEDESK_AGENT`, { as, label: 'agent permission' });
+  const p = data?.permissions?.SERVICEDESK_AGENT;
+  if (!p) throw new Error('Jira did not report the SERVICEDESK_AGENT permission');
+  return Boolean(p.havePermission);
+}
+
 /** Is this person on the project's service team, i.e. a JSM agent there? null when the project has no such role. */
 export async function isAgent(projectKey, accountId) {
   const id = await teamRoleId(projectKey);

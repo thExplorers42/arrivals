@@ -61,6 +61,14 @@ INFO    2026-12-21T10:39:14.926Z action supplier-record {"found":true}
 INFO    2026-12-21T10:39:18.342Z e78ae0a6-922a-4938-bb03-b07b73328760 called ask-supplier-now via MCP or another client (context keys: cloudId,moduleKey,userAccess)
 INFO    2026-12-21T10:39:20.069Z e78ae0a6-922a-4938-bb03-b07b73328760 action ask-supplier-now {"action":"recheck","by":"buyer","via":"mcp"}
 Not tested live: the refusal for someone who is neither the buyer nor on the service team (the demo site has one account).
+  The refusal runs in unit tests on the real askSupplierNow, with Jira stubbed (app/test/guards.test.mjs).
+
+### Build 2.13.0, 11:20 UTC: "service team" = JSM's agent permission (covers group members); quota errors not retried
+tools/list -> the same 6 tools. tools/call ask-supplier-now {"po":"SDL-84"} -> {"request":"SDL-84","did":"recheck",...}
+INFO    2026-12-21T11:20:56.151Z 3ab8e9aa-2370-4b0b-b36a-2453624b84f5 called ask-supplier-now via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T11:20:58.022Z 3ab8e9aa-2370-4b0b-b36a-2453624b84f5 action ask-supplier-now {"action":"recheck","by":"buyer","via":"mcp"}
+The agent permission itself, for the demo account on SDL: GET /rest/api/3/mypermissions?projectKey=SDL&permissions=SERVICEDESK_AGENT
+-> {"SERVICEDESK_AGENT": {"havePermission": true}} (scripts/site.sh, just before the deploy).
 
 ## B. Development install, 07:12-07:16 UTC (before the production install)
 tools/list gave the same 6 tools with a "_development" suffix (log-supplier-update_development, ...), which Atlassian

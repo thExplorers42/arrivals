@@ -189,7 +189,7 @@ flowchart LR
   Working hours, one email per PO per day, and nothing while the buyer handles the PO.
 - **Failure handling:**
   - a per-PO lock in Forge storage stops the hourly run, a reply and a click from writing over each other;
-  - the model gets two attempts per reply, under a daily cap of 400 readings per site;
+  - the model gets two attempts per reply, under a daily cap of 400 readings per site; when Forge LLM's hourly quota (shared by every installation) is used up, Arrivals doesn't retry and tells the buyer the reply wasn't read. One reading costs about a cent, and a full judge run makes 3 to 5;
   - a failed reading goes to the buyer with the reason;
   - setup can be re-run and continues where it stopped.
 
@@ -200,7 +200,7 @@ flowchart LR
 | Claude Sonnet 5.5 (chosen) | 72/72 | 0 | 0 | 1.6 s / 1.9 s |
 | Claude Haiku 5.5 | 46/72 | 3 | 21 | 1.3 s / 1.2 s |
 
-72 of 72 means the true error rate is probably below about 4% (rule of three, 95% confidence), not zero. That is why every reading is read back to the supplier and every change can be undone. 29 unit tests cover dates, the expected-date model, the reply checks, the rules, the templates and the report parser.
+72 of 72 means the true error rate is probably below about 4% (rule of three, 95% confidence), not zero. That is why every reading is read back to the supplier and every change can be undone. 36 unit tests cover dates, the expected-date model, the reply checks, the rules, the templates, the report parser, and who may make Arrivals write to a supplier.
 
 **Real data.** The sample plant is a paint maker, the same industry as the BPI 2019 log. Each of the six sample suppliers is backed by one real BPI vendor in the matching material category. Arrivals imports that vendor's real order-to-receipt history, shifted by whole weeks so weekdays stay true. Supplier names, contacts, PO lines and past promises are sample data, and every sample request says so.
 

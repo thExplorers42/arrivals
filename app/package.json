@@ -4,7 +4,7 @@
   "private": true,
   "description": "Arrivals: supplier delivery follow-up for Jira Service Management",
   "scripts": {
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --test --experimental-test-module-mocks \"test/*.test.mjs\""
   },
   "dependencies": {
     "@forge/api": "^8.6.1",

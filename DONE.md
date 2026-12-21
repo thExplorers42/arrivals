@@ -1,13 +1,13 @@
 # DONE: Arrivals (supplier-deliveries)
 
-The definition of done in SHARED-BRIEF §7 is met, as of 21 Dec 2026, 10:00 UTC, and re-checked at 10:50 UTC after the final review's fixes (below). The production build that judges install, **2.12.0**, is on the demo site. It runs the golden journey, and its Rovo agent and MCP tools work, with `forge logs` lines for each. The submission kit is drafted. What is left needs a person: see "Human steps left" below.
+The definition of done in SHARED-BRIEF §7 is met, as of 21 Dec 2026, 10:00 UTC, and re-checked at 10:50 UTC after the final review's fixes, and at 11:30 UTC after the Forge LLM quota count and the Ask now refusal tests (below). The production build that judges install, **2.13.0**, is on the demo site. It runs the golden journey, and its Rovo agent and MCP tools work, with `forge logs` lines for each. The submission kit is drafted. What is left needs a person: see "Human steps left" below.
 
 ## Definition of done, item by item
 
 | Item | Evidence |
 |---|---|
 | A fresh install on the demo site runs the golden journey without errors | `proof/golden-journey.txt` §1. Production was installed fresh at 07:42 UTC and set up from the admin page. The first run found a project-name clash, which was fixed in the next build; the second run finished setup in about 50 s. The journey then ran through the real panel; `forge logs` shows the reply read in 3.3 s. §2–3b repeat it on the restarted sample (SDL-74, 09:02), then run the second half: expedite, the supplier's good news, hand back. The last step was re-checked on 2.11.0 at 09:47 ("All 2 open lines expected before they're needed"). |
-| `forge lint` clean | "No issues found" for the development manifest and for the production manifest (`scripts/prod-manifest.sh`, swapped in and linted), at about 09:50 UTC, and again at 10:47 UTC. Every production deploy (2.8.0 to 2.12.0) also linted clean. |
+| `forge lint` clean | "No issues found" for the development manifest and for the production manifest (`scripts/prod-manifest.sh`, swapped in and linted), at about 09:50 UTC, and again at 10:47 UTC. Every production deploy (2.8.0 to 2.13.0) also linted clean. |
 | Every bonus target works, with proof in forge logs | **Best MCP (lead):** `proof/mcp.txt`. On production at 08:14, an outside client (OAuth 2.1) listed 6 tools and called the read tools. At 09:10–09:13 it called both write tools, logged as `called … via MCP or another client`. On 2.12.0 at 10:39 it read the supplier record (one median) and ran Ask now, logged as `action ask-supplier-now {"action":"recheck","by":"buyer","via":"mcp"}`. `proof/golden-journey.txt` §3b adds the MCP calls at 09:38 and 09:47. **Best Agents:** `proof/rovo-agent.txt`. On production at 08:13 UTC, Rovo chat answered "Will the tins for filling run FR-2201 make it?", logged as `called late-lines via Rovo agent`. The write action with Rovo's "Please review" card ran on the development build; on production the same write ran through MCP. |
 | UI pass complete | Panel, list and setup page in Jira, UI Kit with Atlassian Design System components. They were fixed for Jira's 320 px right column (DECISIONS.md 30–33). Five production screenshots are in `submission/screens/`. |
 | Submission kit drafted | See the next section. |
@@ -33,6 +33,7 @@ The definition of done in SHARED-BRIEF §7 is met, as of 21 Dec 2026, 10:00 UTC,
 | 09:45–09:56 | `npx -y @mermaid-js/mermaid-cli` on README, ARCHITECTURE and DEVPOST | All 7 diagrams render. This caught a ";" that broke the sequence diagram on GitHub; now fixed. |
 | 09:45–09:56 | `forge eligibility -e production` | "The version of your app [2.11.0] that's deployed to [production] is eligible for the Runs on Atlassian program." |
 | 10:39 | MCP client: `call supplier-record {"supplier":"Hollis"}`, `call ask-supplier-now {"po":"SDL-84"}` (2.12.0) | "Kept 3 of their last 9 promises; at the median their promises run 3 days late"; Ask now → `"reason":"Checked now by <the signed-in buyer> via an AI assistant"` (proof/mcp.txt) |
+| 11:15–11:25 | `npm test`; `scripts/prod-manifest.sh --deploy` (2.13.0); MCP `call ask-supplier-now {"po":"SDL-84"}`; `forge logs` ("read reply" lines) | 36 of 36 pass (7 new: the Ask now refusal path and the quota handling, on the real code with Jira and Forge LLM stubbed); lint "No issues found", "[2.13.0] … is eligible for the Runs on Atlassian program"; the buyer's Ask now still works (`"by":"buyer","via":"mcp"`); today's 6 readings cost $0.0064–0.0098 each |
 | 10:45–10:48 | `cd app && npm test`; `forge lint` (both manifests); `forge eligibility -e production` | 29 of 29 pass; "No issues found" twice; "[2.12.0] … is eligible for the Runs on Atlassian program". The regenerated production manifest is identical to the one deployed as 2.12.0. |
 
 Earlier measurements, with their own files:
@@ -42,7 +43,7 @@ Earlier measurements, with their own files:
 
 ## State of the demo site
 
-- **Production 2.12.0** is installed. The development install was removed.
+- **Production 2.13.0** is installed. The development install was removed.
 - The MCP switch is **on** for the production install. A reinstall turns it off, so don't reinstall.
 - The sample project **SDL** has been used for tests:
   - SDL-74, the hero PO, went through the whole journey and is now on track.
@@ -67,6 +68,13 @@ Earlier measurements, with their own files:
 - Doc claims corrected: the Rovo write ran on the development build; the 48 labelled replies were written by an AI agent; sample dates are relative to the setup day; each bonus write-up quotes real `forge logs` lines.
 - Film: beat 3 now says "never had a supplier confirmation recorded", and beat 9b adds Claude Code calling `late-lines` through the MCP server.
 
+## Forge LLM quota (SHARED-BRIEF update), 11:00–11:30 UTC
+
+- The quota is about $1 an hour for the app, shared by every installation. Reading a supplier's words is Arrivals' only Forge LLM call. The sample is seeded from stored readings, and the hourly agent and all emails use templates.
+- One judge run makes 3 readings (Tom's reply, the good news, the Rovo write), or 5 with the optional MCP write and real email. Today's 6 production readings cost $0.0064–0.0098 each, so a run costs 3–5 cents, and $1 covers about 20 full runs in one clock hour.
+- 2.13.0 no longer retries a quota error, and tells the buyer the reply wasn't read (JUDGE-INSTALL troubleshooting). BLOCKERS §3 has the billing check for the developer account. DECISIONS 49.
+- "Service team" for Ask now now means JSM's agent permission, so agents added through a group aren't refused. DECISIONS 50.
+
 ## Limits we know about (also stated in the docs)
 
 - One buyer per installation.
@@ -74,5 +82,5 @@ Earlier measurements, with their own files:
 - Real email can't leave this demo site while outgoing mail is off. The reply path was proven with phone updates through the panel, Rovo and MCP, which run the same pipeline as an emailed reply. A real emailed reply was not proven on this site.
 - The project-name-clash fix has not run live: we may not create projects outside our keys. The error it handles is the one logged at 07:48.
 - Actions read Jira as the person asking (`asUser`). We did not test them with a restricted user.
-- Ask now refuses anyone who is neither the buyer nor on the project's service team. Only the allowed path ran live (the buyer, over MCP); the demo site has one account, so the refusal was not tested live.
+- Ask now refuses anyone who is neither the buyer nor an agent in the project (JSM's agent permission). Only the allowed path ran live (the buyer, over MCP). The refusal runs in unit tests on the real action code; it was not run live, because the demo site has one account (BLOCKERS §2 has the check).
 - The Rovo write action (with Rovo's confirmation card) ran on the development build. On production the same action ran through MCP; the docs say so.

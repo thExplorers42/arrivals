@@ -15,16 +15,18 @@ JSM sends no email from this site: SDL › Space settings › Notifications › 
    (c) the sender name JSM shows,
    (d) that replying to (b) appears on the request within a minute, and that the Arrivals panel reads it.
    Note anything odd in STATUS.md.
+2. **Optional: Ask now refused for someone outside the team.** Needs a second account that is neither the buyer nor an agent in the Arrivals project; our demo site has one account. Call `ask-supplier-now` over MCP as that account, or press **Ask now** on a PO. Expected: `Only the buyer or someone on the <KEY> service team can write to a supplier. Ask <buyer> instead.`, nothing on the request, and `forge logs` showing `action ask-supplier-now {"refused":"not the buyer or on the service team",…}`. Unit tests already run this path on the real code (`app/test/guards.test.mjs`).
 
 ## 3. For the submission (human)
 - Record the video (`submission/DEMO-SCRIPT.md`, recording runbook). Start with admin page › **Start the sample again** so the dates are relative to the recording day.
-- Share the install link (developer console › Arrivals › Distribution) for the **production** environment (2.12.0 is deployed and eligible for Runs on Atlassian). If the form asks what the app stores:
+- Share the install link (developer console › Arrivals › Distribution) for the **production** environment (2.13.0 is deployed and eligible for Runs on Atlassian). If the form asks what the app stores:
   - Atlassian account ids and display names: the buyer, and the supplier contacts (JSM customers).
   - The admin's own email address, only if they switch on "Send the sample supplier emails to my inbox".
   - Suppliers' words quoted from request comments.
   - Everything is kept in Forge storage and in the `arrivals` issue property on each PO request. Nothing leaves Atlassian; replies are read by Forge LLM.
 - Fill in Devpost from `submission/DEVPOST.md`: the gallery order and captions are at the top. Review the "AI assistance" paragraph; it is marked *(human)*.
 - Judges must switch on MCP tools for the app themselves: admin.atlassian.com › Apps › Sites › (site) › Connected apps › Arrivals - supplier deliveries › **Details** tab › **Tools** › "Expose tools to MCP-compatible apps" › Enable tools. This step is in `submission/JUDGE-INSTALL.md`. On our demo site it is on for the production install; a reinstall turns it off again (deploying a new version doesn't).
+- **Forge LLM billing (owner of the developer account).** Forge LLM has no free allowance: each reading of a supplier reply (about 1 cent) is billed to the developer account that owns Arrivals. While the app isn't a paid Marketplace app, usage is capped at $1.00 an hour across every installation. Calls work today. Before judging, check the developer console's billing for that account, and add a payment method if it asks for one. Expected spend during judging: cents to a few dollars. Don't run evals or load tests during judging: they share the same hourly quota.
 - Optional: Marketplace listing submission (the Devpost text can serve as the listing copy).
 
 ## Resolved

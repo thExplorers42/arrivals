@@ -138,7 +138,7 @@ Arrivals fits JSM's own "When a comment is added → update the status" rule ins
 | Message | Sent as | Request status | "Supplier reply" SLA |
 |---|---|---|---|
 | Ask, reminder, follow-up, expedite | the buyer (impersonation), with "Sent by Arrivals for <buyer>" | moves to **Waiting for customer** | starts |
-| **Ask now** from the panel, Rovo or MCP | the person who asked (the buyer or someone on the service team; anyone else is refused), and the PO's log names them and the channel | as above | as above |
+| **Ask now** from the panel, Rovo or MCP | the person who asked (the buyer, or someone with JSM's agent permission in the project; anyone else is refused), and the PO's log names them and the channel | as above | as above |
 | Read-back ("reply if that's not right"), "still on track?" check | the app | unchanged, or back to **Waiting for support** after a phone answer | paused (pause on Waiting for support) |
 | Supplier's emailed reply | the supplier (customer) | **Waiting for support**, by JSM's rule | stops |
 | Hand-off note | the app, internal | unchanged; the PO is assigned to the buyer | – |
@@ -156,7 +156,7 @@ Every screen, the hourly run and every action re-assess a PO as of today when th
 ## Failure handling
 
 - **One PO at a time.** A per-PO lock in Forge storage (`FAIL_IF_EXISTS`, 90 s expiry) keeps the hourly run, a reply and a buyer's click from writing over each other.
-- **The model.** Two attempts per reply. If both fail, or the daily cap of 400 readings per site is reached, the reply goes to the buyer with the reason.
+- **The model.** Two attempts per reply. If both fail, or the daily cap of 400 readings per site is reached, the reply goes to the buyer with the reason. Forge LLM's hourly quota (about $1 an hour for the app, shared by every installation) is not retried: the buyer is told the reply wasn't read and can add it again after the hour. Reading a reply is the only Forge LLM call. One reading takes about 2,300 tokens in and 200–500 out, about $0.006–0.010 on Sonnet 5.5. The sample is seeded from stored readings, so a full judge run makes 3 to 5 readings.
 - **Transitions.** Moving a request tries the buyer, then the app. A transition that needs a resolution gets one. Failures are logged and don't stop the reply from being recorded.
 - **Setup** can be run again and continues where it stopped. A project name already in use gets the key appended. Errors are shown as sentences.
 

@@ -168,7 +168,7 @@ More detail, including the rules table and where each piece lives in the code: [
 
 **The problem is real in the data.** In the BPI Challenge 2019 purchasing log of a multinational paint and coatings company (CC BY 4.0), only **24.1%** of 120,128 goods order lines from 2018 ever had an order confirmation recorded, and **67.8%** of POs have a single line ([DATA.md](DATA.md)). Arrivals tracks one request per PO with its lines inside.
 
-**Tests.** `cd app && npm test` runs 29 unit tests: dates and plant closed days, the expected-date model, reply checks, rules, templates, the panel's wording and the open-PO report parser.
+**Tests.** `cd app && npm test` runs 36 unit tests: dates and plant closed days, the expected-date model, reply checks, rules, templates, the panel's wording, the open-PO report parser, and the guards on Ask now and on AI reading (the real action code, with Jira and Forge LLM stubbed).
 
 **Proof on the demo site** (production install, the build judges get; `forge logs` lines included):
 - [proof/golden-journey.txt](proof/golden-journey.txt): a fresh install set up from the admin page, then the full journey on the hero PO (reply read in 3.3 s, line 10 split and 4 working days late, read-back and question to the supplier, hand-off, JSM status and SLA), and how each kind of message moves JSM's status and SLA.

@@ -1,0 +1,117 @@
+// Guards around Arrivals' writes and its Forge LLM use. These run the real actions.js and llm.js, with Jira,
+// storage, the agent and Forge LLM replaced by stubs (node --experimental-test-module-mocks, see package.json).
+import { test, mock } from 'node:test';
+import assert from 'node:assert/strict';
+
+const BUYER = { accountId: 'acc-buyer', name: 'Dana Buyer' };
+const SETTINGS = { setupDone: true, projectKey: 'SDL', buyer: BUYER };
+const PO = { number: '4500018398', supplierKey: 'valmont', supplierName: 'Valmont Polymers', agent: { mode: 'auto' }, lines: [] };
+
+const state = {};
+const calls = { runAgent: [], permission: [], role: [] };
+function reset(over = {}) {
+  Object.assign(state, { caller: null, agentPermission: false, permissionFails: false, roleMember: false }, over);
+  for (const k of Object.keys(calls)) calls[k].length = 0;
+}
+
+mock.module('../src/jira.js', {
+  exports: {
+    myself: async () => { if (!state.caller) throw new Error('401 Unauthorized'); return state.caller; },
+    search: async () => [{ key: 'SDL-84', properties: { arrivals: PO } }],
+  },
+});
+mock.module('../src/store.js', {
+  exports: { getSettings: async () => SETTINGS, listSuppliers: async () => [], reassess: (po) => po, today: () => '2026-12-21' },
+});
+mock.module('../src/agent.js', {
+  exports: {
+    addElsewhereReply: async () => ({}),
+    runAgent: async (key, opts) => {
+      calls.runAgent.push({ key, ...opts });
+      return { action: 'recheck', reason: `Checked now by ${opts.by.name}${opts.by.via ? ` via ${opts.by.via}` : ''}` };
+    },
+  },
+});
+mock.module('../src/setup.js', {
+  exports: {
+    hasAgentPermission: async (projectKey, as) => {
+      calls.permission.push({ projectKey, as });
+      if (state.permissionFails) throw new Error('Jira did not report the SERVICEDESK_AGENT permission');
+      return state.agentPermission;
+    },
+    isAgent: async (projectKey, accountId) => { calls.role.push({ projectKey, accountId }); return state.roleMember; },
+  },
+});
+let chatImpl = async () => { throw new Error('chat not set'); };
+let chatCalls = 0;
+mock.module('@forge/llm', { exports: { chat: async (req) => { chatCalls += 1; return chatImpl(req); } } });
+
+const { askSupplierNow } = await import('../src/actions.js');
+const { readReply, QUOTA_REASON } = await import('../src/llm.js');
+
+test('ask-supplier-now: someone who is neither the buyer nor on the service team is refused, and nothing goes to the supplier', async () => {
+  reset({ caller: { accountId: 'acc-viewer', displayName: 'Vic Viewer' } });
+  const r = await askSupplierNow({ po: 'SDL-84' }, {}, { via: 'mcp' });
+  assert.equal(r.error, 'Only the buyer or someone on the SDL service team can write to a supplier. Ask Dana Buyer instead.');
+  assert.equal(calls.runAgent.length, 0);
+  assert.deepEqual(calls.permission, [{ projectKey: 'SDL', as: 'user' }], 'checked as the calling user');
+});
+
+test('ask-supplier-now: an agent added through a group (JSM permission yes, not a named role member) may ask, and is named', async () => {
+  reset({ caller: { accountId: 'acc-agent', displayName: 'Ana Agent' }, agentPermission: true });
+  const r = await askSupplierNow({ po: '4500018398' }, {}, { via: 'mcp' });
+  assert.equal(r.error, undefined);
+  assert.deepEqual(r, { request: 'SDL-84', did: 'recheck', reason: 'Checked now by Ana Agent via an AI assistant', from: 'Ana Agent' });
+  assert.equal(calls.runAgent.length, 1);
+  assert.deepEqual(calls.runAgent[0].by, { accountId: 'acc-agent', name: 'Ana Agent', via: 'an AI assistant' });
+  assert.equal(calls.role.length, 0, 'the role list is only a fallback');
+});
+
+test('ask-supplier-now: the buyer may ask without any permission lookup; via Rovo it says so', async () => {
+  reset({ caller: { accountId: 'acc-buyer', displayName: 'Dana Buyer' } });
+  const r = await askSupplierNow({ po: 'SDL-84' }, {}, { via: 'rovo' });
+  assert.equal(r.reason, 'Checked now by Dana Buyer via Rovo');
+  assert.equal(calls.permission.length, 0);
+});
+
+test('ask-supplier-now: if Jira does not report the agent permission, the service team role decides', async () => {
+  reset({ caller: { accountId: 'acc-agent', displayName: 'Ana Agent' }, permissionFails: true, roleMember: true });
+  assert.equal((await askSupplierNow({ po: 'SDL-84' }, {}, { via: 'mcp' })).did, 'recheck');
+  assert.deepEqual(calls.role, [{ projectKey: 'SDL', accountId: 'acc-agent' }]);
+
+  reset({ caller: { accountId: 'acc-viewer', displayName: 'Vic Viewer' }, permissionFails: true, roleMember: false });
+  assert.match((await askSupplierNow({ po: 'SDL-84' }, {}, { via: 'mcp' })).error, /^Only the buyer or someone on the SDL service team/);
+  assert.equal(calls.runAgent.length, 0);
+});
+
+test('ask-supplier-now: when Arrivals cannot tell who is asking, it refuses', async () => {
+  reset({ caller: null });
+  const r = await askSupplierNow({ po: 'SDL-84' }, {}, { via: 'mcp' });
+  assert.equal(r.error, "Arrivals couldn't tell who is asking, so it won't write to the supplier.");
+  assert.equal(calls.runAgent.length, 0);
+});
+
+const replyInput = () => ({
+  today: '2026-12-21', supplierName: 'Hollis Can Co.', asked: 'dates', text: 'we can ship 2000 tins thu, rest the week after',
+  po: { number: '4500018342', lines: [{ no: '10', qty: 4000, uom: 'pcs', description: '5 L open-top tin', need: '2027-01-04' }] },
+});
+
+test('reading: when the hourly Forge LLM quota is used up, Arrivals does not retry and tells the buyer why', async () => {
+  chatCalls = 0;
+  chatImpl = async () => { throw Object.assign(new Error('Usage quota exceeded'), { status: 429, code: 'FORGE_LLMS_USAGE_QUOTA_EXCEEDED' }); };
+  const r = await readReply(replyInput());
+  assert.equal(chatCalls, 1);
+  assert.equal(r.quota, true);
+  assert.equal(r.result.needsHuman, true);
+  assert.deepEqual(r.result.reasons, [QUOTA_REASON]);
+  assert.deepEqual(r.result.lines, {}, 'nothing is guessed');
+});
+
+test('reading: any other failure is retried once, then handed to the buyer', async () => {
+  chatCalls = 0;
+  chatImpl = async () => { throw Object.assign(new Error('Bad gateway'), { status: 502 }); };
+  const r = await readReply(replyInput());
+  assert.equal(chatCalls, 2);
+  assert.equal(r.quota, false);
+  assert.deepEqual(r.result.reasons, ["Arrivals couldn't read this reply automatically"]);
+});

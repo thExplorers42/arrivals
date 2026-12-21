@@ -4,6 +4,11 @@ import { SYSTEM, TOOL_NAME, TOOL_SCHEMA, buildUserPrompt, validateExtraction } f
 
 export const DEFAULT_MODEL = 'claude-sonnet-5-5'; // chosen by eval/RESULTS.md
 
+// Forge LLM answers 429 (FORGE_LLMS_USAGE_QUOTA_EXCEEDED) when the app's hourly usage quota, shared by every
+// installation, is used up. It resets at the start of the next hour (UTC), so retrying now can't help.
+export const isQuotaError = (e) => e?.status === 429 || /QUOTA_EXCEEDED/.test(`${e?.code || ''} ${e?.message || ''}`);
+export const QUOTA_REASON = "Arrivals' hourly limit for AI reading was reached, so this reply wasn't read. Add it again with Add supplier update after the hour, or record the dates yourself";
+
 export async function readReply(input, { model = DEFAULT_MODEL } = {}) {
   const messages = [
     { role: 'system', content: SYSTEM },
@@ -25,6 +30,7 @@ export async function readReply(input, { model = DEFAULT_MODEL } = {}) {
       });
     } catch (e) {
       lastErr = e;
+      if (isQuotaError(e)) break;
       continue;
     }
     usage = {
@@ -43,11 +49,12 @@ export async function readReply(input, { model = DEFAULT_MODEL } = {}) {
     }
     lastErr = new Error(`No usable ${TOOL_NAME} call (finish_reason ${res?.choices?.[0]?.finish_reason})`);
   }
-  console.log('read reply failed', JSON.stringify({ model, ms: Date.now() - t0, error: String(lastErr?.message || lastErr) }));
+  const quota = isQuotaError(lastErr);
+  console.log('read reply failed', JSON.stringify({ model, ms: Date.now() - t0, quota, error: String(lastErr?.message || lastErr) }));
   // Never guess: an unreadable reply goes to the buyer.
   return {
     raw: null,
-    result: { lines: {}, needsHuman: true, reasons: ["Arrivals couldn't read this reply automatically"], noNewInfo: false, dropped: [], language: null },
-    usage, ms: Date.now() - t0, model, attempts: 2, error: String(lastErr?.message || lastErr),
+    result: { lines: {}, needsHuman: true, reasons: [quota ? QUOTA_REASON : "Arrivals couldn't read this reply automatically"], noNewInfo: false, dropped: [], language: null },
+    usage, ms: Date.now() - t0, model, attempts: quota ? 1 : 2, quota, error: String(lastErr?.message || lastErr),
   };
 }

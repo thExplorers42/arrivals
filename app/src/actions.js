@@ -3,7 +3,7 @@
 import { myself, search } from './jira.js';
 import { getSettings, listSuppliers, reassess, today } from './store.js';
 import { addElsewhereReply, runAgent } from './agent.js';
-import { isAgent } from './setup.js';
+import { hasAgentPermission, isAgent } from './setup.js';
 import { promisedText, supplierRecordText } from './view.js';
 import { addWorkdays, fmt, isISO } from './core/dates.js';
 
@@ -148,6 +148,21 @@ export async function logSupplierUpdate(payload, context, opts = {}) {
 }
 
 /** Asks the supplier now (or re-checks), as the buyer, through the JSM thread. */
+/**
+ * Who may make Arrivals write to a supplier now: the buyer, or someone JSM counts as an agent in the project.
+ * Returns { who, role } or { who, error }. `as` is 'user' (the person calling), or an account id in tests.
+ */
+export async function mayWriteToSupplier(st, as = 'user') {
+  const who = await myself(as).catch(() => null);
+  if (!who?.accountId) return { error: "Arrivals couldn't tell who is asking, so it won't write to the supplier." };
+  if (who.accountId === st?.buyer?.accountId) return { who, role: 'buyer' };
+  const agent = await hasAgentPermission(st?.projectKey, as)
+    .catch(() => isAgent(st?.projectKey, who.accountId))
+    .catch(() => false);
+  if (agent) return { who, role: 'service team member' };
+  return { who, error: `Only the buyer or someone on the ${st?.projectKey} service team can write to a supplier. Ask ${st?.buyer?.name || 'the buyer'} instead.` };
+}
+
 export async function askSupplierNow(payload, context, opts = {}) {
   const st = await getSettings();
   if (!st?.setupDone) return notSetUp;
@@ -155,16 +170,15 @@ export async function askSupplierNow(payload, context, opts = {}) {
   const hit = findPO(await openPOs(st, opts), q);
   if (!hit) return { error: `No open PO ${q} found that you can see.` };
   // Writing to a supplier is for the buyer or their service team, and it goes out from the person who asked.
-  const who = await myself(opts.as || 'user').catch(() => null);
-  if (!who?.accountId) return { error: "Arrivals couldn't tell who is asking, so it won't write to the supplier." };
-  const isBuyer = who.accountId === st.buyer?.accountId;
-  if (!isBuyer && !(await isAgent(st.projectKey, who.accountId).catch(() => false))) {
-    console.log('action ask-supplier-now', JSON.stringify({ refused: 'not the buyer or on the service team', via: opts.via || null }));
-    return { error: `Only the buyer or someone on the ${st.projectKey} service team can write to a supplier. Ask ${st.buyer?.name || 'the buyer'} instead.` };
+  const asker = await mayWriteToSupplier(st, opts.as || 'user');
+  if (asker.error) {
+    console.log('action ask-supplier-now', JSON.stringify({ refused: asker.who ? 'not the buyer or on the service team' : 'caller unknown', via: opts.via || null }));
+    return { error: asker.error };
   }
+  const { who } = asker;
   if (hit.po.agent?.mode === 'buyer') return { error: `${hit.po.agent?.takenBy || 'The buyer'} is handling PO ${hit.po.number}; Arrivals won't write to the supplier until it is handed back.` };
   const via = opts.via === 'mcp' ? 'an AI assistant' : opts.via === 'rovo' ? 'Rovo' : null;
   const r = await runAgent(hit.key, { trigger: 'askNow', by: { accountId: who.accountId, name: who.displayName, via } });
-  console.log('action ask-supplier-now', JSON.stringify({ action: r.action, by: isBuyer ? 'buyer' : 'service team member', via: opts.via || null }));
+  console.log('action ask-supplier-now', JSON.stringify({ action: r.action, by: asker.role, via: opts.via || null }));
   return { request: hit.key, did: r.action, reason: r.reason, from: who.displayName };
 }

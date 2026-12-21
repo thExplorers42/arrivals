@@ -3,10 +3,10 @@
 **Phase:** done (DONE.md). The build, the UI pass, the production proof and the submission kit are complete. What is left needs a person (BLOCKERS.md).
 
 **Production (what judges install)**
-- The production build is installed on the demo site: major version 2, now **2.12.0** (the final review's fixes). The development install is gone.
+- The production build is installed on the demo site: major version 2, now **2.13.0** (the final review's fixes, then the quota handling and the agent-permission check). The development install is gone.
   - `scripts/prod-manifest.sh --deploy` deploys without the development web triggers.
   - `forge lint` is clean on both manifests.
-  - `forge eligibility -e production` says 2.12.0 is eligible for Runs on Atlassian.
+  - `forge eligibility -e production` says 2.13.0 is eligible for Runs on Atlassian.
 - MCP tools are switched on for the production install. Deploying keeps the switch on; only a reinstall resets it, so **don't reinstall**.
 - Proof, all on the production build (`proof/`):
   - a fresh install set up from the admin page;
@@ -30,12 +30,14 @@
 
 **Category:** Apps for Business Teams (coordinator's decision). Bonus prizes: Best MCP (lead), Best Agents.
 
-**Checks (21 Dec 2026, 10:45–10:48 UTC)**
-- `npm test`: 29 of 29 pass.
+**Forge LLM quota:** one judge run makes 3 readings (5 with the optional steps), at $0.006–0.010 each, against $1 an hour shared by every installation, so about 20 full runs fit in one hour. A quota error isn't retried, and the buyer is told (2.13.0; DECISIONS 49).
+
+**Checks (21 Dec 2026, 10:45–11:25 UTC)**
+- `npm test`: 36 of 36 pass, including the Ask now refusal path on the real code (`test/guards.test.mjs`).
 - `forge lint` (dev and prod manifests): "No issues found".
 - Mermaid: all 7 diagrams in README, ARCHITECTURE and DEVPOST render.
-- `forge eligibility -e production`: 2.12.0 eligible.
-- Not tested live: Ask now's refusal for someone outside the buyer and service team (one account on the site).
+- `forge eligibility -e production`: 2.13.0 eligible.
+- Not tested live: Ask now's refusal for someone outside the buyer and service team (one account on the site); unit tests cover it, and BLOCKERS §2 has the live check.
 
 **Waiting on humans (BLOCKERS.md)**
 - Outgoing mail is off site-wide, which is needed for the mailbox check and the film's email scenes.
@@ -49,4 +51,4 @@
 - `apps/tools/mcp-client/client.mjs` (MCP).
 - `scripts/dev.sh` needs a development install, which was removed for the fresh-install test.
 
-_Updated 2026-12-21 10:50 UTC (yog account)._
+_Updated 2026-12-21 11:30 UTC (yog account)._
