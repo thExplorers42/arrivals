@@ -194,12 +194,19 @@ For when it exists (Unlisted, not Private):
 | Forge API token, Forge account email, demo-site host | Not found anywhere in history |
 | `.env`, `.dev/` (tokens, web-trigger URLs), `node_modules`, raw data | Never committed on `main`; ignored by `.gitignore` |
 | Real-looking emails in files | Only public ones: Atlassian's OpenAPI examples in `research/docs/`, an npm author in `package-lock.json`, and the `you@company.com` placeholder in `admin.jsx`. None belongs to the team. |
-| Commit metadata | **The author email on the team's commits was a personal Gmail address.** Rewritten (see below). |
+| Commit metadata | **24 commits carried a personal Gmail address as author and committer.** Rewritten locally (below). |
 | Files over 20 MB, videos | None. The biggest file is `research/docs/jira-openapi.json` (2.5 MB). |
 | Display names | The proof logs show the demo account's display name (the entrant's own name) in "via an AI assistant" lines. Intended; it is the entrant. |
 | `.gitignore` | Covers `.env`, `*.env`, `.dev/`, `node_modules/`, raw BPI files and `research/samples/`. |
 | README from scratch | Yes: "Try it" has install, register, deploy and install commands, and now names the prerequisites (Node.js 24, Forge CLI, `forge login`). |
 | LICENSE | Added: MIT, matching the sibling repos and the skill's licence. |
+
+**Done locally on 21 Dec 2026, so the repo is push-ready:**
+- `git branch backup/pre-public` keeps the old history, before the rewrite. Keep it local.
+- `git filter-repo --mailmap … --refs main` changed only `main`. The personal address on those 24 commits became `noreply@example.invalid`, and the author names are unchanged. File contents are identical: `git diff backup/pre-public main` is empty.
+- The repo-local `git config user.email` is now `noreply@example.invalid`, so new commits stay clean.
+- A re-scan of `main` after the rewrite found no secret values and no real emails in commit metadata or messages. In files, only the public examples above remain.
+- **PUSH-READY: yes.**
 
 **Push instructions (coordinator):**
 - Push only `main`: `git push -u origin main`. `gh repo create … --push` pushes the current branch, so check that `main` is checked out.
