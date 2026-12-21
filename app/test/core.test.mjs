@@ -8,7 +8,7 @@ import { applyStatements, receive, undo } from '../src/core/apply.js';
 import { decide, afterReply, handOffQuote, handOffResolved } from '../src/core/rules.js';
 import * as T from '../src/core/templates.js';
 
-const HOLLIS = { name: 'Hollis Can Co.', transitDays: 2, lead: { n: 1308, p20: 22.0, p50: 34.6, p80: 45.1 }, slip: { n: 9, late: 6, keptRate: 0.33, median: 3, p20: 0, p80: 5, medianLate: 3 } };
+const HOLLIS = { name: 'Hollis Can Co.', transitDays: 2, lead: { n: 1308, p20: 22.0, p50: 34.6, p80: 45.1 }, slip: { n: 9, late: 6, keptRate: 0.33, median: 3, p20: 0, p80: 5, medianLate: 3.5 } };
 const PO = () => ({
   number: '4500018342', orderDate: '2026-12-02', supplierName: 'Hollis Can Co.',
   lines: [{ no: '10', description: '5 L open-top tin, lacquered', qty: 4000, uom: 'pcs', need: '2027-01-14', received: 0, plan: [] }],
@@ -48,9 +48,18 @@ test('plan: promise + transit + supplier record gives the expected date and risk
   assert.equal(l.expected.date, '2027-01-15');
   assert.equal(l.risk, 'late');
   assert.equal(l.daysLate, 1);
-  assert.match(l.parts[0].why, /6 of their last 9 promises ran late, by 3 days at the median/);
+  assert.match(l.parts[0].why, /At the median their promises run 3 days late \(6 of the last 9 were late\), so expect /);
   assert.equal(a.summary.risk, 'late');
   assert.deepEqual(a.needs, ['2027-01-14']);
+});
+
+test('plan: the forecast says which closed day it moved past', () => {
+  const po = PO();
+  po.lines[0].plan = [{ qty: null, kind: 'ship', date: '2027-01-05', quote: 'ships tue' }];
+  const a = assessPO(po, { today, supplier: HOLLIS });
+  // Ships Tue 5 Jan, at the dock Thu 7 Jan, plus their 3-day median slip is Sun 10 Jan, so Mon 11 Jan.
+  assert.equal(a.lines[0].expected.date, '2027-01-11');
+  assert.match(a.lines[0].parts[0].why, /so expect Mon 11 Jan \(the dock is closed Sun 10 Jan\)\.$/);
 });
 
 test('plan: no date yet falls back to order history', () => {

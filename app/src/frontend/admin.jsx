@@ -72,7 +72,12 @@ function Setup({ data, onDone }) {
             <Toggle id="mine" isChecked={mine} onChange={() => setMine(!mine)} />
             <Label labelFor="mine">Send the sample supplier emails to my inbox (as plus-addresses of my email), so I can reply as the supplier</Label>
           </Inline>
-          {mine ? <Textfield value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" /> : <Text size="small" color="color.text.subtle">Otherwise sample contacts use example.com addresses, which receive nothing. You can still give Arrivals a supplier's answer with "Add supplier update" on any PO.</Text>}
+          {mine ? (
+            <Stack space="space.050">
+              <Textfield value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
+              <Text size="small" color="color.text.subtle">Jira Service Management sends these emails, so outgoing mail must be on for this site: Jira settings › System › Outgoing mail.</Text>
+            </Stack>
+          ) : <Text size="small" color="color.text.subtle">Otherwise sample contacts use example.com addresses, which receive nothing. You can still give Arrivals a supplier's answer with "Add supplier update" on any PO.</Text>}
           {step ? <Stack space="space.100"><Text>{step}</Text><ProgressBar value={progress} /></Stack> : <Inline><Button appearance="primary" onClick={start} isDisabled={!/^[A-Z][A-Z0-9]{1,9}$/.test(key.trim().toUpperCase())}>Set up sample project</Button></Inline>}
           {error ? <SectionMessage appearance="error" title="Setup stopped"><Text>{error}</Text><Text>Running it again continues where it stopped.</Text></SectionMessage> : null}
         </Stack>

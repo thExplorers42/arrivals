@@ -77,10 +77,15 @@ export function expectPart(part, line, po, ctx) {
     const atDock = part.kind === 'dock' ? '' : `: at your dock ${fmt(docked.dock, today)}${transit ? ` with ${plural(transit, 'working day')} in transit` : ''}`;
     let why;
     if (part.kind !== 'shipped' && slip.n >= 3 && slip.median > 0) {
-      expected = rollForward(addDays(docked.dock, Math.round(slip.median)), holidays);
-      high = rollForward(addDays(docked.dock, Math.max(Math.round(slip.p80 || 0), Math.round(slip.median))), holidays);
+      // The expected date adds the median slip over all their promises (on-time ones count as 0), and the
+      // sentence names that same number, so a buyer can redo the sum. A closed dock day moves it on.
+      const days = Math.round(slip.median);
+      const raw = addDays(docked.dock, days);
+      expected = rollForward(raw, holidays);
+      high = rollForward(addDays(docked.dock, Math.max(Math.round(slip.p80 || 0), days)), holidays);
       basis = 'promise+record';
-      why = `${name} said it ${said}${atDock}. ${slip.late} of their last ${plural(slip.n, 'promise')} ran late, by ${plural(Math.round(slip.medianLate || slip.median), 'day')} at the median, so expect ${fmt(expected, today)}.`;
+      const closed = expected !== raw ? ` (the dock is closed ${fmt(raw, today)})` : '';
+      why = `${name} said it ${said}${atDock}. At the median their promises run ${plural(days, 'day')} late (${slip.late} of the last ${slip.n} were late), so expect ${fmt(expected, today)}${closed}.`;
     } else if (part.kind !== 'shipped' && slip.n >= 3) {
       why = `${name} said it ${said}${atDock}. They kept ${slip.n - slip.late} of their last ${plural(slip.n, 'promise')}.`;
     } else {
