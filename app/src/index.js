@@ -3,7 +3,7 @@ import { Queue } from '@forge/events';
 import { adfToText, myself, search } from './jira.js';
 import { getSettings, getSupplier, loadPO, reassess, saveSettings, today } from './store.js';
 import { addElsewhereReply, buyerDecision, buyerTookOver, handleSupplierText, runAgent } from './agent.js';
-import { resetSample, setupPOs, setupProject, setupSuppliers } from './setup.js';
+import { isAgent, resetSample, setupPOs, setupProject, setupSuppliers } from './setup.js';
 import { contextLabel, lozenge } from './view.js';
 import { adminPayload, expeditePayload, panelPayload, queuePayload } from './payloads.js';
 import { applyImport, decodeUpload, previewImport, sampleReport } from './importer.js';
@@ -102,7 +102,10 @@ const me = async () => {
 resolver.define('panel.load', async ({ context }) => panelPayload(issueKeyOf(context), context?.accountId));
 
 resolver.define('panel.askNow', async ({ context }) => {
-  const r = await runAgent(issueKeyOf(context), { trigger: 'askNow' });
+  const [user, st] = await Promise.all([me(), getSettings()]);
+  const allowed = user.accountId === st?.buyer?.accountId || await isAgent(st?.projectKey, user.accountId).catch(() => false);
+  if (!allowed) return { ...(await panelPayload(issueKeyOf(context), context?.accountId)), message: `Only the buyer or someone on the ${st?.projectKey} service team can write to a supplier.` };
+  const r = await runAgent(issueKeyOf(context), { trigger: 'askNow', by: { accountId: user.accountId, name: user.displayName } });
   return { ...(await panelPayload(issueKeyOf(context), context?.accountId)), message: r.reason };
 });
 

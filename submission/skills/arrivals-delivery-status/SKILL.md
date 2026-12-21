@@ -38,7 +38,7 @@ Each line in a result carries `po`, `line`, `material`, `quantity`, `neededFor`,
 2. Never invent, compute or round a date, quantity or quote yourself. Use `expected` and `why` as given. If a line has no date, say "no date yet".
 3. Say who is handling the PO (`handledBy`): Arrivals, or the buyer (with the reason when a decision is needed).
 4. `log-supplier-update` writes to Jira. It adds an internal note to the PO's request, then Arrivals reads the words like an emailed reply: it may write back to the supplier, or hand the PO to the buyer. Use it only with words the user says the supplier really said, as close to verbatim as possible. Afterwards, report `recorded`, `whatArrivalsDid`, and the reason if `needsBuyer` is true.
-5. `ask-supplier-now` writes to the supplier straight away, even outside working hours. Use it only when the user explicitly asks to contact the supplier, and confirm the PO number first. If it answers that the buyer is handling the PO, tell the user. Don't retry.
+5. `ask-supplier-now` writes to the supplier straight away, even outside working hours, from the signed-in person. Only the buyer or someone on the project's service team may use it. Use it only when the user explicitly asks to contact the supplier, and confirm the PO number first. If it answers that the buyer is handling the PO, or that the user may not write to suppliers, tell the user. Don't retry.
 6. If a tool returns `error`, show it to the user. "Arrivals is not set up on this site yet" means a Jira admin has to run Jira settings › Apps › Arrivals setup.
 7. Sample data: if `supplier-record` returns a `dataNote`, mention it (for example, the sample suppliers' order history is real BPI Challenge 2019 data, but their promise records are sample data).
 

@@ -3,6 +3,7 @@
 import { myself, search } from './jira.js';
 import { getSettings, listSuppliers, reassess, today } from './store.js';
 import { addElsewhereReply, runAgent } from './agent.js';
+import { isAgent } from './setup.js';
 import { promisedText, supplierRecordText } from './view.js';
 import { addWorkdays, fmt, isISO } from './core/dates.js';
 
@@ -95,7 +96,7 @@ export async function supplierRecord(payload) {
   return {
     supplier: s.name, supplies: s.what || s.category, transitDays: s.transitDays,
     orderToReceiptDays: lead?.n ? { median: lead.p50, p20: lead.p20, p80: lead.p80, orders: lead.n } : null,
-    promises: slip?.n ? { recorded: slip.n, late: slip.late, keptRate: slip.keptRate, medianDaysLateWhenLate: Math.round(slip.medianLate || 0) } : null,
+    promises: slip?.n ? { recorded: slip.n, late: slip.late, keptRate: slip.keptRate, medianDaysLate: slip.median > 0 ? Math.round(slip.median) : 0 } : null,
     inWords: (() => { const w = supplierRecordText({ ...(s.stats || {}), transitDays: s.transitDays }); return w ? [w.kept, w.usual].filter(Boolean) : []; })(),
     keepsPromises: reliable, recheckLeadWorkingDays: reliable ? st.policy?.recheckReliable ?? 3 : st.policy?.recheckUnreliable ?? 7,
     dataNote: s.sample ? 'Sample supplier. Its order-to-receipt history is real (BPI Challenge 2019); its promise record is sample data.' : null,
@@ -153,8 +154,17 @@ export async function askSupplierNow(payload, context, opts = {}) {
   const q = String(payload?.po || '').trim();
   const hit = findPO(await openPOs(st, opts), q);
   if (!hit) return { error: `No open PO ${q} found that you can see.` };
+  // Writing to a supplier is for the buyer or their service team, and it goes out from the person who asked.
+  const who = await myself(opts.as || 'user').catch(() => null);
+  if (!who?.accountId) return { error: "Arrivals couldn't tell who is asking, so it won't write to the supplier." };
+  const isBuyer = who.accountId === st.buyer?.accountId;
+  if (!isBuyer && !(await isAgent(st.projectKey, who.accountId).catch(() => false))) {
+    console.log('action ask-supplier-now', JSON.stringify({ refused: 'not the buyer or on the service team', via: opts.via || null }));
+    return { error: `Only the buyer or someone on the ${st.projectKey} service team can write to a supplier. Ask ${st.buyer?.name || 'the buyer'} instead.` };
+  }
   if (hit.po.agent?.mode === 'buyer') return { error: `${hit.po.agent?.takenBy || 'The buyer'} is handling PO ${hit.po.number}; Arrivals won't write to the supplier until it is handed back.` };
-  const r = await runAgent(hit.key, { trigger: 'askNow' });
-  console.log('action ask-supplier-now', JSON.stringify({ action: r.action }));
-  return { request: hit.key, did: r.action, reason: r.reason };
+  const via = opts.via === 'mcp' ? 'an AI assistant' : opts.via === 'rovo' ? 'Rovo' : null;
+  const r = await runAgent(hit.key, { trigger: 'askNow', by: { accountId: who.accountId, name: who.displayName, via } });
+  console.log('action ask-supplier-now', JSON.stringify({ action: r.action, by: isBuyer ? 'buyer' : 'service team member', via: opts.via || null }));
+  return { request: hit.key, did: r.action, reason: r.reason, from: who.displayName };
 }

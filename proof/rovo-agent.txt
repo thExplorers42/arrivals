@@ -29,8 +29,9 @@ line, quantity, needed and expected dates, the supplier's own words and who is h
 Answer: "Hollis Can Co. is generally unreliable, keeping only 33% of their delivery promises. When they are late, they
 typically miss their promised date by a median of 3.5 days. Their orders usually take about 36 days from order to receipt
 (ranging from 22 to 49 days), and they have a 2-day transit time to our dock."
-(Fix made after this run: the action now returns the panel's own sentences and rounds the same way, so Rovo and the panel
- both say "late ones by 4 days at the median".)
+(Fixes made after this run: the action now returns the panel's own sentences, and since 2.12.0 the record uses one median,
+ the same one that moves Expected, so Rovo and the panel both say "Kept 3 of their last 9 promises; at the median their
+ promises run 3 days late". The 3.5 above was the median of the late promises only; proof/mcp.txt, 10:39 UTC.)
 
 ## 3. "What's arriving this week?" (07:22 UTC)
 Answer (abridged): "Four deliveries are expected at the dock this week." e.g.

@@ -1,10 +1,10 @@
 # JUDGING-PLAN.md
 
-**Category:** Apps for Specialized Industries (manufacturing).
+**Category:** Apps for Business Teams (purchasing). Changed from Specialized Industries by the coordinator on 21 Dec 2026, to spread the team's entries: purchasing is a business team (finance or operations), the mechanics fit any company that buys physical goods, and the paint plant stays as the worked example.
 
-**Bonus targets:**
-- **Best Agents:** a `rovo:agent` with six `action` modules.
-- **Best app with Atlassian MCP:** `rovo:mcp` exposing the same actions, plus an open skill for third-party agents (`submission/skills/arrivals-delivery-status/SKILL.md`).
+**Bonus targets** (only one can be won):
+- **Best app with Atlassian MCP (lead):** `rovo:mcp` exposing six actions, plus an open skill for third-party agents (`submission/skills/arrivals-delivery-status/SKILL.md`).
+- **Best Agents (second):** a `rovo:agent` with the same six `action` modules.
 
 Not targeted:
 - **Teamwork Graph**, because it isn't natural here.
@@ -58,7 +58,7 @@ Why it scores:
 ### 2. Design: "complete, coherent product, not a proof of concept"
 What a judge sees or does:
 - Three surfaces in Jira, all UI Kit with Atlassian Design System components:
-  1. the **Arrivals** panel on each PO request, with a lozenge such as "4 days late" while collapsed;
+  1. the **Arrivals** panel on each PO request, with a lozenge such as "4 working days late" while collapsed;
   2. the **Arrivals** list (a JSM queue page), a live version of the buyer's open-PO spreadsheet;
   3. the **Arrivals setup** page.
 - The buyer's decisions use JSM's own **Assigned to me** queue.
@@ -82,14 +82,17 @@ Reading supplier email with AI already exists (SourceDay, Lio, Didero, Dynamics 
 4. **Status reaches people without the buyer relaying it.** Planners ask Rovo, or their own AI through MCP: "Will the tins for filling run FR-2201 make it?"
 
 ### 5. Presentation: "end-to-end video; problem, who, why; easy to follow"
-- A story-first film of about 2:45 (`submission/DEMO-SCRIPT.md`). It follows a buyer at a paint plant on a Monday morning, and the hero PO, from the supplier's reply to the hand back, in the first two minutes. Then Rovo.
+- A story-first film of about 2:57 (`submission/DEMO-SCRIPT.md`). It follows a buyer at a paint plant on a Monday morning, and the hero PO, from the supplier's reply to the hand back, in the first two minutes. Then Rovo, then 12 s of a real MCP client (Claude Code) calling `late-lines`.
 - A real emailed reply needs the site's outgoing mail on. Otherwise the film uses the phone path (BLOCKERS.md).
 - Every number on screen is measured or cited.
 
-## Bonus write-ups (final text in `submission/DEVPOST.md`)
-- **Best Agents:** one Rovo agent, "Arrivals", with six actions:
+## Bonus write-ups (final text in `submission/DEVPOST.md`, MCP first)
+- **Best MCP (lead):** six actions through `rovo:mcp`, plus the open `SKILL.md`.
+  - The skill teaches any MCP client the buyer's vocabulary (Needed, Promised, Expected; ship vs dock) and when the write tools may be used.
+  - `ask-supplier-now` works only for the buyer or the project's service team. It writes as the person who asked, and the PO's log names them and the channel.
+  - Proof: an outside MCP client (MCP TypeScript SDK, OAuth 2.1) called read and write tools on the production install, with the `forge logs` lines (`proof/mcp.txt`). Four of those lines are pasted into the Devpost write-up.
+- **Best Agents (second):** one Rovo agent, "Arrivals", with the same six actions:
   - Four read: `late-lines`, `arriving`, `po-status` and `supplier-record`.
-  - Two write: `log-supplier-update` (CREATE) and `ask-supplier-now` (TRIGGER). Rovo asks the person to confirm before either runs. Agents run by Automation rules can't call them, by Atlassian's rule.
+  - Two write: `log-supplier-update` (CREATE) and `ask-supplier-now` (TRIGGER). Rovo showed its confirmation card for `log-supplier-update` on the development build. Agents run by Automation rules can't call write actions, by Atlassian's rule.
 
-  The actions share the engine with the UI, so the agent is not a chat wrapper. Proof: `forge logs` lines for each action called from Rovo chat (`proof/rovo-agent.txt`).
-- **Best MCP:** the same six actions through `rovo:mcp`, plus the open `SKILL.md`. The skill teaches any MCP client the buyer's vocabulary (Needed, Promised, Expected; ship vs dock) and when the write tools may be used. Proof: an outside MCP client (MCP TypeScript SDK, OAuth 2.1) called read and write tools on the production install, with the `forge logs` lines (`proof/mcp.txt`).
+  The actions share the engine with the UI, so the agent is not a chat wrapper. Proof: `forge logs` lines for the production read call and the development write call (`proof/rovo-agent.txt`).

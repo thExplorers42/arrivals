@@ -124,7 +124,7 @@ modules:
       name: Ask the supplier now
       function: askSupplierNow
       actionVerb: TRIGGER
-      description: Asks the supplier for dates (or re-checks a promised date) right now, in the purchase order's request thread, as the buyer.
+      description: Asks the supplier for dates (or re-checks a promised date) right now, in the purchase order's request thread, from the person who asks. Only the buyer or someone on the project's service team can use it.
       inputs:
         po:
           title: PO number or request key

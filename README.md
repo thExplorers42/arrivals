@@ -31,7 +31,7 @@ A buyer at a mid-size manufacturer owns a few hundred open order lines with doze
 
 Arrivals does that follow-up in Jira Service Management. Each PO is one request, each supplier is a JSM organization with its contacts as customers, and the email thread is the record. It keeps three dates per line: **Needed** (at your dock), **Promised** (the supplier's own words) and **Expected** (the promise adjusted by how this supplier kept past promises). It hands a PO to the buyer only when a person has to decide.
 
-Built for Atlassian Codegeist 2026 on Forge (category: Apps for Specialized Industries, manufacturing). The judge steps are in [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md), the architecture in [submission/ARCHITECTURE.md](submission/ARCHITECTURE.md), the film script in [submission/DEMO-SCRIPT.md](submission/DEMO-SCRIPT.md) and proof from the demo site in [proof/](proof/).
+Built for Atlassian Codegeist 2026 on Forge (category: Apps for Business Teams, for purchasing; the worked example is a paint plant). The judge steps are in [submission/JUDGE-INSTALL.md](submission/JUDGE-INSTALL.md), the architecture in [submission/ARCHITECTURE.md](submission/ARCHITECTURE.md), the film script in [submission/DEMO-SCRIPT.md](submission/DEMO-SCRIPT.md) and proof from the demo site in [proof/](proof/).
 
 ## What it does
 
@@ -44,7 +44,7 @@ Built for Atlassian Codegeist 2026 on Forge (category: Apps for Specialized Indu
 | Check before the date | A "still on track?" check before the promised date: 3 working days ahead for suppliers who keep promises, 7 for those who don't. It asks for an answer only if something changed. | – |
 | Hand-off | Only when a line will now miss the date it's needed, the reply asks a question or proposes a change, or there's no reply after 2 reminders: the PO is assigned to the buyer with an internal note and the supplier's quote. It shows in JSM's **Assigned to me** queue. | The buyer: **Ask to expedite** (a draft to edit), **Accept the new date**, or **I'll handle it**. |
 | Take over at any time | When the buyer writes to the supplier in the thread, Arrivals steps back and only records what the supplier says. **Hand back to Arrivals** resumes. | The buyer. |
-| Status without asking the buyer | The Rovo agent **Arrivals** answers "what's late for next week's filling?" with POs, dates and the supplier's words. The same six actions are MCP tools for other AI clients. | Only two actions change anything: log a supplier update, and ask the supplier now (only when someone asks for it). Agents run by Automation rules can't call them. |
+| Status without asking the buyer | The Rovo agent **Arrivals** answers "what's late for next week's filling?" with POs, dates and the supplier's words. The same six actions are MCP tools for other AI clients. | Only two actions change anything: log a supplier update, and ask the supplier now. Ask now works only for the buyer or the project's service team, goes out from the person who asked, and logs who that was. Agents run by Automation rules can't call either. |
 | Learn from receipts | **Mark received** (in the panel, or through the open-PO report) adds the delivery to that supplier's record. Any change can be undone. | – |
 
 ## Screens
@@ -55,7 +55,7 @@ All screens are UI Kit in Jira with Atlassian Design System components. The shot
 
 ![The Arrivals list: four POs need the buyer, each with one sentence saying why, and its needed and expected dates](submission/screens/arrivals-list.png)
 
-**The Arrivals panel** on each PO request. Collapsed, it shows the answer ("No date, at risk", "4 days late"). Open, it says who is handling the PO and what happens next. Here Tom at Hollis has just replied "we can ship 2000 tins thu, rest the week after – waiting on coil":
+**The Arrivals panel** on each PO request. Collapsed, it shows the answer ("No date, at risk", "4 working days late"). Open, it says who is handling the PO and what happens next. Here Tom at Hollis has just replied "we can ship 2000 tins thu, rest the week after – waiting on coil":
 
 ![PO 4500018342 after Tom's reply: Needs you, expected Fri 8 Jan against a need date of Mon 4 Jan, Tom's own words, and three choices: Ask to expedite, Accept the new date, I'll handle it](submission/screens/po-request.png)
 
@@ -157,7 +157,7 @@ More detail, including the rules table and where each piece lives in the code: [
 
 ## Measured, not assumed
 
-**Reading replies.** 48 labelled supplier replies in 16 styles (terse, ship vs dock, splits, vague, no date, slipped again, forwarded chains, questions, other languages), run through the deployed pipeline, then 24 held-out replies written afterwards by a different agent that never saw the prompt or the first set ([eval/RESULTS.md](eval/RESULTS.md)). The prompt was not tuned on either set.
+**Reading replies.** The test replies are written, not real supplier emails. An AI agent wrote 48 supplier replies from our label rules, in 16 styles that buyers describe (terse, ship vs dock, splits, vague, no date, slipped again, forwarded chains, questions, other languages). They ran through the deployed pipeline. Then a different agent, which never saw the prompt or the first set, wrote 24 held-out replies ([eval/RESULTS.md](eval/RESULTS.md)). The prompt was not tuned on either set.
 
 | Model | First set | Held-out set | Harmful errors | Needless hand-offs | Median latency | Tokens per reply |
 |---|---|---|---|---|---|---|
@@ -168,11 +168,11 @@ More detail, including the rules table and where each piece lives in the code: [
 
 **The problem is real in the data.** In the BPI Challenge 2019 purchasing log of a multinational paint and coatings company (CC BY 4.0), only **24.1%** of 120,128 goods order lines from 2018 ever had an order confirmation recorded, and **67.8%** of POs have a single line ([DATA.md](DATA.md)). Arrivals tracks one request per PO with its lines inside.
 
-**Tests.** `cd app && npm test` runs 28 unit tests: dates and plant closed days, the expected-date model, reply checks, rules, templates, the panel's wording and the open-PO report parser.
+**Tests.** `cd app && npm test` runs 29 unit tests: dates and plant closed days, the expected-date model, reply checks, rules, templates, the panel's wording and the open-PO report parser.
 
 **Proof on the demo site** (production install, the build judges get; `forge logs` lines included):
 - [proof/golden-journey.txt](proof/golden-journey.txt): a fresh install set up from the admin page, then the full journey on the hero PO (reply read in 3.3 s, line 10 split and 4 working days late, read-back and question to the supplier, hand-off, JSM status and SLA), and how each kind of message moves JSM's status and SLA.
-- [proof/rovo-agent.txt](proof/rovo-agent.txt): the Arrivals agent answering in real Rovo chat, including the write action behind Rovo's own confirmation card.
+- [proof/rovo-agent.txt](proof/rovo-agent.txt): the Arrivals agent answering in real Rovo chat on the production build. The write action behind Rovo's own confirmation card was run on the development build; on production, the same write action ran through MCP.
 - [proof/mcp.txt](proof/mcp.txt): an outside MCP client signing in over OAuth, listing the six tools and calling read and write tools.
 
 ## Data: what is real and what is sample
@@ -201,7 +201,7 @@ Developer tools: `scripts/dev.sh` drives the `dev-run` trigger (setup, agent ste
 
 - It doesn't write to your ERP. The open-PO report comes in; dates go out through Rovo, MCP, JQL and the list.
 - It doesn't let the language model write to suppliers or decide anything.
-- On its own, it doesn't send email outside working hours, or more than one email per PO per day. **Ask now** (in the panel, or `ask-supplier-now`) sends when a person asks.
+- On its own, it doesn't send email outside working hours, or more than one email per PO per day. **Ask now** (in the panel, or `ask-supplier-now`) sends when the buyer or someone on the service team asks.
 - It doesn't email suppliers more than needed: one ask per PO, a reminder only when there's no reply, and one re-check before the promised date (closer to the date for suppliers who keep their promises).
 
 ## Credits

@@ -10,7 +10,7 @@ export function lozenge(po) {
   const s = po.summary || {};
   if (po.agent?.needsYou) return { label: 'Needs you', type: 'new' };
   if (s.risk === 'done') return { label: 'Received', type: 'success' };
-  if (s.risk === 'late') return { label: `${plural(s.daysLate, 'day')} late`, type: 'removed' };
+  if (s.risk === 'late') return { label: `${plural(s.daysLate, 'working day')} late`, type: 'removed' };
   const waiting = (po.lines || []).some((l) => l.risk !== 'done' && (l.state === 'awaiting' || l.state === 'noDate'));
   if (s.risk === 'atRisk') return { label: waiting ? 'No date, at risk' : 'At risk', type: 'moved' };
   if (waiting) return { label: po.agent?.lastAsked ? 'Waiting for reply' : 'Not asked yet', type: 'default' };
@@ -58,8 +58,10 @@ export function supplierRecordText(s) {
   if (!s) return null;
   const slip = s.slip || {};
   const lead = s.lead || {};
-  const kept = slip.n ? `Kept ${slip.n - slip.late} of their last ${plural(slip.n, 'promise')}${slip.late ? `; late ones by ${plural(Math.round(slip.medianLate), 'day')} at the median` : ''}` : 'No promises on record yet';
-  const usual = lead.n ? `Usually delivers ${Math.round(lead.p50)} days after the order (${Math.round(lead.p20)}–${Math.round(lead.p80)}, last ${n(lead.n)} orders)` : null;
+  // The same statistic the Expected sentence adds (median over all promises, on-time ones count as 0), so the
+  // panel never shows two different "median" numbers for one supplier.
+  const kept = slip.n ? `Kept ${slip.n - slip.late} of their last ${plural(slip.n, 'promise')}${slip.median > 0 ? `; at the median their promises run ${plural(Math.round(slip.median), 'day')} late` : ''}` : 'No promises on record yet';
+  const usual = lead.n ? `Usually delivers ${Math.round(lead.p50)} days after the order (most in ${Math.round(lead.p20)}–${Math.round(lead.p80)} days, last ${n(lead.n)} orders)` : null;
   return { kept, usual, reliable: s.reliable !== false, transitDays: s.transitDays };
 }
 
@@ -139,7 +141,7 @@ export function panelView(po, { settings, supplier, supplierRecord, today, next 
       expected: l.expected?.date ? fmt(l.expected.date, today) : '—',
       range: l.expected?.low && l.expected?.high && l.expected.low !== l.expected.high ? `${fmt(l.expected.low, today)} – ${fmt(l.expected.high, today)}` : null,
       upTo: l.expected?.date && l.expected?.high && l.expected.high > l.expected.date ? fmt(l.expected.high, today) : null,
-      risk: { label: l.risk === 'late' ? `${plural(l.daysLate, 'day')} late` : RISK_LABEL[l.risk] || l.risk, type: RISK_TYPE[l.risk] || 'default' },
+      risk: { label: l.risk === 'late' ? `${plural(l.daysLate, 'working day')} late` : RISK_LABEL[l.risk] || l.risk, type: RISK_TYPE[l.risk] || 'default' },
       state: l.state, why, quotes,
       slips: l.slips || 0,
       history: (l.promises || []).slice(-5).map((p) => `${fmt(p.at, today)}: ${p.date ? fmt(p.date, today) : p.window ? fmtWindow(p.window, today) : ''} (${p.kind})`),
@@ -190,7 +192,7 @@ export function queueRows(issues, { suppliers, today, assess = (po) => po }) {
         expected: l.risk === 'done' ? '—' : l.expected?.date ? fmt(l.expected.date, today) : '—',
         expectedIso: l.risk === 'done' ? null : l.expected?.date || null,
         rank: `${RISK_RANK[l.risk] ?? 9}:${l.need || '9999'}`,
-        risk: { label: l.risk === 'late' ? `${plural(l.daysLate, 'day')} late` : RISK_LABEL[l.risk] || '', type: RISK_TYPE[l.risk] || 'default' },
+        risk: { label: l.risk === 'late' ? `${plural(l.daysLate, 'working day')} late` : RISK_LABEL[l.risk] || '', type: RISK_TYPE[l.risk] || 'default' },
         riskKey: l.risk, needsYou: Boolean(po.agent?.needsYou), reason: po.agent?.needsYou ? po.agent.reason : null,
         handler: po.agent?.needsYou ? 'Needs you' : po.agent?.mode === 'buyer' ? (i.fields?.assignee?.displayName || po.agent?.takenBy || 'Buyer') : 'Arrivals',
         poLozenge: loz, reliable: byKey[po.supplierKey]?.stats?.reliable !== false,

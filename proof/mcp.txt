@@ -46,6 +46,22 @@ INFO    2026-12-21T09:13:40.384Z c8d8bd37-c0ca-47d2-ace5-e97ca2ebbe10 called ask
 INFO    2026-12-21T09:13:41.850Z c8d8bd37-c0ca-47d2-ace5-e97ca2ebbe10 action ask-supplier-now {"action":"recheck"}
 What these did to JSM statuses and the SLA is in proof/golden-journey.txt, section 4.
 
+### Build 2.12.0, 10:39 UTC: one median for the supplier record; Ask now checks and names the caller
+tools/call supplier-record {"supplier":"Hollis"}
+  -> inWords ["Kept 3 of their last 9 promises; at the median their promises run 3 days late",
+              "Usually delivers 36 days after the order (most in 22–49 days, last 200 orders)"],
+     promises {"recorded":9,"late":6,"keptRate":0.33,"medianDaysLate":3}
+  The 3 days is the same median that moves Expected (the panel's "Why" sentence), so the record and the date agree.
+tools/call ask-supplier-now {"po":"SDL-84"}
+  -> {"request":"SDL-84","did":"recheck","reason":"Checked now by Saurabh Gupta via an AI assistant","from":"Saurabh Gupta"}
+  The caller is read from Jira (/myself, as the user) and must be the buyer or on the project's service team.
+  po-status SDL-84 then listed "Saurabh Gupta via an AI assistant: Checked with Valmont Polymers that the date still holds".
+INFO    2026-12-21T10:39:14.467Z called supplier-record via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:39:14.926Z action supplier-record {"found":true}
+INFO    2026-12-21T10:39:18.342Z e78ae0a6-922a-4938-bb03-b07b73328760 called ask-supplier-now via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T10:39:20.069Z e78ae0a6-922a-4938-bb03-b07b73328760 action ask-supplier-now {"action":"recheck","by":"buyer","via":"mcp"}
+Not tested live: the refusal for someone who is neither the buyer nor on the service team (the demo site has one account).
+
 ## B. Development install, 07:12-07:16 UTC (before the production install)
 tools/list gave the same 6 tools with a "_development" suffix (log-supplier-update_development, ...), which Atlassian
 adds for development installs. late-lines_development {"withinWorkingDays":10} returned 6 lines; po-status_development

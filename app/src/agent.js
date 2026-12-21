@@ -25,22 +25,24 @@ async function context(po, settings) {
 const buyerOf = (po, st) => po.buyer || st?.buyer || null;
 
 /** Posts a supplier-facing message (public comment) as the buyer, after making the contact the reporter. */
-async function sendToSupplier(issueKey, po, kind, payload, { st, t }) {
+async function sendToSupplier(issueKey, po, kind, payload, { st, t, by }) {
   const buyer = buyerOf(po, st);
+  // "Ask now" from someone on the team goes out from that person, never as someone else.
+  const from = by?.accountId ? by : buyer;
   const contact = po.contact || {};
   if (!contact.accountId) throw new Error('This PO has no supplier contact yet');
   if (!po.agent?.contactedAt) {
     const issue = await getIssue(issueKey, 'reporter');
     if (issue?.fields?.reporter?.accountId !== contact.accountId) await setReporter(issueKey, contact.accountId);
   }
-  const args = { po, contactName: contact.name, buyerName: buyer?.name || 'Purchasing', today: t, ...payload };
+  const args = { po, contactName: contact.name, buyerName: from?.name || buyer?.name || 'Purchasing', today: t, ...payload };
   const adf = { ask: T.ask, nudge: T.nudge, followUp: T.followUp, recheck: T.recheck, askShipped: T.askShipped, readBack: T.readBack }[kind](args);
   // Questions go out as the buyer, so suppliers answer a person. Read-backs and on-track checks need no answer
   // ("Reply if that's not right"), so they come from Arrivals itself: the app isn't on the service team, so JSM's
   // own comment rule leaves the request's status alone and the Supplier reply SLA doesn't start counting.
   const needsAnswer = !NO_ANSWER_NEEDED.has(kind);
-  const asBuyer = needsAnswer && st?.sendAs === 'buyer' && buyer?.accountId;
-  const as = asBuyer ? buyer.accountId : 'app';
+  const asPerson = needsAnswer && st?.sendAs === 'buyer' && from?.accountId;
+  const as = asPerson ? from.accountId : 'app';
   await addComment(issueKey, adf, { internal: false, as, marker: { kind } });
   // Like "Respond to customer" in JSM: the request now waits for the supplier.
   if (needsAnswer) await moveTo(issueKey, ['Waiting for customer'], as === 'app' ? ['app'] : [as, 'app']);
@@ -49,7 +51,8 @@ async function sendToSupplier(issueKey, po, kind, payload, { st, t }) {
     ask: `Asked ${po.supplierName} for dates`, nudge: `Reminded ${po.supplierName}`, followUp: `Asked ${po.supplierName} for a date for the open lines`,
     recheck: `Checked with ${po.supplierName} that the date still holds`, askShipped: `Asked ${po.supplierName} whether it has shipped`, readBack: `Read the dates back to ${po.supplierName}`,
   }[kind];
-  return addLog({ ...po, agent }, { at: new Date().toISOString(), day: t, kind: 'email', by: 'Arrivals', text: `${what}${as === 'app' ? '' : ` (sent as ${buyer?.name})`}` });
+  const asker = by?.name ? `${by.name}${by.via ? ` via ${by.via}` : ''}` : 'Arrivals';
+  return addLog({ ...po, agent }, { at: new Date().toISOString(), day: t, kind: 'email', by: asker, text: `${what}${as === 'app' ? '' : ` (sent as ${from?.name})`}` });
 }
 
 /** Assigns the PO to the buyer with one internal note saying why. */
@@ -171,19 +174,20 @@ export async function handleSupplierText(issueKey, { text, source }) {
 }
 
 /** One agent step for one PO (hourly, or "Ask now"). */
-export async function runAgent(issueKey, { trigger = 'hourly', settings } = {}) {
+export async function runAgent(issueKey, { trigger = 'hourly', settings, by = null } = {}) {
   return withLock(issueKey, async () => {
     const po = await loadPO(issueKey);
     if (!po) return { ok: false, error: 'Not an Arrivals PO' };
-    const env = await context(po, settings);
+    const env = { ...(await context(po, settings)), by };
     const assessed = assessPO(po, env.ctx);
     let d = decide(assessed, env.ctx);
     if (trigger === 'askNow') {
+      const who = by?.name ? `${by.name}${by.via ? ` via ${by.via}` : ''}` : 'the buyer';
       const undated = assessed.lines.filter((l) => l.risk !== 'done' && (l.state === 'awaiting' || l.state === 'noDate'));
       if (!['ask', 'nudge', 'followUp', 'recheck', 'askShipped'].includes(d.action)) {
         d = undated.length
-          ? { action: assessed.agent?.lastAsked ? 'nudge' : 'ask', lines: undated.map((l) => l.no), reason: 'Asked now by the buyer' }
-          : { action: 'recheck', lines: assessed.lines.filter((l) => l.risk !== 'done').map((l) => l.no), reason: 'Checked now by the buyer', key: `recheck:now:${env.t}` };
+          ? { action: assessed.agent?.lastAsked ? 'nudge' : 'ask', lines: undated.map((l) => l.no), reason: `Asked now by ${who}` }
+          : { action: 'recheck', lines: assessed.lines.filter((l) => l.risk !== 'done').map((l) => l.no), reason: `Checked now by ${who}`, key: `recheck:now:${env.t}` };
       }
     }
     let next = await execute(issueKey, assessed, d, env);

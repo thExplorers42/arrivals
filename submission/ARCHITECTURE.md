@@ -138,6 +138,7 @@ Arrivals fits JSM's own "When a comment is added → update the status" rule ins
 | Message | Sent as | Request status | "Supplier reply" SLA |
 |---|---|---|---|
 | Ask, reminder, follow-up, expedite | the buyer (impersonation), with "Sent by Arrivals for <buyer>" | moves to **Waiting for customer** | starts |
+| **Ask now** from the panel, Rovo or MCP | the person who asked (the buyer or someone on the service team; anyone else is refused), and the PO's log names them and the channel | as above | as above |
 | Read-back ("reply if that's not right"), "still on track?" check | the app | unchanged, or back to **Waiting for support** after a phone answer | paused (pause on Waiting for support) |
 | Supplier's emailed reply | the supplier (customer) | **Waiting for support**, by JSM's rule | stops |
 | Hand-off note | the app, internal | unchanged; the PO is assigned to the buyer | – |
@@ -179,5 +180,5 @@ Every screen, the hourly run and every action re-assess a PO as of today when th
 ## How it was verified
 
 - **28 unit tests** (`cd app && npm test`): dates and closed days, the expected-date model and its sentences, reply checks, rules, templates, panel wording, the report parser.
-- **Reply reading:** 48 labelled replies plus 24 held-out replies written by a different agent. Sonnet 5.5 got 72/72 with no harmful errors, Haiku 5.5 46/72 (`eval/RESULTS.md`).
+- **Reply reading:** 48 replies written by an AI agent from the label rules, plus 24 held-out replies written afterwards by a different agent (written test replies, not real supplier emails). Sonnet 5.5 got 72/72 with no harmful errors, Haiku 5.5 46/72 (`eval/RESULTS.md`).
 - **On the demo site, production build:** a fresh install and setup, the whole journey through the real panel, the statuses and SLA for each kind of message, Rovo chat and an outside MCP client (`proof/`).

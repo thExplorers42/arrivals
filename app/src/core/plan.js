@@ -115,7 +115,7 @@ export function expectPart(part, line, po, ctx) {
     let expected = rollForward(addDays(po.orderDate, Math.round(lead.p50)), holidays);
     let low = rollForward(addDays(po.orderDate, Math.round(lead.p20)), holidays);
     let high = rollForward(addDays(po.orderDate, Math.round(lead.p80)), holidays);
-    let why = `No date from ${name} yet.${reason} Their orders usually arrive ${Math.round(lead.p50)} days after ordering (${Math.round(lead.p20)}–${Math.round(lead.p80)} days across the last ${num(lead.n)}), so expect about ${fmt(expected, today)}.`;
+    let why = `No date from ${name} yet.${reason} Their orders usually arrive ${Math.round(lead.p50)} days after ordering (most in ${Math.round(lead.p20)}–${Math.round(lead.p80)} days, from the last ${num(lead.n)}), so expect about ${fmt(expected, today)}.`;
     let overdue = false;
     if (expected < tomorrow) {
       overdue = true;

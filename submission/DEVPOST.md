@@ -15,8 +15,8 @@ Devpost does not render Mermaid. Where a diagram appears below, insert the match
 
 - **Project name:** Arrivals
 - **Tagline:** Supplier delivery follow-up in Jira Service Management. Arrivals asks suppliers for dates, reads their replies, and checks every promise against how that supplier keeps them.
-- **Category:** Apps for Specialized Industries (manufacturing)
-- **Bonus prizes:** Best Agents; Best app with Atlassian MCP
+- **Category:** Apps for Business Teams (purchasing)
+- **Bonus prizes:** Best app with Atlassian MCP (lead); Best Agents
 - **Video:** *(human: YouTube link)*
 - **Install link:** *(human: the distribution link)*
 - **Repository:** *(human: link, if published)*
@@ -41,6 +41,8 @@ Buyers describe it in their own words:
 The data agrees. In the BPI Challenge 2019 purchasing log of a multinational paint and coatings company (CC BY 4.0), only **24.1%** of 120,128 goods order lines from 2018 ever had a supplier's order confirmation recorded. Three in four never got one in the system.
 
 Suppliers won't log in to yet another portal ("getting people to use another portal is challenging", a SourceDay review). So the chasing stays in email, and it stays manual. We wanted the follow-up done where a service team already works, in plain email the supplier simply answers, with the buyer pulled in only when a person has to decide.
+
+Purchasing is a business team: buyers sit in finance or operations, and every company that buys physical goods chases suppliers. Our worked example is a paint plant. Companies that already run Jira Service Management for IT or facilities can give purchasing its own service project in a minute, and suppliers need nothing new.
 
 ## What it does
 
@@ -72,7 +74,7 @@ Arrivals runs inside Jira Service Management. Each purchase order is one request
 - **Promised:** the supplier's own words.
 - **Expected:** the promise converted to a dock date, then moved by how this supplier kept past promises.
 
-**One PO, start to finish** (the sample paint plant; every step below was run on the production build):
+**One PO, start to finish** (the sample paint plant; every step below was run on the production build). The dates are from a run on 21 Dec 2026. The sample is built relative to the day you set it up, so your dates will differ.
 1. PO 4500018342 orders 4,000 5-litre tins and 4,000 lids from Hollis Can Co. for filling run FR-2201, needed Mon 4 Jan. The sample starts part-way through: Arrivals asked Tom at Hollis for dates the day before, and the panel says it is waiting for his reply.
 2. Tom answers: *"we can ship 2000 tins thu, rest the week after – waiting on coil"*. Within seconds, line 10 splits in two, each half with Tom's words quoted.
 3. Hollis has kept 3 of their last 9 promises. At the median their promises run 3 days late, so the second half is expected **Fri 8 Jan**, four working days after the run.
@@ -92,7 +94,7 @@ Arrivals runs inside Jira Service Management. Each purchase order is one request
 - **Take over at any time.** If the buyer replies to the supplier in the thread, Arrivals notices and steps back. **Hand back to Arrivals** resumes. Every recorded change has **Undo**.
 - **The Arrivals list** (a JSM queue page) replaces the buyer's spreadsheet: **Needs you**, **At risk**, **All open**. **The Arrivals panel** on each request answers "when will it really arrive?", and each date says why.
 - **Mark received** adds the delivery to the supplier's record, so every receipt sharpens the next forecast.
-- **The Rovo agent and the MCP tools** share six actions. Four answer questions: what's late, what's arriving, one PO's status, a supplier's record. Two write: log a supplier's phone call, and ask the supplier now.
+- **The Rovo agent and the MCP tools** share six actions. Four answer questions: what's late, what's arriving, one PO's status, a supplier's record. Two write: log a supplier's phone call, and ask the supplier now (only the buyer or their service team, and it goes out from the person who asked).
 - **Setup in about a minute** from one admin page: a sample paint plant with 6 suppliers and 14 POs at different stages, or your own service project.
 
 ## How we built it (technology requirement)
@@ -191,14 +193,14 @@ flowchart LR
   - a failed reading goes to the buyer with the reason;
   - setup can be re-run and continues where it stopped.
 
-**Measured, not assumed.** We labelled 48 supplier replies in 16 styles: terse, ship vs dock, splits, vague, no date, slipped again, forwarded chains, questions, other languages. Then a different agent, which never saw our prompt, wrote 24 held-out replies. Both sets ran through the deployed pipeline:
+**Measured, not assumed.** The test replies are written, not real supplier emails. An AI agent wrote 48 supplier replies, from our label rules, in 16 styles that buyers describe: terse, ship vs dock, splits, vague, no date, slipped again, forwarded chains, questions, other languages. Afterwards, a different agent, which never saw our prompt or the first set, wrote 24 held-out replies. Both sets ran through the deployed pipeline:
 
 | Model | Correct | Harmful errors | Needless hand-offs | Median latency |
 |---|---|---|---|---|
 | Claude Sonnet 5.5 (chosen) | 72/72 | 0 | 0 | 1.6 s / 1.9 s |
 | Claude Haiku 5.5 | 46/72 | 3 | 21 | 1.3 s / 1.2 s |
 
-72 of 72 means the true error rate is probably below about 4% (rule of three, 95% confidence), not zero. That is why every reading is read back to the supplier and every change can be undone. 28 unit tests cover dates, the expected-date model, the reply checks, the rules, the templates and the report parser.
+72 of 72 means the true error rate is probably below about 4% (rule of three, 95% confidence), not zero. That is why every reading is read back to the supplier and every change can be undone. 29 unit tests cover dates, the expected-date model, the reply checks, the rules, the templates and the report parser.
 
 **Real data.** The sample plant is a paint maker, the same industry as the BPI 2019 log. Each of the six sample suppliers is backed by one real BPI vendor in the matching material category. Arrivals imports that vendor's real order-to-receipt history, shifted by whole weeks so weekdays stay true. Supplier names, contacts, PO lines and past promises are sample data, and every sample request says so.
 
@@ -206,36 +208,36 @@ The reply path, step by step (insert `diagrams/reply-sequence.png`):
 
 ![The reply path, step by step](diagrams/reply-sequence.png)
 
-## Bonus: Best Agents
-
-The **Arrivals** agent (`rovo:agent`) is the purchasing team's delivery tracker. It works from the same records and rules as the panel and the list, through six `action` modules:
-- `late-lines`: what's late or at risk, for the next N working days, a supplier or a material;
-- `arriving`: what's expected at the dock between two dates;
-- `po-status`: one PO, with each line's dates, the supplier's words and who is handling it;
-- `supplier-record`: how a supplier keeps promises, and how long they usually take;
-- `log-supplier-update` (CREATE): records what a supplier said on the phone. The text runs through the same reading as an emailed reply, so the dates update and the buyer is told if a decision is needed.
-- `ask-supplier-now` (TRIGGER): asks the supplier now, only when the person explicitly asks.
-
-The agent's prompt fixes the vocabulary (Needed, Promised, Expected, ship vs dock) and tells it to quote the supplier and never invent a date. Its four conversation starters work on the sample as installed. The planner gets status without interrupting the buyer ("I'm always chasing buyers for updates", an aerospace planner).
-
-**Run for real.** On 21 Dec 2026, on the production install, a planner asked "Will the tins for filling run FR-2201 make it?" next to the Arrivals list. The agent called `late-lines` and answered: "No, the tins for filling run FR-2201 are expected to be late by 4 working days." It listed each line with its dates and Tom's words. `forge logs` shows each call as "called late-lines via Rovo agent", with the context keys (never their values). In an earlier development build, the write action ran behind Rovo's own **Please review** card. It exposed a real bug: on a Monday, "the rest ships Monday" was read as today, and the update replaced the whole line. We fixed both in the reader and in code, then replayed the same words correctly. The details are in `proof/rovo-agent.txt`.
-
-**Guard rails**
-- The model only reads. Code decides and writes every supplier-facing word.
-- The write actions are CREATE and TRIGGER actions, so Rovo asks the person to confirm, and agents run by Automation rules can't call them.
-- Actions read Jira as the person asking, so they only see the POs that person can see.
-
 ## Bonus: Best app with Atlassian MCP
 
-The same six actions are MCP tools through `rovo:mcp`. A planner's own AI (Claude, Cursor, VS Code) can ask "what's late for next week's filling?". A buyer's assistant can log a phone call, which is then labelled on the request "added by <name> via an AI assistant". Each tool runs with the signed-in person's Jira permissions.
+Arrivals' six actions are MCP tools through `rovo:mcp`, so people get delivery status in the AI client they already use (Claude, Cursor, VS Code), without opening Jira:
+- **Four read tools:**
+  - `late-lines`: what's late or at risk, for the next N working days, a supplier or a material;
+  - `arriving`: what's expected at the dock between two dates;
+  - `po-status`: one PO, with each line's dates, the supplier's words and who is handling it;
+  - `supplier-record`: how a supplier keeps promises, and how long they usually take.
+- **`log-supplier-update`:** a buyer's assistant logs a phone call. The words run through the same reading as an emailed reply, and the request labels them "added by <name> via an AI assistant".
+- **`ask-supplier-now`:** writes to the supplier now. Only the buyer or someone on the project's service team can use it. The question goes out from that person, never as someone else, and the PO's log says who asked and through what ("Saurabh Gupta via an AI assistant").
+
+Each tool runs with the signed-in person's Jira permissions, so it only sees the POs that person can see.
 
 **Run for real.** On 21 Dec 2026, an outside MCP client signed in to the demo site with OAuth 2.1 (`apps/tools/mcp-client`, built on the MCP TypeScript SDK) and used the production endpoint:
 - `tools/list` returned the six tools.
 - `late-lines` returned 6 late or at-risk lines for the next 10 working days. `po-status` returned the hero PO with Tom's words.
-- `ask-supplier-now` sent a "still on track?" check. `log-supplier-update` recorded "Petra called: the 22 t leave on Monday 28 Dec and will be at your dock on Wednesday 30 Dec." as "at your dock Wed 30 Dec". Arrivals then read it back to the supplier, and JSM's own rule moved the request back to Waiting for support.
+- `log-supplier-update` recorded "Petra called: the 22 t leave on Monday 28 Dec and will be at your dock on Wednesday 30 Dec." as "at your dock Wed 30 Dec". Arrivals then read it back to the supplier, and JSM's own rule moved the request back to Waiting for support.
 - The good news on the hero PO, "all 4000 tins and the lids ship tomorrow", put both lines back before the need date: "All 2 open lines expected before they're needed".
+- `ask-supplier-now` sent a "still on track?" check, logged as "Checked now by Saurabh Gupta via an AI assistant".
 
-`forge logs` shows every call as "called <tool> via MCP or another client", with the context keys only (`proof/mcp.txt`, `proof/golden-journey.txt`).
+From `forge logs -e production`, which logs who called, with the context keys but never their values:
+
+```
+INFO    2026-12-21T08:14:34.839Z da0a3fdf-9b62-46f5-b5e9-f1e99a7455cd called late-lines via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T08:14:35.256Z da0a3fdf-9b62-46f5-b5e9-f1e99a7455cd action late-lines {"results":6,"within":10,"supplier":null}
+INFO    2026-12-21T09:47:12.964Z d7b3c173-db64-40c9-937b-ddb008093650 read reply {"model":"claude-sonnet-5-5","ms":3740,"attempt":1,"usage":{"input_tokens":2303,"output_tokens":460},"statements":2,"needsHuman":false,"dropped":0}
+INFO    2026-12-21T10:39:20.069Z e78ae0a6-922a-4938-bb03-b07b73328760 action ask-supplier-now {"action":"recheck","by":"buyer","via":"mcp"}
+```
+
+The full transcripts are in `proof/mcp.txt` and `proof/golden-journey.txt`.
 
 **An open skill for third-party agents.** `submission/skills/arrivals-delivery-status/SKILL.md` (MIT) teaches any MCP-capable agent:
 - the buyer's vocabulary (Needed, Promised, Expected; a ship date is not a dock date);
@@ -244,6 +246,35 @@ The same six actions are MCP tools through `rovo:mcp`. A planner's own AI (Claud
 - to use the two write tools only with the supplier's real words, or when the person asks.
 
 **Judges:** the MCP tools are off by default on each site. A site admin enables them in admin.atlassian.com › Apps › Sites › your site › Connected apps › Arrivals - supplier deliveries › Details › Tools › "Expose tools to MCP-compatible apps". The endpoint is `https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6`.
+
+## Bonus: Best Agents
+
+The **Arrivals** agent (`rovo:agent`) is the purchasing team's delivery tracker. It uses the same six actions, so it works from the same records and rules as the panel, the list and the MCP tools. Two of the actions write: `log-supplier-update` (CREATE) and `ask-supplier-now` (TRIGGER).
+
+The agent's prompt fixes the vocabulary (Needed, Promised, Expected, ship vs dock) and tells it to quote the supplier and never invent a date. Its four conversation starters work on the sample as installed. The planner gets status without interrupting the buyer ("I'm always chasing buyers for updates", an aerospace planner).
+
+**Run for real.**
+- **Production.** On 21 Dec 2026, a planner asked "Will the tins for filling run FR-2201 make it?" next to the Arrivals list. The agent called `late-lines` twice: the first filter matched nothing, so it widened it. It answered: "No, the tins for filling run FR-2201 are expected to be late by 4 working days", and listed each line with its dates and Tom's words.
+- **Development build.** The write action ran behind Rovo's own **Please review** card. It exposed a real bug: on a Monday, "the rest ships Monday" was read as today, and the update replaced the whole line. We fixed it both in the reader and in code, then replayed the same words correctly.
+
+On production, the same write action has run through MCP (above).
+
+From `forge logs`:
+
+```
+INFO    2026-12-21T08:13:35.794Z b956c67f-165d-4273-b0ea-16701adcf1df called late-lines via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T08:13:37.919Z 3a6bbb09-70e5-429d-a6c4-5e0b1ed3f29d called late-lines via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T08:13:38.219Z 3a6bbb09-70e5-429d-a6c4-5e0b1ed3f29d action late-lines {"results":2,"within":null,"supplier":null}
+INFO    2026-12-21T07:24:17.955Z  called log-supplier-update via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)   [development build]
+```
+
+The transcript is in `proof/rovo-agent.txt`.
+
+**Guard rails**
+- The model only reads. Code decides and writes every supplier-facing word.
+- Rovo asks the person to confirm before a write action runs (seen for `log-supplier-update`). Agents run by Automation rules can't call write actions at all.
+- `ask-supplier-now` works only for the buyer or the project's service team. It writes as the person who asked, and logs who that was.
+- Actions read Jira as the person asking, so they only see the POs that person can see.
 
 ## Challenges we ran into
 

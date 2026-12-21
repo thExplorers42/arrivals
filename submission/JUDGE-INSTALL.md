@@ -80,7 +80,7 @@ Arrivals exposes the same six actions as MCP tools for other AI clients.
    - MCP Inspector: Transport **Streamable HTTP**, the URL above, **Connect**.
    
    Atlassian's consent page opens: pick your site and **Accept**. Your site is listed only once step 1 is done.
-3. **Try it.** `tools/list` shows six tools: `late-lines`, `po-status`, `supplier-record`, `arriving`, `log-supplier-update` and `ask-supplier-now`. Ask your assistant "Which PO lines are late or at risk in the next 10 working days?", or call `po-status` with `{"po": "4500018342"}`. Tools run with your own Jira permissions. Updates logged this way are labelled "added by <you> via an AI assistant" on the request.
+3. **Try it.** `tools/list` shows six tools: `late-lines`, `po-status`, `supplier-record`, `arriving`, `log-supplier-update` and `ask-supplier-now`. Ask your assistant "Which PO lines are late or at risk in the next 10 working days?", or call `po-status` with `{"po": "4500018342"}`. Tools run with your own Jira permissions. Updates logged this way are labelled "added by <you> via an AI assistant" on the request. `ask-supplier-now` works only for the buyer or someone on the project's service team; it writes from you, and the PO's log names you.
 
 ## 7. A real supplier email (optional, needs outgoing mail)
 

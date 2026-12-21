@@ -69,7 +69,7 @@ test('plan: no date yet falls back to order history', () => {
   assert.equal(l.expected.date, '2027-01-06'); // 2 Dec + 35 days
   assert.equal(l.expected.basis, 'history');
   assert.equal(l.risk, 'atRisk'); // p80 (45 days) lands after the need date
-  assert.match(l.parts[0].why, /usually arrive 35 days after ordering \(22–45 days across the last 1,308\)/);
+  assert.match(l.parts[0].why, /usually arrive 35 days after ordering \(most in 22–45 days, from the last 1,308\)/);
 });
 
 test('plan: split delivery and implicit undated remainder', () => {
@@ -327,4 +327,15 @@ test('panel: the person who took a PO over sees "You", a colleague sees their na
   // Older records and the development trigger have no viewer or no id: keep the buyer's own wording.
   assert.equal(panelView(po, opts).handler.label, "You're handling this PO");
   assert.equal(panelView({ ...po, agent: { mode: 'buyer' } }, { ...opts, viewer: 'acc-raj' }).handler.label, "You're handling this PO");
+});
+
+test('view: lateness says working days, and the supplier record uses the same median as Expected', async () => {
+  const { lozenge, supplierRecordText } = await import('../src/view.js');
+  assert.equal(lozenge({ summary: { risk: 'late', daysLate: 4 }, lines: [] }).label, '4 working days late');
+  assert.equal(lozenge({ summary: { risk: 'late', daysLate: 1 }, lines: [] }).label, '1 working day late');
+  const rec = supplierRecordText({ ...HOLLIS, lead: { n: 200, p20: 22, p50: 36, p80: 49 } });
+  assert.equal(rec.kept, 'Kept 3 of their last 9 promises; at the median their promises run 3 days late');
+  assert.equal(rec.usual, 'Usually delivers 36 days after the order (most in 22–49 days, last 200 orders)');
+  // A supplier whose median promise is on time gets no "late" clause.
+  assert.equal(supplierRecordText({ slip: { n: 5, late: 1, median: 0, medianLate: 2 } }).kept, 'Kept 4 of their last 5 promises');
 });

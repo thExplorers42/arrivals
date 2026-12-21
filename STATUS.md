@@ -3,17 +3,17 @@
 **Phase:** done (DONE.md). The build, the UI pass, the production proof and the submission kit are complete. What is left needs a person (BLOCKERS.md).
 
 **Production (what judges install)**
-- The production build is installed on the demo site: major version 2, now **2.11.0**. The development install is gone.
+- The production build is installed on the demo site: major version 2, now **2.12.0** (the final review's fixes). The development install is gone.
   - `scripts/prod-manifest.sh --deploy` deploys without the development web triggers.
   - `forge lint` is clean on both manifests.
-  - `forge eligibility -e production` says 2.11.0 is eligible for Runs on Atlassian.
+  - `forge eligibility -e production` says 2.12.0 is eligible for Runs on Atlassian.
 - MCP tools are switched on for the production install. Deploying keeps the switch on; only a reinstall resets it, so **don't reinstall**.
 - Proof, all on the production build (`proof/`):
   - a fresh install set up from the admin page;
   - the golden journey and its second half (expedite, good news, hand back);
   - statuses and the SLA for each kind of message;
   - Rovo chat;
-  - an outside MCP client calling read and write tools.
+  - an outside MCP client calling read and write tools, including Ask now on 2.12.0 with the caller named.
 - The sample on SDL has been used for tests:
   - SDL-74, the hero PO, is back with Arrivals and on track, after the "lids too" check at 09:47 UTC;
   - SDL-81 and SDL-84 have extra updates.
@@ -23,16 +23,19 @@
 - README.md (repo root): the user-flow and architecture diagrams, screens, measured results, proof links, and setup from source.
 - JUDGE-INSTALL.md: install, sample setup, the journey, Rovo, MCP (including the admin switch), real email, own project, the optional SLA.
 - DEVPOST.md: every field, both bonus write-ups, and a gallery order with captions.
-- DEMO-SCRIPT.md: a 2:45 story-first film, with a runbook and a phone fallback while outgoing mail is off.
+- DEMO-SCRIPT.md: a 2:57 story-first film with a 12 s MCP beat (Claude Code), a runbook, and a phone fallback while outgoing mail is off.
 - ARCHITECTURE.md, plus `diagrams/` (Mermaid sources, PNG and SVG).
 - `skills/arrivals-delivery-status/SKILL.md`: an open skill for MCP agents.
-- `screens/`: 5 production screenshots, cropped clean.
+- `screens/`: 5 production screenshots, cropped clean. `arrivals-list.png` and `po-request.png` show the old "4 days late" lozenge; re-shoot them after Start the sample again, in the filming pass.
 
-**Checks (21 Dec 2026, about 09:30–09:56 UTC)**
-- `npm test`: 28 of 28 pass.
+**Category:** Apps for Business Teams (coordinator's decision). Bonus prizes: Best MCP (lead), Best Agents.
+
+**Checks (21 Dec 2026, 10:45–10:48 UTC)**
+- `npm test`: 29 of 29 pass.
 - `forge lint` (dev and prod manifests): "No issues found".
 - Mermaid: all 7 diagrams in README, ARCHITECTURE and DEVPOST render.
-- `forge eligibility -e production`: eligible.
+- `forge eligibility -e production`: 2.12.0 eligible.
+- Not tested live: Ask now's refusal for someone outside the buyer and service team (one account on the site).
 
 **Waiting on humans (BLOCKERS.md)**
 - Outgoing mail is off site-wide, which is needed for the mailbox check and the film's email scenes.
@@ -46,4 +49,4 @@
 - `apps/tools/mcp-client/client.mjs` (MCP).
 - `scripts/dev.sh` needs a development install, which was removed for the fresh-install test.
 
-_Updated 2026-12-21 09:56 UTC (yog account)._
+_Updated 2026-12-21 10:50 UTC (yog account)._
