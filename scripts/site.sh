@@ -3,7 +3,7 @@
 # at call time; never prints them, and redacts the site host from all output.
 # Usage: scripts/site.sh METHOD /rest/path [json-body]
 set -euo pipefail
-set -a; source /Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/codegeist-context/.env; set +a
+set -a; source "${ARRIVALS_ENV:-$(cd "$(dirname "$0")/../../.." && pwd)/codegeist-context/.env}"; set +a
 METHOD="$1"; PATH_="$2"; BODY="${3:-}"
 HOST="${FORGE_TEST_SITE#https://}"; HOST="${HOST%/}"
 URL="https://${HOST}${PATH_}"

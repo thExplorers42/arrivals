@@ -5,9 +5,9 @@
 # Usage: scripts/dev.sh '<json>' [jq-filter]
 #   scripts/dev.sh '{"op":"panel","issueKey":"SDL-5"}' '.out.headline'
 set -euo pipefail
-SP=/private/tmp/claude-501/-Users-saurabh-Documents-a-code-noindex-hackathons-codegeist/5b4a25c2-84ef-4e6c-88c8-f288e8f9d75c/scratchpad
+SP="$(cd "$(dirname "$0")/.." && pwd)/.dev"
 DIR=$(cd "$(dirname "$0")" && pwd)
-set -a; source /Users/saurabh/Documents/a/code.noindex/hackathons/codegeist/codegeist-context/.env; set +a
+set -a; source "${ARRIVALS_ENV:-$(cd "$(dirname "$0")/../../.." && pwd)/codegeist-context/.env}"; set +a
 HOST="${FORGE_TEST_SITE#https://}"; HOST="${HOST%/}"
 if [ ! -s "$SP/admin.json" ]; then
   curl -sS -u "$FORGE_EMAIL:$FORGE_API_TOKEN" "https://$HOST/rest/api/3/myself" | jq '{accountId, displayName, timeZone}' > "$SP/admin.json"

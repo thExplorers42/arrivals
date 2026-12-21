@@ -1,11 +1,11 @@
 import Resolver from '@forge/resolver';
 import { Queue } from '@forge/events';
 import { adfToText, myself, search } from './jira.js';
-import { getSettings, getSupplier, listSuppliers, loadPO, reassess, saveSettings, supplierCtx, today, usageToday } from './store.js';
+import { getSettings, getSupplier, loadPO, reassess, saveSettings, today } from './store.js';
 import { addElsewhereReply, buyerDecision, buyerTookOver, handleSupplierText, runAgent } from './agent.js';
-import { listServiceDesks, setupPOs, setupProject, setupSuppliers } from './setup.js';
-import { panelView, queueRows, lozenge } from './view.js';
-import { expediteDraft } from './core/templates.js';
+import { setupPOs, setupProject, setupSuppliers } from './setup.js';
+import { lozenge } from './view.js';
+import { adminPayload, expeditePayload, panelPayload, queuePayload } from './payloads.js';
 import { hourIn, isWorkday } from './core/dates.js';
 
 export { probe } from './probe.js';
@@ -82,12 +82,6 @@ const me = async () => {
   return { accountId: u.accountId, displayName: u.displayName, timeZone: u.timeZone, emailAddress: u.emailAddress || null };
 };
 
-async function panelPayload(issueKey) {
-  const [po, st] = await Promise.all([loadPO(issueKey), getSettings()]);
-  if (!po) return { tracked: false };
-  const sup = await getSupplier(po.supplierKey);
-  return panelView(reassess(po, st, sup), { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: today(st) });
-}
 
 resolver.define('panel.load', async ({ context }) => panelPayload(issueKeyOf(context)));
 
@@ -108,28 +102,11 @@ resolver.define('panel.elsewhere', async ({ payload, context }) => {
   return { ...(await panelPayload(issueKeyOf(context))), reading: { step: r.step, reason: r.reason, changes: r.changes, needsHuman: r.needsHuman, reasons: r.reasons } };
 });
 
-resolver.define('panel.expediteDraft', async ({ payload, context }) => {
-  const [po, st, user] = await Promise.all([loadPO(issueKeyOf(context)), getSettings(), me()]);
-  const line = po.lines.find((l) => String(l.no) === String(payload.lineNo)) || po.lines.find((l) => l.risk === 'late') || po.lines[0];
-  return { text: expediteDraft({ po, line, contactName: po.contact?.name, buyerName: user.displayName, today: today(st) }) };
-});
+resolver.define('panel.expediteDraft', async ({ payload, context }) => expeditePayload(issueKeyOf(context), payload?.lineNo, await me()));
 
-resolver.define('queue.load', async () => {
-  const st = await getSettings();
-  if (!st?.setupDone) return { setup: false };
-  const issues = await search(`project = "${st.projectKey}" AND issue.property[arrivals].po IS NOT EMPTY ORDER BY arrivalsNeed ASC`, ['summary', 'assignee', 'status'], { max: 500, properties: ['arrivals'] });
-  const suppliers = await listSuppliers();
-  return { setup: true, ...queueRows(issues, { settings: st, suppliers, today: today(st), assess: (po, sup) => reassess(po, st, sup) }) };
-});
+resolver.define('queue.load', async () => queuePayload({ as: 'user' }));
 
-resolver.define('admin.load', async () => {
-  const [st, user] = await Promise.all([getSettings(), me()]);
-  const [desks, suppliers, usage] = await Promise.all([listServiceDesks().catch(() => []), listSuppliers(), usageToday()]);
-  return {
-    settings: st, user, desks, usage,
-    suppliers: suppliers.map((s) => ({ key: s.key, name: s.name, what: s.what, bpiVendor: s.bpiVendor, category: s.category, transitDays: s.transitDays, lead: s.stats?.lead, slip: s.stats?.slip, reliable: s.stats?.reliable, sample: s.sample })),
-  };
-});
+resolver.define('admin.load', async () => adminPayload(await me()));
 
 resolver.define('admin.setupProject', async ({ payload }) => {
   const user = await me();

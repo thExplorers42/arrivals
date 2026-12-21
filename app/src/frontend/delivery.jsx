@@ -81,9 +81,13 @@ function App() {
   const multi = view.lines.length > 1;
   const decide = (decision, extra = {}) => run(decision, () => invoke('panel.decide', { decision, ...extra }));
   const openExpedite = async () => {
-    setModal('expedite');
-    const d = await invoke('panel.expediteDraft', { lineNo: view.actions.expediteLine });
-    setText(d.text);
+    setText(''); setModal('expedite');
+    try {
+      const d = await invoke('panel.expediteDraft', { lineNo: view.actions.expediteLine });
+      setText(typeof d?.text === 'string' ? d.text : '');
+    } catch (e) {
+      setText('');
+    }
   };
   const submitElsewhere = async () => {
     const v = await run('elsewhere', () => invoke('panel.elsewhere', { text, how: how.value }));
@@ -177,7 +181,7 @@ function App() {
             </ModalBody>
             <ModalFooter>
               <Button appearance="subtle" onClick={() => setModal(null)}>Cancel</Button>
-              <Button appearance="primary" isDisabled={!text.trim() || Boolean(busy)} onClick={submitElsewhere}>{busy === 'elsewhere' ? 'Reading…' : 'Record'}</Button>
+              <Button appearance="primary" isDisabled={!String(text || '').trim() || Boolean(busy)} onClick={submitElsewhere}>{busy === 'elsewhere' ? 'Reading…' : 'Record'}</Button>
             </ModalFooter>
           </Modal>
         ) : null}
@@ -192,7 +196,7 @@ function App() {
             </ModalBody>
             <ModalFooter>
               <Button appearance="subtle" onClick={() => setModal(null)}>Cancel</Button>
-              <Button appearance="primary" isDisabled={!text.trim() || Boolean(busy)} onClick={async () => { const v = await decide('expedite', { text }); if (v) { setModal(null); setNotice('Sent. You are handling this PO now.'); } }}>Send</Button>
+              <Button appearance="primary" isDisabled={!String(text || '').trim() || Boolean(busy)} onClick={async () => { const v = await decide('expedite', { text }); if (v) { setModal(null); setNotice('Sent. You are handling this PO now.'); } }}>Send</Button>
             </ModalFooter>
           </Modal>
         ) : null}

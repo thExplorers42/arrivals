@@ -29,11 +29,11 @@ import { createRequest, poSummary, resetSample, setupPOs, setupProject, setupSup
 import { reassess, savePO } from './store.js';
 import { addWorkdays, addDays } from './core/dates.js';
 import { addElsewhereReply, buyerDecision, handleSupplierText, runAgent } from './agent.js';
-import { getSettings, getSupplier, loadPO, supplierCtx, today } from './store.js';
-import { panelView, queueRows, lozenge } from './view.js';
-import { rest, search } from './jira.js';
+import { getSettings, loadPO, today } from './store.js';
+import { lozenge } from './view.js';
+import { adminPayload, expeditePayload, panelPayload, queuePayload } from './payloads.js';
+import { rest } from './jira.js';
 import { route } from '@forge/api';
-import { listSuppliers } from './store.js';
 import * as actions from './actions.js';
 
 export const devRun = async (req) => {
@@ -53,19 +53,10 @@ export const devRun = async (req) => {
       case 'reply': out = await handleSupplierText(b.issueKey, { text: b.text, source: { type: 'email', name: b.name || 'Supplier' } }); out = { step: out.step, reason: out.reason, changes: out.changes, needsHuman: out.needsHuman, reasons: out.reasons, summary: out.po?.summary, agent: out.po?.agent }; break;
       case 'elsewhere': out = await addElsewhereReply(b.issueKey, { text: b.text, how: b.how || 'phone', user: admin, as: admin.accountId }); out = { step: out.step, reason: out.reason, changes: out.changes, needsHuman: out.needsHuman, reasons: out.reasons }; break;
       case 'decide': out = await buyerDecision(b.issueKey, b.decision, { user: admin, text: b.text, lineNo: b.lineNo, qty: b.qty, date: b.date, as: admin.accountId }); out = { summary: out.summary, agent: out.agent }; break;
-      case 'panel': {
-        const po = await loadPO(b.issueKey);
-        const st = await getSettings();
-        const sup = await getSupplier(po.supplierKey);
-        out = panelView(reassess(po, st, sup), { settings: st, supplier: supplierCtx(sup, po.supplierName), supplierRecord: sup, today: today(st) });
-        break;
-      }
-      case 'queue': {
-        const st = await getSettings();
-        const issues = await search(`project = "${st.projectKey}" AND issue.property[arrivals].po IS NOT EMPTY ORDER BY arrivalsNeed ASC`, ['summary', 'assignee'], { max: 500, properties: ['arrivals'] });
-        out = queueRows(issues, { settings: st, suppliers: await listSuppliers(), today: today(st), assess: (po, sup) => reassess(po, st, sup) });
-        break;
-      }
+      case 'panel': out = await panelPayload(b.issueKey); break;
+      case 'queue': out = await queuePayload({ as: admin.accountId }); break;
+      case 'expediteDraft': out = await expeditePayload(b.issueKey, b.lineNo, admin); break;
+      case 'admin': out = await adminPayload({ accountId: admin.accountId, displayName: admin.displayName, timeZone: admin.timeZone }); break;
       case 'customerComment': {
         // Posts a public reply as the supplier contact's own customer account, so the real comment
         // trigger runs exactly as it does for an emailed reply (email ingestion itself is a human check).

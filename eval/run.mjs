@@ -10,7 +10,7 @@ const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : def;
 };
-const SP = process.env.ARRIVALS_SCRATCH || '/private/tmp/claude-501/-Users-saurabh-Documents-a-code-noindex-hackathons-codegeist/5b4a25c2-84ef-4e6c-88c8-f288e8f9d75c/scratchpad';
+const SP = process.env.ARRIVALS_SCRATCH || join(here, '..', '.dev');
 const model = arg('model', 'claude-haiku-5-5');
 const url = readFileSync(arg('url-file', join(SP, 'eval_url.txt')), 'utf8').trim();
 const token = readFileSync(arg('token-file', join(SP, 'dev_token')), 'utf8').trim();
