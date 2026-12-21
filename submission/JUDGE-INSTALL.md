@@ -1,0 +1,120 @@
+# Arrivals: install and try it (about 15 minutes)
+
+Arrivals follows up open purchase orders with suppliers in Jira Service Management. This guide sets up a sample paint plant on your site, walks the main journey through the real screens, then tries the Rovo agent and the MCP tools.
+
+## What you need
+
+- A Jira Cloud site with **Jira Service Management**, where you are a site admin. Setup creates one service project and puts you on its service team.
+- **Rovo** on the site, for step 5.
+- For step 6 (optional): an MCP client, such as Claude, Cursor, VS Code or the MCP Inspector (`npx @modelcontextprotocol/inspector`).
+
+## 1. Install (1 minute)
+
+Open the install link from the Devpost page, choose your site and approve. Arrivals asks to read and write Jira work and service requests (it comments, assigns and moves PO requests), to manage service-desk customers (suppliers' contacts) and Jira configuration (setup creates the project and its request type), and to use app storage. "Allow impersonation" lets it write to suppliers **as the buyer**, with a line saying Arrivals sent it.
+
+## 2. Set up the sample (about 1 minute)
+
+1. **Jira settings** (gear, top right) › **Apps**, then **Arrivals setup** in the left menu.
+2. Under **Try it with a sample project**, keep the key **ARR** (or type another unused key).
+3. Optional: switch on **Send the sample supplier emails to my inbox**. Only needed for step 7.
+4. Click **Set up sample project**. A progress bar runs for about a minute.
+
+You get a service project **Supplier deliveries** with:
+- the request type **Delivery follow-up**;
+- six suppliers, each a JSM organization with its contact as a customer;
+- 14 open purchase orders at different stages;
+- each supplier's **real order-to-receipt history**, from the BPI Challenge 2019 purchasing log of a paint and coatings company.
+
+The page then says **Arrivals is running on ARR**. All dates are relative to today, so yours will differ from the screenshots.
+
+## 3. The list (1 minute)
+
+Open the **Supplier deliveries** project. In its sidebar under **Queues**, click **Arrivals**.
+- **Needs you** lists the POs where a person has to decide, each with one sentence saying why. On a new sample that is 3 POs.
+- **At risk** and **All open** list the open lines with three dates each: **Needed** (at your dock), **Promised** (the supplier's own words) and **Expected** (the promise moved by that supplier's record).
+
+## 4. The main journey (5 minutes)
+
+**The reply.** Click PO **4500018342 · Hollis Can Co.** (the "tins for filling run FR-2201") in **All open**. In the right column, open the **Arrivals** panel. It says Arrivals is waiting for Tom Reyes's reply, and when it will remind him.
+
+Tom phones you. Click **Add supplier update**, choose **Phone call**, and paste his words:
+
+> we can ship 2000 tins thu, rest the week after – waiting on coil
+
+Click **Add**. Within a few seconds:
+- **Line 10** splits in two, each half with Tom's words quoted. Forge LLM reads the reply, and code keeps a date only if its quote appears word for word.
+- **Expected** for the second half lands after the need date. Hollis has kept 3 of their last 9 promises, and the panel says how it got the date ("at the median their promises run 3 days late … so expect …").
+- The request's activity has three new comments:
+  - your phone note (internal);
+  - a public reply to Tom, as you, confirming what was noted and asking about line 20 (the lids he didn't mention);
+  - an internal **Needs you** note quoting "rest the week after".
+- The PO is assigned to you, so it is also in JSM's **Assigned to me** queue. The request status is **Waiting for customer**: the supplier has the ball.
+
+**Your decision.** The panel offers **Ask to expedite**, **Accept the new date** and **I'll handle it**.
+1. Click **Ask to expedite**. A draft opens; edit it and **Send**. It goes to Tom in the request thread, from you, and Arrivals leaves the PO to you.
+2. Tom answers. Click **Add supplier update** again and paste:
+   > good news, coil came in early, all 4000 ship tomorrow
+3. Line 10 moves back before the need date. Click **Hand back to Arrivals**. Arrivals carries on and checks again before the date.
+
+Every recorded statement in the panel's activity has **Undo**.
+
+**Taking over by writing yourself.** On any other PO, write a public reply to the supplier in the request (**Reply to customer**). Arrivals notices within seconds, steps back and assigns the PO to you; the panel then says you're handling it. **Hand back to Arrivals** resumes.
+
+## 5. The Rovo agent (2 minutes)
+
+Top bar › **Ask Rovo** › open the agent list › choose **Arrivals**. Try the conversation starters, or ask:
+- *Will the tins for filling run FR-2201 make it?* It calls **late-lines** and answers with each line's dates and Tom's words.
+- *How reliable is Hollis Can Co.?* It answers from the supplier record (**supplier-record**).
+- *Hollis just called: the rest of PO 4500018342 ships Monday.* This is a write action (**log-supplier-update**). Rovo shows its own **Please review** card first; after **Confirm**, the update runs through the same reading as a supplier email, and the PO's panel shows it.
+
+## 6. The MCP tools (3 minutes, optional)
+
+Arrivals exposes the same six actions as MCP tools for other AI clients.
+
+1. **Switch the tools on.** They are off by default for each installation. In admin.atlassian.com go to **Apps › Sites › (your site) › Connected apps › Arrivals - supplier deliveries**. On the **Details** tab, scroll to **Tools**: "Expose tools to MCP-compatible apps" › **Enable tools** › confirm. Reinstalling the app turns this off again.
+2. **Connect a client** to this remote MCP server:
+   ```
+   https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6
+   ```
+   - Claude Code: `claude mcp add --transport http arrivals https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6`
+   - MCP Inspector: Transport **Streamable HTTP**, the URL above, **Connect**.
+   
+   Atlassian's consent page opens: pick your site and **Accept**. Your site is listed only once step 1 is done.
+3. **Try it.** `tools/list` shows six tools: `late-lines`, `po-status`, `supplier-record`, `arriving`, `log-supplier-update` and `ask-supplier-now`. Ask your assistant "Which PO lines are late or at risk in the next 10 working days?", or call `po-status` with `{"po": "4500018342"}`. Tools run with your own Jira permissions. Updates logged this way are labelled "added by <you> via an AI assistant" on the request.
+
+## 7. A real supplier email (optional, needs outgoing mail)
+
+JSM sends the emails, so the site's outgoing mail must be on: **Jira settings › System › Outgoing mail**. Some new developer sites start with it off.
+
+If you chose **Send the sample supplier emails to my inbox** in step 2, the sample contacts are plus-addresses of your email (for example `you+arrivals-hollis@…`).
+1. On a PO that is waiting for a reply, open the panel and click **Ask now**. The email reaches your inbox, signed with your name and the line "Sent by Arrivals for …".
+2. Reply **from that plus-address**. If you reply from your own address, JSM records you, the buyer, and Arrivals treats it as you taking the PO over. In Gmail, add the plus-address under **Settings › Accounts › Send mail as**.
+3. Within a minute the reply appears on the request and the panel reads it, as in step 4.
+
+## Using your own service project
+
+On **Arrivals setup**, **Use one of your service projects** adds the **Delivery follow-up** request type to a project you choose, and puts you on its service team if you aren't on it yet. Nothing else changes. Then, on the **Arrivals** page, **Update from open-PO report** takes a paste from Excel or a CSV/TSV export (SAP ME2N or generic columns). It shows a preview, and nothing changes before **Apply**.
+
+## Optional: time supplier replies with a JSM SLA
+
+New service projects come with template SLAs ("Time to first response", "Time to resolution") that don't fit orders open for weeks. In the project: **Space settings › SLAs**.
+1. Delete the template SLAs.
+2. Add **Supplier reply**:
+   - Start: **Comment: For Customers**.
+   - Pause on: **Status: Waiting for support**.
+   - Stop: **Comment: By Customer** and **Resolution: Set**.
+   - Goal: 16 hours on your working-hours calendar.
+
+JSM then times every ask natively. Read-backs and "still on track?" checks come from Arrivals itself and need no answer, so they don't count against suppliers.
+
+## Start again or clean up
+
+- **Start the sample again** (on Arrivals setup) puts all 14 POs back as they were, with dates moved to today. It deletes only the requests Arrivals created for the sample.
+- To remove everything: uninstall the app (Jira settings › Apps › Manage apps), then delete the **Supplier deliveries** project.
+
+## Troubleshooting
+
+- **"<name> isn't on the service team" on Arrivals setup.** JSM treats replies from people outside the "Service Desk Team" role as customer comments, so requests wouldn't wait for the supplier. Add the buyer in **Space settings › Access** with the role **Service Desk Team**, or run **Start the sample again**, which adds them.
+- **The panel doesn't show.** It shows only on PO requests created by Arrivals (sample setup or the open-PO report), not on other work items.
+- **The Arrivals page in another service project** says where Arrivals runs and links there. JSM lists app pages in every service project.
+- **Nothing happens outside working hours.** The hourly run writes to suppliers only on working days, 8:00–17:00 in your time zone. **Ask now**, **Add supplier update** and everything in steps 4–6 work at any time.

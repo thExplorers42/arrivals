@@ -143,7 +143,10 @@ export async function handleSupplierText(issueKey, { text, source }) {
       assessed = assessPO(next, env.ctx);
     }
     const auto = (next.agent?.mode || 'auto') === 'auto';
+    // What Arrivals actually did with the reply (the rules' step isn't carried out while the buyer handles the PO).
+    let did = auto ? 'none' : 'buyerHandling';
     if (step.action === 'handToBuyer' && !next.agent?.needsYou) {
+      did = 'handToBuyer';
       const quote = (step.lines?.length && handOffQuote(assessed, step.lines)) || changes.flatMap((c) => c.after.map((p) => p.quote)).filter(Boolean)[0] || ext.dropped[0]?.quote || String(text).slice(0, 160);
       let done = null;
       let handed = assessed;
@@ -157,11 +160,13 @@ export async function handleSupplierText(issueKey, { text, source }) {
       next = await handOff(issueKey, handed, { reason: step.reason, key: step.key, quote, done, also: step.also }, env);
     } else if (auto && !next.agent?.needsYou && step.action === 'followUp') {
       next = await execute(issueKey, assessed, { action: 'followUp', lines: step.lines, changes }, env);
+      did = 'followUp';
     } else if (auto && !next.agent?.needsYou && step.action === 'readBack' && st?.readBack !== false && changes.length) {
       next = await sendToSupplier(issueKey, assessed, 'readBack', { changes }, env);
+      did = 'readBack';
     }
     const saved = await savePO(issueKey, next, { settings: st, supplier: env.sup });
-    return { ok: true, step: step.action, reason: step.reason || null, changes: saved.lastReading?.changes || [], needsHuman: ext.needsHuman, reasons: ext.reasons, po: saved };
+    return { ok: true, step: did, reason: step.reason || null, changes: saved.lastReading?.changes || [], needsHuman: ext.needsHuman, reasons: ext.reasons, po: saved };
   });
 }
 

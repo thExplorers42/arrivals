@@ -42,6 +42,24 @@ What happened, checked over REST afterwards:
   - JSM SLA "Supplier reply": ongoing cycle started at the follow-up, not paused, not breached, 16h left.
 Screenshot: submission/screens/po-request.png (the panel in this state).
 
+## 3b. The second half: expedite, the supplier's good news, hand back (build 2.10.0, about 09:50)
+Same PO, SDL-74, through the real panel, with Tom's answer logged through MCP:
+  - Ask to expedite opened this draft (editable), from the buyer, in the request thread:
+      "Hi Tom, We need 4,000 pcs 5 L open-top tin, lacquered at our dock by Mon 4 Jan for Filling run FR-2201 (Interior Matt
+       White). Your current date gets it here Fri 8 Jan, which is too late for us. Could you ship part of it earlier, or
+       expedite? Thanks, Saurabh"
+    Send: public comment as the buyer; status Waiting for customer; the PO is the buyer's now (mode buyer, assigned, taken by
+    Saurabh Gupta); log "Saurabh Gupta asked Hollis Can Co. to expedite".
+  - log-supplier-update through MCP: "good news, coil came in early, all 4000 ship tomorrow"
+    -> recorded "Line 10: ships Tue 22 Dec" (back in time for Mon 4 Jan). While the buyer handles the PO, Arrivals writes
+    nothing to the supplier; it only records. The PO summary became "Line 20 could miss Mon 4 Jan: expected Mon 4 Jan,
+    possibly Fri 15 Jan" (the lids still have no date).
+  - Hand back to Arrivals: unassigned, back with Arrivals, log "Saurabh Gupta handed the PO back to Arrivals". The status
+    stays Waiting for customer, since the question about line 20 is still open.
+  - Found and fixed here (2.11.0): the MCP answer said nextStep "readBack" although nothing was sent while the buyer held the
+    PO. Rovo and MCP now get what Arrivals actually did, as a sentence ("... is handling this PO, so Arrivals recorded the
+    update and wrote nothing to the supplier.").
+
 ## 4. Writing to suppliers lines up with JSM statuses and the SLA (builds 2.8.0 and 2.9.0, 09:10-09:13, called through MCP)
 a) SDL-81 (Brenner Minerals), ask-supplier-now through MCP on 2.8.0: Arrivals sent a "still on track?" check as the buyer and
    the request moved to Waiting for customer with the SLA running. That check tells the supplier "If not, there's no need to

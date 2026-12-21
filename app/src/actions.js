@@ -136,7 +136,14 @@ export async function logSupplierUpdate(payload, context, opts = {}) {
   const who = await myself(opts.as || 'user').catch(() => null);
   const r = await addElsewhereReply(hit.key, { text, how, user: { accountId: who?.accountId, displayName: `${who?.displayName || 'A teammate'} via ${opts.via === 'mcp' ? 'an AI assistant' : 'Rovo'}` }, as: opts.as || 'user' });
   console.log('action log-supplier-update', JSON.stringify({ step: r.step, changes: r.changes?.length || 0 }));
-  return { request: hit.key, recorded: r.changes, nextStep: r.step, reason: r.reason, needsBuyer: r.needsHuman, why: r.reasons };
+  const did = {
+    readBack: 'Arrivals confirmed the recorded dates to the supplier in writing.',
+    followUp: 'Arrivals confirmed what was noted and asked the supplier about the lines that still have no date.',
+    handToBuyer: 'Arrivals handed the PO to the buyer with a note saying why.',
+    buyerHandling: `${r.po?.agent?.takenBy || 'The buyer'} is handling this PO, so Arrivals recorded the update and wrote nothing to the supplier.`,
+    none: 'Arrivals recorded the update. Nothing else was needed.',
+  }[r.step] || r.step;
+  return { request: hit.key, recorded: r.changes, whatArrivalsDid: did, reason: r.reason, needsBuyer: r.needsHuman, why: r.reasons };
 }
 
 /** Asks the supplier now (or re-checks), as the buyer, through the JSM thread. */

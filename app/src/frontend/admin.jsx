@@ -85,7 +85,7 @@ function Setup({ data, onDone }) {
       <Box xcss={card}>
         <Stack space="space.200">
           <Heading size="small">Use one of your service projects</Heading>
-          <Text>Adds a "Delivery follow-up" request type to the project and nothing else. Then bring your open POs in from the Arrivals page with Update from open-PO report: paste or upload the report your ERP already produces.</Text>
+          <Text>Adds a "Delivery follow-up" request type to the project, and puts you on its service team if you aren't on it yet. Nothing else changes. Then bring your open POs in from the Arrivals page with Update from open-PO report: paste or upload the report your ERP already produces.</Text>
           <Stack space="space.050">
             <Label labelFor="desk">Service project</Label>
             <Select inputId="desk" options={desks} value={desk} onChange={(o) => setDesk(o)} placeholder={desks.length ? 'Choose a project' : 'No service projects found'} />
