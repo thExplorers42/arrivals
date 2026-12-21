@@ -2,7 +2,7 @@
 // captured screen data is exactly what the screens get.
 import { search } from './jira.js';
 import { getSettings, getSupplier, listSuppliers, loadPO, reassess, supplierCtx, today, usageToday } from './store.js';
-import { listServiceDesks } from './setup.js';
+import { isAgent, listServiceDesks } from './setup.js';
 import { panelView, queueRows } from './view.js';
 import { expediteDraft } from './core/templates.js';
 import { decide } from './core/rules.js';
@@ -36,8 +36,10 @@ export async function queuePayload({ as = 'user', projectKey = null, location = 
 export async function adminPayload(user) {
   const st = await getSettings();
   const [desks, suppliers, usage] = await Promise.all([listServiceDesks().catch(() => []), listSuppliers(), usageToday()]);
+  // JSM only treats the buyer's replies as an agent's when they're on the project's service team.
+  const buyerAgent = st?.setupDone && st.projectKey && st.buyer?.accountId ? await isAgent(st.projectKey, st.buyer.accountId).catch(() => null) : null;
   return {
-    settings: st, user, desks, usage,
+    settings: st, user, desks, usage, buyerAgent,
     suppliers: suppliers.map((s) => ({ key: s.key, name: s.name, what: s.what, bpiVendor: s.bpiVendor, category: s.category, transitDays: s.transitDays, lead: s.stats?.lead, slip: s.stats?.slip, reliable: s.stats?.reliable, sample: s.sample })),
   };
 }

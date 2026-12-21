@@ -134,7 +134,7 @@ export async function logSupplierUpdate(payload, context, opts = {}) {
   if (!text) return { error: 'Say what the supplier said.' };
   const how = ['phone', 'email', 'text', 'meeting'].includes(payload?.how) ? payload.how : 'phone';
   const who = await myself(opts.as || 'user').catch(() => null);
-  const r = await addElsewhereReply(hit.key, { text, how, user: { accountId: who?.accountId, displayName: `${who?.displayName || 'A teammate'} via Rovo` }, as: opts.as || 'user' });
+  const r = await addElsewhereReply(hit.key, { text, how, user: { accountId: who?.accountId, displayName: `${who?.displayName || 'A teammate'} via ${opts.via === 'mcp' ? 'an AI assistant' : 'Rovo'}` }, as: opts.as || 'user' });
   console.log('action log-supplier-update', JSON.stringify({ step: r.step, changes: r.changes?.length || 0 }));
   return { request: hit.key, recorded: r.changes, nextStep: r.step, reason: r.reason, needsBuyer: r.needsHuman, why: r.reasons };
 }

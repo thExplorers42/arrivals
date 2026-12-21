@@ -1,4 +1,21 @@
 # Rovo agent proof: the Arrivals agent in real Rovo chat (Jira, demo site, signed-in site user), 2026-12-21
+
+## Production install (version 2, the build judges install), 08:13 UTC
+Planner's question on the Arrivals list page: "Will the tins for filling run FR-2201 make it?"
+Rovo called late-lines twice (first with a filter that matched nothing, then wider) and answered:
+"No, the tins for filling run FR-2201 are expected to be late by 4 working days.
+ - PO 4500018342 / Line 10: 5 L open-top tin (4,000 pcs). Needed: Mon 4 Jan. Expected: Fri 8 Jan.
+   Promised: "we can ship 2000 tins thu, rest the week after". Status: Handled by buyer; needs a decision.
+ - PO 4500018342 / Line 20: 5 L lid for open-top tin (4,000 pcs). Needed: Mon 4 Jan. Expected: Mon 4 Jan.
+   Promised: No date yet. Status: At risk; handled by buyer."
+forge logs -e production:
+INFO    2026-12-21T08:13:35.794Z b956c67f-165d-4273-b0ea-16701adcf1df called late-lines via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T08:13:36.593Z b956c67f-165d-4273-b0ea-16701adcf1df action late-lines {"results":0,"within":null,"supplier":null}
+INFO    2026-12-21T08:13:37.919Z 3a6bbb09-70e5-429d-a6c4-5e0b1ed3f29d called late-lines via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)
+INFO    2026-12-21T08:13:38.219Z 3a6bbb09-70e5-429d-a6c4-5e0b1ed3f29d action late-lines {"results":2,"within":null,"supplier":null}
+Screenshot: submission/screens/rovo-answer.png
+
+## Development install (build 3.x), 07:04-07:24 UTC: four conversations, including the write action
 # Rovo chat > Change agent > search "Arrivals" > Arrivals. The agent showed its own conversation starters
 # ("Hollis just called: the rest of PO 4500018342 ships Monday", "How reliable is Hollis Can Co.?", "What's arriving this week?").
 

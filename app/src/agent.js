@@ -1,7 +1,7 @@
 // The Arrivals agent: reads supplier replies, decides the next step, writes to suppliers in the open
 // JSM thread (as the buyer, disclosed), and hands POs to the buyer when a person must decide.
 import { readReply } from './llm.js';
-import { addComment, assign, getIssue, setReporter, transitionTo, userName } from './jira.js';
+import { addComment, assign, getIssue, moveTo, setReporter, userName } from './jira.js';
 import { getSettings, getSupplier, learn, loadPO, recordUsage, savePO, supplierCtx, today, unlearn, usageToday, withLock } from './store.js';
 import { assessPO } from './core/plan.js';
 import { addLog, applyStatements, receive, undo as undoEntry } from './core/apply.js';
@@ -12,6 +12,7 @@ import { fmt } from './core/dates.js';
 const DAILY_READ_LIMIT = 400; // LLM readings per site per day (cost guard)
 
 const ASKED_FOR = { ask: 'dates', nudge: 'dates', followUp: 'dates', recheck: 'recheck', askShipped: 'shipped' };
+const NO_ANSWER_NEEDED = new Set(['readBack', 'recheck']);
 
 async function context(po, settings) {
   const st = settings || (await getSettings());
@@ -34,9 +35,15 @@ async function sendToSupplier(issueKey, po, kind, payload, { st, t }) {
   }
   const args = { po, contactName: contact.name, buyerName: buyer?.name || 'Purchasing', today: t, ...payload };
   const adf = { ask: T.ask, nudge: T.nudge, followUp: T.followUp, recheck: T.recheck, askShipped: T.askShipped, readBack: T.readBack }[kind](args);
-  const as = st?.sendAs === 'buyer' && buyer?.accountId ? buyer.accountId : 'app';
+  // Questions go out as the buyer, so suppliers answer a person. Read-backs and on-track checks need no answer
+  // ("Reply if that's not right"), so they come from Arrivals itself: the app isn't on the service team, so JSM's
+  // own comment rule leaves the request's status alone and the Supplier reply SLA doesn't start counting.
+  const needsAnswer = !NO_ANSWER_NEEDED.has(kind);
+  const asBuyer = needsAnswer && st?.sendAs === 'buyer' && buyer?.accountId;
+  const as = asBuyer ? buyer.accountId : 'app';
   await addComment(issueKey, adf, { internal: false, as, marker: { kind } });
-  if (kind !== 'readBack') await transitionTo(issueKey, ['Waiting for customer']).catch(() => null);
+  // Like "Respond to customer" in JSM: the request now waits for the supplier.
+  if (needsAnswer) await moveTo(issueKey, ['Waiting for customer'], as === 'app' ? ['app'] : [as, 'app']);
   const agent = { ...(po.agent || {}), contactedAt: po.agent?.contactedAt || t, lastEmail: t };
   const what = {
     ask: `Asked ${po.supplierName} for dates`, nudge: `Reminded ${po.supplierName}`, followUp: `Asked ${po.supplierName} for a date for the open lines`,
@@ -84,7 +91,8 @@ async function execute(issueKey, po, d, env) {
     return handOff(issueKey, po, { reason: d.reason, key: d.key, quote: handOffQuote(po, d.lines) }, env);
   }
   if (d.action === 'done' && !po.agent?.doneAt) {
-    await transitionTo(issueKey, ['Resolved', 'Done', 'Closed']).catch(() => null);
+    const buyer = buyerOf(po, env.st);
+    await moveTo(issueKey, ['Resolved', 'Done', 'Closed'], ['app', ...(buyer?.accountId ? [buyer.accountId] : [])]);
     return addLog({ ...po, agent: { ...a, doneAt: env.t } }, { at: new Date().toISOString(), day: env.t, kind: 'done', by: 'Arrivals', text: 'All lines received' });
   }
   return po;
@@ -228,6 +236,7 @@ export async function buyerDecision(issueKey, decision, { user, text, lineNo, qt
       case 'expedite': {
         if (!text?.trim()) throw new Error('The message is empty');
         await addComment(issueKey, T.plainDoc(text.trim()), { internal: false, as, marker: { kind: 'expedite', by: 'buyer' } });
+        await moveTo(issueKey, ['Waiting for customer'], [as, 'app']);
         next = log({ ...po, agent: { ...ag, mode: 'buyer', needsYou: false, lastAsked: t, askKind: 'dates', takenBy: user?.displayName || null, takenById: user?.accountId || null } }, `${who} asked ${po.supplierName} to expedite`);
         break;
       }

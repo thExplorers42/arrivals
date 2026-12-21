@@ -54,6 +54,42 @@ export async function ensureProject({ key, name, leadAccountId, as = 'user' }) {
   throw new Error(`Project ${key} was created, but its service desk is not ready yet. Try again in a minute.`);
 }
 
+const TEAM_ROLE = 'Service Desk Team';
+
+async function teamRoleId(projectKey, as = 'app') {
+  const { data } = await rest(route`/rest/api/3/project/${projectKey}/role`, { as, label: 'project roles' });
+  const url = data?.[TEAM_ROLE];
+  return url ? String(url).split('/').pop() : null;
+}
+
+/** Is this person on the project's service team, i.e. a JSM agent there? null when the project has no such role. */
+export async function isAgent(projectKey, accountId) {
+  const id = await teamRoleId(projectKey);
+  if (!id) return null;
+  const { data } = await rest(route`/rest/api/3/project/${projectKey}/role/${id}`, { label: 'service team' });
+  return (data?.actors || []).some((a) => a.actorUser?.accountId === accountId);
+}
+
+/**
+ * Makes the buyer an agent of the project. JSM puts whoever creates a project in its UI on the service team; a
+ * project created over REST has nobody there, and JSM's own rule "When a comment is added → update the status"
+ * then treats the buyer's replies as customer comments, so requests never wait for the supplier.
+ */
+export async function ensureAgent(projectKey, accountId, as = 'user') {
+  if (await isAgent(projectKey, accountId)) return true;
+  const id = await teamRoleId(projectKey);
+  if (!id) return false;
+  for (const who of [as, 'app']) {
+    try {
+      await rest(route`/rest/api/3/project/${projectKey}/role/${id}`, { method: 'POST', as: who, body: { user: [accountId] }, label: 'add to service team' });
+      return true;
+    } catch (e) {
+      console.log('add to service team failed', JSON.stringify({ projectKey, as: who === 'app' ? 'app' : 'user', error: String(e.message).slice(0, 200) }));
+    }
+  }
+  return false;
+}
+
 export async function ensureRequestType(serviceDeskId, as = 'app') {
   const { data } = await rest(route`/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype?limit=100`, { label: 'request types' });
   const types = data?.values || [];
@@ -147,8 +183,10 @@ export function defaultHolidays(today) {
 export async function setupProject({ key, name, user, timezone, as = 'user', sample = true, emailMode = 'example', ownEmail = null }) {
   const project = await ensureProject({ key, name, leadAccountId: user.accountId, as });
   const rt = await ensureRequestType(project.id);
+  const agent = await ensureAgent(project.projectKey, user.accountId, as).catch(() => false);
   const current = (await getSettings()) || {};
   return saveSettings({
+    buyerAgent: agent,
     holidays: current.holidays?.length ? current.holidays : defaultHolidays(todayIn(timezone || 'UTC')),
     projectKey: project.projectKey, projectId: String(project.projectId), projectName: project.projectName || name,
     serviceDeskId: String(project.id), requestTypeId: String(rt.id), requestTypeFallback: rt.fallback || null,
@@ -241,9 +279,11 @@ export async function setupPOs({ from = 0, count = 4 } = {}) {
 }
 
 // ---------- start the sample again (deletes only the sample requests Arrivals created) ----------
-export async function resetSample() {
+export async function resetSample({ as = 'user' } = {}) {
   const st = await getSettings();
   if (!st.projectKey) return { deleted: [] };
+  // Projects set up by earlier builds may not have the buyer on the service team yet.
+  if (st.buyer?.accountId) await saveSettings({ buyerAgent: await ensureAgent(st.projectKey, st.buyer.accountId, as).catch(() => false) });
   const found = await search(`project = "${st.projectKey}" AND arrivalsPO IS NOT EMPTY`, ['summary'], { max: 200, properties: ['arrivals'] });
   const deleted = [];
   for (const issue of found.filter((i) => i.properties?.arrivals?.sample === true)) {

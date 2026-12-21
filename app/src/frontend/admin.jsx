@@ -128,6 +128,11 @@ function Settings({ data, reload }) {
       <SectionMessage appearance="success" title={`Arrivals is running on ${st.projectKey}`}>
         <Text>Buyers find the open-order list in the {st.projectName || st.projectKey} sidebar under Arrivals. A PO that needs a decision is assigned to {st.buyer?.name}, so it also shows in their Assigned to me queue.</Text>
       </SectionMessage>
+      {data.buyerAgent === false ? (
+        <SectionMessage appearance="warning" title={`${st.buyer?.name || 'The buyer'} isn't on the service team in ${st.projectKey}`}>
+          <Text>Jira Service Management treats their replies as a customer's, so requests don't move to Waiting for customer when Arrivals asks a supplier. Add them in Space settings › Access with the role Service Desk Team.</Text>
+        </SectionMessage>
+      ) : null}
       <Box xcss={card}>
         <Stack space="space.200">
           <Heading size="small">How Arrivals writes to suppliers</Heading>
@@ -139,6 +144,7 @@ function Settings({ data, reload }) {
             <Toggle id="rb" isChecked={st.readBack !== false} onChange={() => save({ readBack: !(st.readBack !== false) })} />
             <Label labelFor="rb">After each reply, confirm the dates back to the supplier in writing</Label>
           </Inline>
+          <Text size="small" color="color.text.subtle">Questions go out as chosen above. Read-backs and “still on track?” checks need no answer, so they come from Arrivals itself and the request doesn't start waiting for the supplier.</Text>
           <Text size="small" color="color.text.subtle">Working days only, {st.workHours?.[0] ?? 8}:00–{st.workHours?.[1] ?? 17}:00 {st.timezone}. At most one email per PO per day. Reminders after {st.policy?.nudgeAfter} working days; the buyer is told after {st.policy?.maxNudges} reminders. Re-checks {st.policy?.recheckReliable} working days before the promised date ({st.policy?.recheckUnreliable} for suppliers who are often late).</Text>
           <Inline space="space.100">
             <Button isDisabled={saving} onClick={async () => setQueued((await invoke('admin.runNow')).queued)}>Run Arrivals now</Button>

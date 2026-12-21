@@ -49,14 +49,39 @@ export const assign = (key, accountId, as = 'app') =>
 export const setReporter = (key, accountId) =>
   rest(route`/rest/api/3/issue/${key}?notifyUsers=false`, { method: 'PUT', body: { fields: { reporter: { accountId } } }, label: 'set reporter' });
 
-/** Moves the issue to the first available transition whose target status name matches one of names. */
+/**
+ * Moves the issue to the first available transition whose target status name matches one of names, setting a
+ * resolution when the transition asks for one. Returns the new status name, or null when no such transition is
+ * available to this caller.
+ */
 export async function transitionTo(key, names, as = 'app') {
-  const { data } = await rest(route`/rest/api/3/issue/${key}/transitions`, { as, label: 'transitions' });
+  const { data } = await rest(route`/rest/api/3/issue/${key}/transitions?expand=transitions.fields`, { as, label: 'transitions' });
   const wanted = names.map((n) => n.toLowerCase());
   const tr = (data?.transitions || []).find((t) => wanted.includes(String(t.to?.name || '').toLowerCase()));
   if (!tr) return null;
-  await rest(route`/rest/api/3/issue/${key}/transitions`, { method: 'POST', body: { transition: { id: tr.id } }, as, label: 'transition' });
+  const res = tr.fields?.resolution;
+  const allowed = res?.allowedValues || [];
+  const resolution = res ? (allowed.find((v) => v.name === 'Done') || allowed[0]) : null;
+  const body = { transition: { id: tr.id }, ...(resolution ? { fields: { resolution: { id: resolution.id } } } : {}) };
+  await rest(route`/rest/api/3/issue/${key}/transitions`, { method: 'POST', body, as, label: 'transition' });
   return tr.to.name;
+}
+
+/**
+ * Tries each caller in turn. In service projects only agents can move requests, and the app's own account may not
+ * count as one, so callers that act for the buyer pass the buyer first.
+ */
+export async function moveTo(key, names, callers) {
+  for (const as of callers) {
+    try {
+      const to = await transitionTo(key, names, as);
+      if (to) return to;
+    } catch (e) {
+      console.log('transition failed', JSON.stringify({ key, to: names[0], as: as === 'app' ? 'app' : 'buyer', error: String(e.message).slice(0, 200) }));
+    }
+  }
+  console.log('transition not available', JSON.stringify({ key, to: names[0], callers: callers.map((a) => (a === 'app' ? 'app' : 'buyer')) }));
+  return null;
 }
 
 /** Runs a JQL search and returns all matching issues (paged). */

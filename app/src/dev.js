@@ -48,7 +48,7 @@ export const devRun = async (req) => {
     switch (b.op) {
       case 'setupProject': out = await setupProject({ key: b.key, name: b.name || 'Supplier deliveries', user: admin, timezone: admin.timeZone, as: admin.accountId, emailMode: b.emailMode || 'example', ownEmail: b.ownEmail || null }); break;
       case 'setupSuppliers': out = await setupSuppliers(); break;
-      case 'resetSample': out = await resetSample(); break;
+      case 'resetSample': out = await resetSample({ as: admin.accountId }); break;
       case 'setupPOs': out = await setupPOs({ from: b.from || 0, count: b.count || 4 }); break;
       case 'runAgent': out = await runAgent(b.issueKey, { trigger: b.trigger || 'hourly' }); out = { action: out.action, reason: out.reason, summary: out.po?.summary, agent: out.po?.agent }; break;
       case 'reply': out = await handleSupplierText(b.issueKey, { text: b.text, source: { type: 'email', name: b.name || 'Supplier' } }); out = { step: out.step, reason: out.reason, changes: out.changes, needsHuman: out.needsHuman, reasons: out.reasons, summary: out.po?.summary, agent: out.po?.agent }; break;

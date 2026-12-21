@@ -97,7 +97,7 @@ function App() {
     if (v) {
       setModal(null); setText('');
       const r = v.reading;
-      setNotice(r?.needsHuman ? `Recorded. It needs you: ${r.reasons?.[0] || 'please review'}.` : r?.changes?.length ? `Recorded: ${r.changes.map((c) => `line ${c.no}: ${c.text}`).join('; ')}.` : 'Recorded. There were no new dates in it.');
+      setNotice(r?.needsHuman ? `Recorded. It needs you: ${r.reasons?.[0] || 'please review'}.` : r?.changes?.length ? `Recorded. ${r.changes.map((c) => `Line ${c.no}: ${c.text}.`).join(' ')}` : 'Recorded. There were no new dates in it.');
     }
   };
   const isBusy = Boolean(busy);

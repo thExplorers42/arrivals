@@ -16,8 +16,9 @@ export { evalCase, devRun } from './dev.js';
 // The development trigger calls actions.js directly, so these lines come only from real clients.
 const called = (name, fn) => async (payload, context) => {
   const keys = Object.keys(payload?.context || {});
-  console.log(`called ${name} via ${payload?.context?.agentId ? 'Rovo agent' : 'MCP or another client'} (context keys: ${keys.join(',') || 'none'})`);
-  return fn(payload, context);
+  const rovo = Boolean(payload?.context?.agentId);
+  console.log(`called ${name} via ${rovo ? 'Rovo agent' : 'MCP or another client'} (context keys: ${keys.join(',') || 'none'})`);
+  return fn(payload, context, { via: rovo ? 'rovo' : 'mcp' });
 };
 export const lateLines = called('late-lines', A.lateLines);
 export const poStatus = called('po-status', A.poStatus);

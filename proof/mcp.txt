@@ -1,27 +1,41 @@
-# MCP proof: Arrivals tools called from an outside MCP client (development install, demo site), 2026-12-21
+# MCP proof: Arrivals tools called from an outside MCP client, demo site, 2026-12-21
 # Client: apps/tools/mcp-client (MCP TypeScript SDK, Streamable HTTP, OAuth 2.1 sign-in as the site user).
 # Endpoint: https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6
-# Tools are switched on per app by a site admin (admin.atlassian.com > Connected apps > Arrivals > Enable tools).
+# A site admin switches tools on per app: admin.atlassian.com > Apps > Sites > (site) > Connected apps > Arrivals >
+# "Expose tools to MCP-compatible apps" > Enable. Reinstalling the app turns the switch off again.
 
-## tools/list (07:12 UTC): 6 tools
-log-supplier-update_development  [how, po, text]
-ask-supplier-now_development     [po]
-po-status_development            [po]
-supplier-record_development      [supplier]
-arriving_development             [from, to]
-late-lines_development           [material, supplier, withinWorkingDays]
-(The _development suffix is added for development installs; production names have no suffix.)
+## A. Production install (version 2, the build judges install), 08:14 UTC
 
-## tools/call late-lines_development {"withinWorkingDays":10} (07:16 UTC)
-isError=false; 6 lines, e.g. SDL-55 PO 4500018345 Valmont Polymers line 10: needed Mon 28 Dec, expected Mon 4 Jan,
-"late by 4 working days", supplierSaid ["Six IBCs on site", "the balance the week after"].
+### tools/list: 6 tools, production names (no suffix)
+late-lines               [material, supplier, withinWorkingDays]
+po-status                [po]
+supplier-record          [supplier]
+arriving                 [from, to]
+log-supplier-update      [how, po, text]
+ask-supplier-now         [po]
 
-## tools/call po-status_development {"po":"4500018342"} (07:16 UTC)
-isError=false; SDL-46, Hollis Can Co., summary "Line 10 expected Fri 8 Jan, needed Mon 4 Jan (4 working days late)",
+### tools/call late-lines {"withinWorkingDays":10}
+isError=false; today 2026-12-21; 6 lines. First: SDL-69 PO 4500018345 Valmont Polymers line 10, needed Mon 28 Dec,
+expected Mon 4 Jan, "late by 4 working days", supplierSaid ["Six IBCs on site", "the balance the week after"],
+handledBy "buyer (needs a decision: Line 10 is expected after the need date: the last 4,000 kg arrives after the batches start)".
+
+### tools/call po-status {"po":"4500018342"}
+isError=false; SDL-60, Hollis Can Co., summary "Line 10 expected Fri 8 Jan, needed Mon 4 Jan (4 working days late)",
 line 10 promised "2,000 ship Thu 24 Dec · 2,000 ship Mon 28 Dec – Fri 1 Jan", supplierSaid ["we can ship 2000 tins thu", "rest the week after"].
 
-## forge logs -e development (action lines; context keys only, no values)
+### forge logs -e production (context keys only, never their values)
+INFO    2026-12-21T08:14:34.839Z da0a3fdf-9b62-46f5-b5e9-f1e99a7455cd called late-lines via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T08:14:35.256Z da0a3fdf-9b62-46f5-b5e9-f1e99a7455cd action late-lines {"results":6,"within":10,"supplier":null}
+INFO    2026-12-21T08:14:38.940Z ece48cb3-b982-4cb3-bb58-1eba29f9dff5 called po-status via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-21T08:14:39.738Z ece48cb3-b982-4cb3-bb58-1eba29f9dff5 action po-status {"found":true}
+
+## B. Development install, 07:12-07:16 UTC (before the production install)
+tools/list gave the same 6 tools with a "_development" suffix (log-supplier-update_development, ...), which Atlassian
+adds for development installs. late-lines_development {"withinWorkingDays":10} returned 6 lines; po-status_development
+{"po":"4500018342"} found SDL-46.
 INFO    2026-12-21T07:16:13.860Z 90996238-8949-4097-947b-120e54020098 called late-lines via MCP or another client (context keys: cloudId,moduleKey,userAccess)
-INFO    2026-12-21T07:16:14.678Z 90996238-8949-4097-947b-120e54020098 action late-lines {"results":6,"within":10,"supplier":null}
 INFO    2026-12-21T07:16:18.392Z c48d03a3-012c-4b33-84eb-3f8e96ff05a5 called po-status via MCP or another client (context keys: cloudId,moduleKey,userAccess)
-INFO    2026-12-21T07:16:19.111Z c48d03a3-012c-4b33-84eb-3f8e96ff05a5 action po-status {"found":true}
+
+## How to repeat
+node apps/tools/mcp-client/client.mjs https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6 list
+node apps/tools/mcp-client/client.mjs <same url> call late-lines '{"withinWorkingDays":10}'
