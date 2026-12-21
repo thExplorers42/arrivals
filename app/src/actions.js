@@ -1,6 +1,6 @@
 // Rovo actions, also exposed as MCP tools. Reads run as the calling user, so JQL permissions apply:
 // nobody sees a PO through Rovo or MCP that they couldn't open in Jira.
-import { search } from './jira.js';
+import { myself, search } from './jira.js';
 import { getSettings, listSuppliers, reassess, today } from './store.js';
 import { addElsewhereReply, runAgent } from './agent.js';
 import { promisedText } from './view.js';
@@ -16,6 +16,19 @@ async function openPOs(st, { as = 'user', includeDone = false } = {}) {
   const [issues, suppliers] = await Promise.all([search(jql, ['summary'], { max: 500, as, properties: ['arrivals'] }), listSuppliers()]);
   const byKey = Object.fromEntries(suppliers.map((s) => [s.key, s]));
   return issues.filter((i) => i.properties?.arrivals).map((i) => ({ key: i.key, po: reassess(i.properties.arrivals, st, byKey[i.properties.arrivals.supplierKey]) }));
+}
+
+/** Finds a PO by request key, full PO number, or (if unique) its last 4+ digits. */
+function findPO(all, q) {
+  const s = String(q || '').trim().replace(/^po\s*#?\s*/i, '');
+  if (!s) return null;
+  const exact = all.find((x) => x.key.toLowerCase() === s.toLowerCase() || x.po.number === s);
+  if (exact) return exact;
+  if (/^\d{4,}$/.test(s)) {
+    const m = all.filter((x) => String(x.po.number).endsWith(s));
+    if (m.length === 1) return m[0];
+  }
+  return null;
 }
 
 const lineFacts = (key, po, l, t) => ({
@@ -37,7 +50,7 @@ export async function lateLines(payload, context, opts = {}) {
   const st = await getSettings();
   if (!st?.setupDone) return notSetUp;
   const t = today(st);
-  const within = Number(payload?.withinWorkingDays) > 0 ? addWorkdays(t, Number(payload.withinWorkingDays)) : null;
+  const within = Number(payload?.withinWorkingDays) > 0 ? addWorkdays(t, Number(payload.withinWorkingDays), st.holidays || []) : null;
   const out = [];
   for (const { key, po } of await openPOs(st, opts)) {
     if (!matches(po.supplierName, payload?.supplier)) continue;
@@ -59,7 +72,7 @@ export async function poStatus(payload, context, opts = {}) {
   const t = today(st);
   const q = String(payload?.po || '').trim();
   const all = await openPOs(st, { ...opts, includeDone: true });
-  const hit = all.find((x) => x.key.toLowerCase() === q.toLowerCase() || x.po.number === q.replace(/^po\s*/i, ''));
+  const hit = findPO(all, q);
   console.log('action po-status', JSON.stringify({ found: Boolean(hit) }));
   if (!hit) return { error: `No PO ${q} found that you can see.` };
   const { key, po } = hit;
@@ -94,7 +107,7 @@ export async function arriving(payload, context, opts = {}) {
   if (!st?.setupDone) return notSetUp;
   const t = today(st);
   const from = isISO(payload?.from) ? payload.from : t;
-  const to = isISO(payload?.to) ? payload.to : addWorkdays(t, 5);
+  const to = isISO(payload?.to) ? payload.to : addWorkdays(t, 5, st.holidays || []);
   const out = [];
   for (const { key, po } of await openPOs(st, opts)) {
     for (const l of po.lines || []) {
@@ -114,12 +127,13 @@ export async function logSupplierUpdate(payload, context, opts = {}) {
   if (!st?.setupDone) return notSetUp;
   const q = String(payload?.po || '').trim();
   const all = await openPOs(st, opts);
-  const hit = all.find((x) => x.key.toLowerCase() === q.toLowerCase() || x.po.number === q.replace(/^po\s*/i, ''));
+  const hit = findPO(all, q);
   if (!hit) return { error: `No open PO ${q} found that you can see.` };
   const text = String(payload?.text || '').trim();
   if (!text) return { error: 'Say what the supplier said.' };
   const how = ['phone', 'email', 'text', 'meeting'].includes(payload?.how) ? payload.how : 'phone';
-  const r = await addElsewhereReply(hit.key, { text, how, user: { displayName: 'Rovo (for the user)' }, as: opts.as || 'user' });
+  const who = await myself(opts.as || 'user').catch(() => null);
+  const r = await addElsewhereReply(hit.key, { text, how, user: { accountId: who?.accountId, displayName: `${who?.displayName || 'A teammate'} via Rovo` }, as: opts.as || 'user' });
   console.log('action log-supplier-update', JSON.stringify({ step: r.step, changes: r.changes?.length || 0 }));
   return { request: hit.key, recorded: r.changes, nextStep: r.step, reason: r.reason, needsBuyer: r.needsHuman, why: r.reasons };
 }
@@ -129,7 +143,7 @@ export async function askSupplierNow(payload, context, opts = {}) {
   const st = await getSettings();
   if (!st?.setupDone) return notSetUp;
   const q = String(payload?.po || '').trim();
-  const hit = (await openPOs(st, opts)).find((x) => x.key.toLowerCase() === q.toLowerCase() || x.po.number === q.replace(/^po\s*/i, ''));
+  const hit = findPO(await openPOs(st, opts), q);
   if (!hit) return { error: `No open PO ${q} found that you can see.` };
   if (hit.po.agent?.mode === 'buyer') return { error: `${hit.po.agent?.takenBy || 'The buyer'} is handling PO ${hit.po.number}; Arrivals won't write to the supplier until it is handed back.` };
   const r = await runAgent(hit.key, { trigger: 'askNow' });

@@ -29,7 +29,7 @@ export function ask({ po, lines, contactName, buyerName, today }) {
     greet(contactName),
     p(t(`Could you confirm when these will be with us? PO ${po.number}:`)),
     ul(pick(po, lines).map((l) => [t(`${lineLabel(po, l)}${item(l)}, needed at our dock by `), strong(fmt(l.need, today))])),
-    p(t('A one-line reply is fine, for example "ships Fri 8 Jan". If only part can make it, tell us how much and when.')),
+    p(t('A one-line reply is fine, such as "all ships Tuesday" or "half this week, the rest next week". If only part can make it, tell us how much and when.')),
     signoff(buyerName),
     footer(buyerName),
   );
