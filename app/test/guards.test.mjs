@@ -25,7 +25,7 @@ mock.module('../src/store.js', {
 });
 mock.module('../src/agent.js', {
   exports: {
-    addElsewhereReply: async () => ({}),
+    addElsewhereReply: async () => state.reply || {},
     runAgent: async (key, opts) => {
       calls.runAgent.push({ key, ...opts });
       return { action: 'recheck', reason: `Checked now by ${opts.by.name}${opts.by.via ? ` via ${opts.by.via}` : ''}` };
@@ -46,7 +46,7 @@ let chatImpl = async () => { throw new Error('chat not set'); };
 let chatCalls = 0;
 mock.module('@forge/llm', { exports: { chat: async (req) => { chatCalls += 1; return chatImpl(req); } } });
 
-const { askSupplierNow } = await import('../src/actions.js');
+const { askSupplierNow, logSupplierUpdate } = await import('../src/actions.js');
 const { readReply, QUOTA_REASON } = await import('../src/llm.js');
 
 test('ask-supplier-now: someone who is neither the buyer nor on the service team is refused, and nothing goes to the supplier', async () => {
@@ -114,4 +114,15 @@ test('reading: any other failure is retried once, then handed to the buyer', asy
   assert.equal(chatCalls, 2);
   assert.equal(r.quota, false);
   assert.deepEqual(r.result.reasons, ["Arrivals couldn't read this reply automatically"]);
+});
+
+test('logging a supplier update answers with the expected date, not the date the supplier gave', async () => {
+  reset({ caller: { accountId: BUYER.accountId, displayName: BUYER.name } });
+  state.reply = {
+    step: 'buyerHandling', changes: [{ no: '10', text: 'ships Tue 22 Dec' }],
+    po: { ...PO, lines: [{ no: '10', description: '5 L tin', qty: 4000, uom: 'pcs', need: '2027-01-04', plan: [{ kind: 'ship', date: '2026-12-22', quote: 'ship tomorrow' }], expected: { date: '2026-12-28' }, risk: 'onTrack' }] },
+  };
+  const r = await logSupplierUpdate({ po: '4500018398', text: 'all ship tomorrow', how: 'phone' }, {}, { via: 'rovo' });
+  state.reply = null;
+  assert.deepEqual(r.lines.map((l) => [l.line, l.expectedText, l.status]), [['10', 'Mon 28 Dec', 'onTrack']]);
 });

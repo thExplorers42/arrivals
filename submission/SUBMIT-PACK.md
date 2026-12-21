@@ -149,7 +149,7 @@ These are all used in the repo. Python is the BPI 2019 analysis scripts in `data
 ## 5. Judge install link
 
 **DONE:** the installation link is [Install Arrivals (production)](https://developer.atlassian.com/console/install/466b780c-f181-4d16-aac3-b908ce477dc6?signature=AYABeA7j%2BFFA%2FaI9BByI1DL5kKsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB337cKxFRax3w2GJflUU3IwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE1QzpZzlu%2BZiawB7wIBEIA7RdzUyP5APddVj7tOv72VwWyB7c12diJPPQ6X8AuL6S7qZBeN3wR1AME40SmyD0eVbm%2FlDkDyGk3SalkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHVNWBuT7EU2eSCKvT6OVPrAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMOCwMSHsHaBs%2BNFhxAgEQgDuk7I88jrIvCFdGSSzyE6KtEPskQ89G04BFmLqMAMwNi5CD2CnkfDTTp5KO8JqfqYVwkD053CzjHn6JkgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVggQ%2BA9EvU6OO6MdH3sZ8QAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw9Gb91Ma7j7eirM%2BwCARCAOwj0DN2LYmtbLjBBJuF%2F0hEOUlcmPtDQXcKu8a148TEXtZren%2F2WzKA6GtI%2FWw7YoqvCLhfrVGoNBP3lAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMHn%2BfV%2BHZwpchyb6BK5G2r%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI6ehSi5jA%2B4He0QfmIi3aacCKKOOxZ53rqUS67UbGhSEJot8BTzH9AsapmCmskTQY8FYY4K0WZwifVbRzPsH3VAuY%3D&product=jira), pasted into the story, JUDGE-INSTALL.md and DEVPOST.md. How it was made (the owner of the Forge developer account):
-1. Production is already deployed (2.17.0). Don't reinstall: a reinstall turns the MCP switch off on the demo site.
+1. Production is already deployed (2.19.0). Don't reinstall: a reinstall turns the MCP switch off on the demo site.
 2. Open developer.atlassian.com › Developer console (`/console/myapps/`) › **Arrivals - supplier deliveries**.
 3. Left menu › **Distribution** › Distribution controls › **Edit**.
 4. Choose **Sharing** (not "Sharing within organization", because judges are outside the org). Fill in the app details (BLOCKERS.md §3 lists what the app stores) and **Save changes**.
@@ -162,10 +162,10 @@ Note: an app that has a licence in its manifest, or that was submitted to the Ma
 
 ## 6. Video
 
-**VIDEO: none yet.** There is no `submission/film/`. The film script is ready (`submission/DEMO-SCRIPT.md`, 2:57, with a 12 s MCP beat). Videos stay out of the public repo and off YouTube for now (coordinator, 21 Dec).
+**VIDEO: none yet.** The user records it from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md) (about 2:55). The title and description there replace the ones below. Videos stay out of the public repo and off YouTube for now (coordinator, 21 Dec).
 
 For when it exists (Unlisted, not Private):
-- **TITLE:** `Arrivals · your supplier promised Tuesday, their record says Friday`
+- **TITLE:** `Arrivals · They promised Tuesday. Believe them?`
 - **DESCRIPTION:**
   ```
   Arrivals follows up open purchase orders with suppliers inside Jira Service Management. It asks each supplier for dates by email, reads their replies with Forge LLM, and checks every promise against how that supplier keeps them. The buyer only gets the POs that will hurt a job. Built on Atlassian Forge for Codegeist 2026, with a Rovo agent and MCP tools.

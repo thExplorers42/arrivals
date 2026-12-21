@@ -310,7 +310,7 @@ sequenceDiagram
 
 ## 7. Reset and demo data
 
-**Reset example data** (Arrivals setup › Example data) puts all 14 sample POs back as they were, with dates moved to today. On production it took 1 min 36 s (12:29:02–12:30:38 UTC, [proof/golden-journey.txt](proof/golden-journey.txt) §6). We ran it again by hand at the end of this walk: 16:55:58–16:57:02 UTC (64 s; with a progress bar). It recreated SDL-116 to SDL-129; the main PO is SDL-116 in **Waiting for customer**, and the received PO is **Resolved**. After the UI upgrade it was reset again (23:16:40–23:17:43 UTC): SDL-144 to SDL-157, main PO SDL-144. The demo site is back at its starting state.
+**Reset example data** (Arrivals setup › Example data) puts all 14 sample POs back as they were, with dates moved to today. On production it took 1 min 36 s (12:29:02–12:30:38 UTC, [proof/golden-journey.txt](proof/golden-journey.txt) §6). We ran it again by hand at the end of this walk: 16:55:58–16:57:02 UTC (64 s; with a progress bar). It recreated SDL-116 to SDL-129; the main PO is SDL-116 in **Waiting for customer**, and the received PO is **Resolved**. After the UI upgrade it was reset again and last at 23:41 UTC: SDL-158 to SDL-171, main PO SDL-158. The demo site is back at its starting state.
 
 What it touches:
 - **Deletes** every request whose PO is marked as sample: the 14 from setup, and POs added by a sample open-PO report. Requests you created yourself, or POs from your own report, stay.

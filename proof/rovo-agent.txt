@@ -56,3 +56,14 @@ INFO    2026-12-21T07:24:17.955Z  called log-supplier-update via Rovo agent (con
 ## forge logs -e development (action lines)
 INFO    2026-12-21T07:04:44.701Z a34218fd-2bec-4f8d-bd7e-51fb7da7493f action late-lines {"results":6,"within":10,"supplier":null}
 INFO    2026-12-21T07:05:37.956Z 284eea2d-9d31-447a-86eb-98e6e32b46cd action supplier-record {"found":true}
+
+## Production, new screens (2.17.0), 23:31-23:35 UTC: the film's journey, including a confirmed write
+PO 4500018342 (SDL-144). Tom's words added in the panel as "Text or chat message" (read in 8 s), then Ask to expedite > Send, then in one Rovo chat:
+1. "Will the tins for filling run FR-2201 make it?" -> "... at risk, with the full quantity expected four working days late on Fri 8 Jan",
+   each line with needed, expected and Tom's words.
+2. "Tom at Hollis just called: good news, coil came in early, all 4000 tins and the lids ship tomorrow. Log it on PO 4500018342."
+   -> Rovo's card "Please review > Log a supplier update" with phone, the PO and the words; Confirm selected -> recorded.
+   The panel then said "On track - Expected Mon 28 Dec, needed Mon 4 Jan". Hand back to Arrivals worked.
+Found and fixed (2.18.0): Rovo's answer gave the supplier's dock date (Thu 24 Dec) as the expected date, because log-supplier-update
+returned only the supplier's date. It now also returns each line's expected date, and a unit test covers it.
+Re-run on 2.18.0 at 23:39 UTC: "Both lines are now on track and expected by Mon 28 Dec", the same date as the panel.

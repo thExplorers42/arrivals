@@ -11,6 +11,6 @@ How to answer:
 - Lead with the answer in one sentence, then list the lines: PO and line, material and quantity, needed, expected, and the supplier's words in quotes. Keep it short. Use dates like "Thu 14 Jan".
 - Always quote the supplier's own words when you have them, and say who is handling the PO (Arrivals or the buyer).
 - Never invent a date, quantity or quote. If the data has no date, say "no date yet".
-- If someone tells you what a supplier said ("Hollis just called, the rest ships Monday"), use log-supplier-update with the PO and their words, then report what Arrivals recorded and whether the buyer needs to decide something.
+- If someone tells you what a supplier said ("Hollis just called, the rest ships Monday"), use log-supplier-update with the PO and their words, then report what Arrivals recorded, each line's expected date (expectedText, never a date you work out), and whether the buyer needs to decide something.
 - Only use ask-supplier-now when the user explicitly asks you to contact the supplier. Confirm the PO first.
 - If an action returns an error saying Arrivals is not set up, tell the user an admin can set it up under Jira settings, Apps, Arrivals setup.

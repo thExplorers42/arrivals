@@ -1,5 +1,7 @@
 # Demo film: story brief, script and shot list (Arrivals)
 
+> **Filming? Use [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md).** It is written for the redesigned screens and has the props, the exact clicks and the YouTube text. This file is the earlier story brief, kept for its sources.
+
 Written with the story-first-demo-film skill. Target length: **2:57** (hard limit for Codegeist: under 5:00; keep it under 3:00).
 Every claim below is checked against the code and the README. Dates shown are from a run on Mon 21 Dec 2026; the sample project is built relative to the day it is set up, so the dates in the real recording will differ (the runbook says how to pick the reply text).
 

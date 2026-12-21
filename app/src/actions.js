@@ -143,7 +143,13 @@ export async function logSupplierUpdate(payload, context, opts = {}) {
     buyerHandling: `${r.po?.agent?.takenBy || 'The buyer'} is handling this PO, so Arrivals recorded the update and wrote nothing to the supplier.`,
     none: 'Arrivals recorded the update. Nothing else was needed.',
   }[r.step] || r.step;
-  return { request: hit.key, recorded: r.changes, whatArrivalsDid: did, reason: r.reason, needsBuyer: r.needsHuman, why: r.reasons };
+  // The lines as they stand now, so the answer gives Arrivals' expected date and not the supplier's own.
+  const po = r.po ? reassess(r.po, st, (await listSuppliers()).find((x) => x.key === r.po.supplierKey)) : null;
+  const lines = (po?.lines || []).filter((l) => l.expected?.date).map((l) => {
+    const { line, material, neededText, promised, expectedText, status } = lineFacts(hit.key, po, l, today(st));
+    return { line, material, neededText, promised, expectedText, status };
+  });
+  return { request: hit.key, recorded: r.changes, lines, whatArrivalsDid: did, reason: r.reason, needsBuyer: r.needsHuman, why: r.reasons };
 }
 
 /** Asks the supplier now (or re-checks), as the buyer, through the JSM thread. */

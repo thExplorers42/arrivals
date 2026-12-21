@@ -3,10 +3,10 @@
 **DONE.** **Phase:** done (DONE.md). The build, the UI pass, the production proof, the submission kit and the end-to-end usage guide ([USAGE-E2E.md](USAGE-E2E.md), linked from the README, 21 Dec 16:08–16:58 UTC) are complete. What is left needs a person (BLOCKERS.md).
 
 **Production (what judges install)**
-- The production build is installed on the demo site: major version 2, now **2.17.0** (the UI upgrade: [UI-UPGRADE.md](UI-UPGRADE.md), before/after in `submission/ui-upgrade/`). The development install is gone.
+- The production build is installed on the demo site: major version 2, now **2.19.0** (the UI upgrade: [UI-UPGRADE.md](UI-UPGRADE.md), before/after in `submission/ui-upgrade/`). The development install is gone.
   - `scripts/prod-manifest.sh --deploy` deploys without the development web triggers.
   - `forge lint` is clean on both manifests.
-  - `forge eligibility -e production` says 2.17.0 is eligible for Runs on Atlassian.
+  - `forge eligibility -e production` says 2.19.0 is eligible for Runs on Atlassian.
 - MCP tools are switched on for the production install. Deploying keeps the switch on; only a reinstall resets it, so **don't reinstall**.
 - Proof, all on the production build (`proof/`):
   - a fresh install set up from the admin page;
@@ -14,13 +14,14 @@
   - statuses and the SLA for each kind of message;
   - Rovo chat;
   - an outside MCP client calling read and write tools, including Ask now on 2.12.0 with the caller named.
-- The sample on SDL is fresh, from Reset example data at 23:17 UTC on 21 Dec: SDL-144 to SDL-157, hero SDL-144 (PO 4500018342), untouched. It is ready to film today; on another day, run **Reset example data** first so the dates are relative to that day.
+- The sample on SDL is fresh, from Reset example data at 23:41 UTC on 21 Dec: SDL-158 to SDL-171, hero SDL-158 (PO 4500018342), untouched. It is ready to film today; on another day, run **Reset example data** first so the dates are relative to that day.
 
 **Submission kit (`submission/`)**
 - README.md (repo root): the user-flow and architecture diagrams, screens, measured results, proof links, and setup from source.
 - JUDGE-INSTALL.md: install, sample setup, the journey, Rovo, MCP (including the admin switch), real email, own project, the optional SLA.
 - DEVPOST.md: every field, both bonus write-ups, and a gallery order with captions.
-- DEMO-SCRIPT.md: a 2:57 story-first film with a 12 s MCP beat (Claude Code), a runbook, and a phone fallback while outgoing mail is off.
+- SHOOT-SCRIPT.md: what the user films from (about 2:55), with the props in `shoot-props/` and a table of dates per filming day.
+- DEMO-SCRIPT.md: the earlier story brief, a 2:57 story-first film with a 12 s MCP beat (Claude Code), a runbook, and a phone fallback while outgoing mail is off.
 - ARCHITECTURE.md, plus `diagrams/` (Mermaid sources, PNG and SVG).
 - `skills/arrivals-delivery-status/SKILL.md`: an open skill for MCP agents.
 - `screens/`: 5 production screenshots, cropped clean.
@@ -33,7 +34,7 @@
 - `npm test`: 45 of 45 pass, including the Ask now refusal path on the real code (`test/guards.test.mjs`).
 - `forge lint` (dev and prod manifests): "No issues found".
 - Mermaid: all 7 diagrams in README, ARCHITECTURE and DEVPOST render.
-- `forge eligibility -e production`: 2.14.0 eligible (2.17.0 since the UI upgrade).
+- `forge eligibility -e production`: 2.14.0 eligible (2.19.0 since the UI upgrade).
 - ignoreSelf check (12:00–12:30, by hand on production): the comment trigger skips everything Arrivals does itself and still processes a person's comment on a request Arrivals created and moved. Setup now also leaves sample requests in the statuses the live flow would (DECISIONS 51–52, proof/golden-journey.txt §6).
 - Not tested live: Ask now's refusal for someone outside the buyer and service team (one account on the site); unit tests cover it, and BLOCKERS §2 has the live check.
 

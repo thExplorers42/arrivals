@@ -249,7 +249,7 @@ function App() {
             <ModalBody>
               <Stack space="space.150">
                 <Text>Sent from you to {view.contactName || 'the supplier'} in the request thread. You handle the PO from here.</Text>
-                <TextArea value={text} onChange={(e) => setText(e.target.value)} />
+                <TextArea minimumRows={9} resize="vertical" value={text} onChange={(e) => setText(e.target.value)} />
               </Stack>
             </ModalBody>
             <ModalFooter>
