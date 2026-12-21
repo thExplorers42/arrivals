@@ -6,3 +6,5 @@ data/raw/
 *.xes
 *.xes.gz
 research/samples/
+data/bpi2019/burst-out/items.csv.gz
+app/node_modules/
