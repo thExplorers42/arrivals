@@ -197,6 +197,7 @@ For when it exists (Unlisted, not Private):
 | Commit metadata | **24 commits carried a personal Gmail address as author and committer.** Rewritten locally (below). |
 | Files over 20 MB, videos | None. The biggest file is `research/docs/jira-openapi.json` (2.5 MB). |
 | Display names | The proof logs show the demo account's display name (the entrant's own name) in "via an AI assistant" lines. Intended; it is the entrant. |
+| Local paths and the processing log | `BRIEF.md` and `research/briefs/*.txt` (the original briefs) hold absolute local paths that show the Mac's user folder name. `data/bpi2019/burst.log`, the record of the 4-minute BPI 2019 processing run, also names the temporary cloud VM's public IP and resource group (both deleted when the run ended) and a local log path. None is a secret, so they were left as written. |
 | `.gitignore` | Covers `.env`, `*.env`, `.dev/`, `node_modules/`, raw BPI files and `research/samples/`. |
 | README from scratch | Yes: "Try it" has install, register, deploy and install commands, and now names the prerequisites (Node.js 24, Forge CLI, `forge login`). |
 | LICENSE | Added: MIT, matching the sibling repos and the skill's licence. |
