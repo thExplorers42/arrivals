@@ -3,7 +3,7 @@
 import { myself, search } from './jira.js';
 import { getSettings, listSuppliers, reassess, today } from './store.js';
 import { addElsewhereReply, runAgent } from './agent.js';
-import { promisedText } from './view.js';
+import { promisedText, supplierRecordText } from './view.js';
 import { addWorkdays, fmt, isISO } from './core/dates.js';
 
 const n = (x) => Number(x).toLocaleString('en-US');
@@ -95,7 +95,8 @@ export async function supplierRecord(payload) {
   return {
     supplier: s.name, supplies: s.what || s.category, transitDays: s.transitDays,
     orderToReceiptDays: lead?.n ? { median: lead.p50, p20: lead.p20, p80: lead.p80, orders: lead.n } : null,
-    promises: slip?.n ? { recorded: slip.n, late: slip.late, keptRate: slip.keptRate, medianDaysLateWhenLate: slip.medianLate } : null,
+    promises: slip?.n ? { recorded: slip.n, late: slip.late, keptRate: slip.keptRate, medianDaysLateWhenLate: Math.round(slip.medianLate || 0) } : null,
+    inWords: (() => { const w = supplierRecordText({ ...(s.stats || {}), transitDays: s.transitDays }); return w ? [w.kept, w.usual].filter(Boolean) : []; })(),
     keepsPromises: reliable, recheckLeadWorkingDays: reliable ? st.policy?.recheckReliable ?? 3 : st.policy?.recheckUnreliable ?? 7,
     dataNote: s.sample ? 'Sample supplier. Its order-to-receipt history is real (BPI Challenge 2019); its promise record is sample data.' : null,
   };

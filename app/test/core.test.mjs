@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addWorkdays, workdaysBetween, rollForward, fmt, todayIn, weekdayName } from '../src/core/dates.js';
 import { leadStats, slipStats, isReliable, quantile } from '../src/core/stats.js';
-import { assessPO, assessLine, dockOf } from '../src/core/plan.js';
+import { assessPO, assessLine, dockOf, expectPart } from '../src/core/plan.js';
 import { validateExtraction, quoteFound, checkDateWords, dayFactsIn, isoWeekMonday, buildUserPrompt } from '../src/core/extract.js';
 import { applyStatements, receive, undo } from '../src/core/apply.js';
 import { decide, afterReply, handOffQuote } from '../src/core/rules.js';
@@ -236,4 +236,13 @@ test('templates: fixed ADF, no raw newlines, PO and need dates present', () => {
   assert.match(s, /Sent by Arrivals for Dana Whitfield/);
   assert.ok(!/\\n/.test(s), 'ADF text nodes must not contain newlines');
   assert.match(T.expediteDraft({ po, line: { ...po.lines[0], expected: { date: '2027-01-15' } }, contactName: 'Tom', buyerName: 'Dana', today }), /Could you ship part of it earlier/);
+});
+
+test('plan: the why sentence reads naturally for every kind of promise', () => {
+  const sup = { name: 'Valmont Polymers', transitDays: 2, slip: { n: 0 }, lead: { n: 0 } };
+  const line = { no: '10', qty: 10, need: '2027-01-15', received: 0 };
+  const ctx2 = { today: '2026-12-21', holidays: [], supplier: sup };
+  assert.match(expectPart({ kind: 'dock', date: '2026-12-29' }, line, {}, ctx2).why, /^Valmont Polymers said it arrives at your dock Tue 29 Dec\./);
+  assert.match(expectPart({ kind: 'ready', date: '2026-12-29' }, line, {}, ctx2).why, /^Valmont Polymers said it is ready for collection Tue 29 Dec/);
+  assert.match(expectPart({ kind: 'ship', date: '2026-12-29' }, line, {}, ctx2).why, /^Valmont Polymers said it ships Tue 29 Dec: at your dock Thu 31 Dec/);
 });

@@ -1,0 +1,20 @@
+# Rovo agent proof: the Arrivals agent in real Rovo chat (Jira, demo site, signed-in site user), 2026-12-21
+# Rovo chat > Change agent > search "Arrivals" > Arrivals. The agent showed its own conversation starters
+# ("Hollis just called: the rest of PO 4500018342 ships Monday", "How reliable is Hollis Can Co.?", "What's arriving this week?").
+
+## 1. "What's late or at risk for the next 10 working days?" (07:04 UTC)
+Answer (abridged): "There are 6 lines late or at risk for the next 10 working days." Each with PO, request key, supplier,
+line, quantity, needed and expected dates, the supplier's own words and who is handling it, e.g.
+"PO 4500018342 (SDL-46), Hollis Can Co., Line 10: 4,000 pcs 5 L open-top tin. Needed Mon 4 Jan, expected Fri 8 Jan.
+ "we can ship 2000 tins thu, rest the week after" (Handled by buyer)."
+
+## 2. "How reliable is Hollis Can Co.?" (07:05 UTC)
+Answer: "Hollis Can Co. is generally unreliable, keeping only 33% of their delivery promises. When they are late, they
+typically miss their promised date by a median of 3.5 days. Their orders usually take about 36 days from order to receipt
+(ranging from 22 to 49 days), and they have a 2-day transit time to our dock."
+(Fix made after this run: the action now returns the panel's own sentences and rounds the same way, so Rovo and the panel
+ both say "late ones by 4 days at the median".)
+
+## forge logs -e development (action lines)
+INFO    2026-12-21T07:04:44.701Z a34218fd-2bec-4f8d-bd7e-51fb7da7493f action late-lines {"results":6,"within":10,"supplier":null}
+INFO    2026-12-21T07:05:37.956Z 284eea2d-9d31-447a-86eb-98e6e32b46cd action supplier-record {"found":true}

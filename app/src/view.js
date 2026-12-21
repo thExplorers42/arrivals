@@ -54,7 +54,7 @@ function waitingText(po, today) {
   return `Waiting for ${/s$/i.test(who) ? `${who}'` : `${who}'s`} reply since ${fmt(a.lastAsked, today)}.`;
 }
 
-function supplierRecordText(s) {
+export function supplierRecordText(s) {
   if (!s) return null;
   const slip = s.slip || {};
   const lead = s.lead || {};

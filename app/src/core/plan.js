@@ -70,7 +70,8 @@ export function expectPart(part, line, po, ctx) {
     let low = docked.low;
     let high = docked.dock;
     let basis = 'promise';
-    const said = describePart(part, today);
+    // Sentence form for "<supplier> said it …": list phrases like "at your dock Tue 22 Dec" need a verb here.
+    const said = part.kind === 'dock' ? `arrives ${describePart(part, today)}` : part.kind === 'ready' ? `is ${describePart(part, today)}` : describePart(part, today);
     const transit = supplier.transitDays || 0;
     // "said it ships Thu 31 Dec: at your dock Tue 5 Jan with 2 days in transit" (no conversion when they named the dock date).
     const atDock = part.kind === 'dock' ? '' : `: at your dock ${fmt(docked.dock, today)}${transit ? ` with ${plural(transit, 'working day')} in transit` : ''}`;

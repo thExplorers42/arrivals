@@ -8,10 +8,23 @@ import { contextLabel, lozenge } from './view.js';
 import { adminPayload, expeditePayload, panelPayload, queuePayload } from './payloads.js';
 import { applyImport, decodeUpload, previewImport, sampleReport } from './importer.js';
 import { hourIn, isWorkday } from './core/dates.js';
+import * as A from './actions.js';
 
 export { probe } from './probe.js';
 export { evalCase, devRun } from './dev.js';
-export { lateLines, poStatus, supplierRecord, arriving, logSupplierUpdate, askSupplierNow } from './actions.js';
+// One log line per Rovo or MCP call, naming the caller by context keys only (no inputs, no personal data).
+// The development trigger calls actions.js directly, so these lines come only from real clients.
+const called = (name, fn) => async (payload, context) => {
+  const keys = Object.keys(payload?.context || {});
+  console.log(`called ${name} via ${payload?.context?.agentId ? 'Rovo agent' : 'MCP or another client'} (context keys: ${keys.join(',') || 'none'})`);
+  return fn(payload, context);
+};
+export const lateLines = called('late-lines', A.lateLines);
+export const poStatus = called('po-status', A.poStatus);
+export const supplierRecord = called('supplier-record', A.supplierRecord);
+export const arriving = called('arriving', A.arriving);
+export const logSupplierUpdate = called('log-supplier-update', A.logSupplierUpdate);
+export const askSupplierNow = called('ask-supplier-now', A.askSupplierNow);
 
 const agentQueue = new Queue({ key: 'arrivals-agent' });
 
