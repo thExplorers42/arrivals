@@ -37,7 +37,7 @@ Built for Atlassian Codegeist 2026 on Forge (category: Apps for Business Teams, 
 
 | Step in the buyer's week | What Arrivals does | Who decides |
 |---|---|---|
-| Bring in the open POs | **Update from open-PO report**: paste from Excel or upload a CSV/TSV. It recognises SAP ME2N column names and generic ones, European or US dates and numbers. A preview lists new POs, new suppliers, changed need dates and quantities, receipts, and tracked POs that dropped off the report. | The buyer applies the preview. Nothing changes before that. |
+| Bring in the open POs | **Import orders**: paste from Excel or upload a CSV/TSV. It recognises SAP ME2N column names and generic ones, European or US dates and numbers. A preview lists new POs, new suppliers, changed need dates and quantities, receipts, and tracked POs that dropped off the report. | The buyer applies the preview. Nothing changes before that. |
 | Ask each supplier | One plain email per PO through JSM, sent as the buyer with a line saying Arrivals sent it, and the request moves to Waiting for customer. Working days and hours only, at most one email per PO per day. A reminder after 2 working days without a reply. | – |
 | Read the reply | Forge LLM (Claude Sonnet) reads the reply: dates, ship or dock date, quantities and splits. Every fact must quote the supplier word for word, or code drops it. Arrivals then writes back what it noted ("reply if that's not right"). That needs no answer, so it comes from Arrivals itself and doesn't start the supplier's clock. | The supplier can correct the read-back. |
 | Know what to believe | **Expected** = the promise converted to a dock date with the supplier's transit days, then moved by that supplier's record ("at the median their promises run 3 days late (6 of the last 9 were late), so expect Fri 8 Jan"). With no promise yet, it comes from the supplier's order-to-receipt history. | – |
@@ -49,27 +49,27 @@ Built for Atlassian Codegeist 2026 on Forge (category: Apps for Business Teams, 
 
 ## Screens
 
-All screens are UI Kit in Jira with Atlassian Design System components. The shots are from the production install on the demo site, on the sample project.
+The screens are UI Kit in Jira, with its charts and progress tracker, plus one component of our own: the delivery timeline, drawn in a UI Kit `Frame`. The shots are from the production install on the demo site, with the example orders. [UI-UPGRADE.md](UI-UPGRADE.md) has the design.
 
-**The Arrivals list** (a JSM queue page in the project sidebar). It opens on what needs you:
+**The Arrivals list** (a JSM queue page in the project sidebar). Counts, a timeline of the most urgent deliveries, open lines by week, and the POs that need you:
 
-![The Arrivals list: four POs need the buyer, each with one sentence saying why, and its needed and expected dates](submission/screens/arrivals-list.png)
+![The Arrivals list: counts for Needs you, Late, At risk and On track; a timeline of the most urgent deliveries; open lines by week needed; and the POs that need the buyer](submission/screens/arrivals-list.png)
 
-**The Arrivals panel** on each PO request. Collapsed, it shows the answer ("No date, at risk", "4 working days late"). Open, it says who is handling the PO and what happens next. Here Tom at Hollis has just replied "we can ship 2000 tins thu, rest the week after – waiting on coil":
+**The Arrivals panel** on each PO request. Collapsed, it shows the answer ("No date, at risk", "4 working days late"). Open, a timeline compares the date needed with the date to expect, a tracker shows the follow-up stage, and a box says who is handling the PO and what happens next. Here Tom at Hollis has just replied "we can ship 2000 tins thu, rest the week after – waiting on coil":
 
 ![PO 4500018342 after Tom's reply: Needs you, expected Fri 8 Jan against a need date of Mon 4 Jan, Tom's own words, and three choices: Ask to expedite, Accept the new date, I'll handle it](submission/screens/po-request.png)
 
-Further down, each date says why, and the supplier's record says which part is real data:
+Under **Details**, each date says why:
 
-<img src="submission/screens/panel-why.png" width="404" alt="The panel further down: why each half of line 10 is expected when it is, line 20 with no date yet, and Hollis's record">
+<img src="submission/screens/panel-why.png" width="404" alt="The panel further down: why each half of line 10 is expected when it is, and line 20 with no date yet">
 
 **Rovo**: a planner asks the Arrivals agent "Will the tins for filling run FR-2201 make it?" next to the list:
 
 ![Rovo chat with the Arrivals agent: No, the tins for filling run FR-2201 are expected to be late by 4 working days, with each line's dates and Tom's words](submission/screens/rovo-answer.png)
 
-**Arrivals setup** (Jira settings › Apps): a sample project in about a minute, or one of your own service projects. It also shows how Arrivals writes to suppliers and each supplier's record.
+**Arrivals setup** (Jira settings › Apps): connect a service project or explore with example orders. Once it runs, it shows which suppliers keep their promises, how messages go out, and the schedule. Each screen opens with a short tour the first time a person sees it.
 
-![Arrivals setup on a new install: Try it with a sample project, with the project key ARR, an optional switch to send the sample supplier emails to your own inbox, and Set up sample project](submission/screens/setup-sample.png)
+![Arrivals setup: a chart of delivery promises kept and late for each supplier, above the supplier table](submission/screens/setup-suppliers.png)
 
 ## How it works
 
@@ -193,7 +193,7 @@ forge deploy -e development
 forge install --site <your-site>.atlassian.net --product jira -e development
 ```
 
-Then open **Jira settings › Apps › Arrivals setup** and click **Set up sample project**. You need a site with Jira Service Management, and Rovo for the agent. JSM emails suppliers only when the site's outgoing mail is on (Jira settings › System › Outgoing mail); some new developer sites start with it off. Development builds include three web triggers used for testing (`dev-run`, `dev-probe`, `dev-eval`); `scripts/prod-manifest.sh` writes the production manifest without them and checks it.
+Then open **Jira settings › Apps › Arrivals setup** and click **Create example project**. You need a site with Jira Service Management, and Rovo for the agent. JSM emails suppliers only when the site's outgoing mail is on (Jira settings › System › Outgoing mail); some new developer sites start with it off. Development builds include three web triggers used for testing (`dev-run`, `dev-probe`, `dev-eval`); `scripts/prod-manifest.sh` writes the production manifest without them and checks it.
 
 Developer tools: `scripts/dev.sh` drives the `dev-run` trigger (setup, agent steps, simulated replies, screen payloads, actions), `scripts/site.sh` is a small REST helper, and `scripts/shoot-ui.sh` renders all screen states locally from real resolver output. Their state lives in the git-ignored `.dev/` folder.
 

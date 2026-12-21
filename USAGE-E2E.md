@@ -1,6 +1,6 @@
 # Arrivals: end-to-end usage
 
-Every step here was done by hand on the **production** install (version 2.14.0, the build judges install) on our demo site, on Mon 21 Dec 2026 between 16:08 and 16:57 UTC, unless a step names another proof. Steps marked **(not re-checked today)** come from the code or from earlier proof and were not repeated in this walk. The sample project there has the key SDL; a new install suggests ARR. Sample dates are relative to the day you set it up, so yours will differ. Text in quotes is what the screen or Jira said. "You" is the buyer.
+Every step here was done by hand on the **production** install (version 2.14.0, the build judges install) on our demo site, on Mon 21 Dec 2026 between 16:08 and 16:57 UTC, unless a step names another proof. The screens were redesigned in 2.15.0 (same actions, data and permissions); the screen descriptions and images below are from that version. Steps marked **(not re-checked today)** come from the code or from earlier proof and were not repeated in this walk. The sample project there has the key SDL; a new install suggests ARR. Sample dates are relative to the day you set it up, so yours will differ. Text in quotes is what the screen or Jira said. "You" is the buyer.
 
 Contents: [1 Who and what for](#1-who-uses-it-and-what-for) · [2 Install](#2-install) · [3 Screens and actions](#3-every-screen-and-action-in-the-order-you-meet-them) · [4 Rovo agent](#4-the-rovo-agent) · [5 MCP](#5-mcp) · [6 Without anyone clicking](#6-what-happens-without-anyone-clicking) · [7 Reset and demo data](#7-reset-and-demo-data) · [8 Limits](#8-limits-and-known-gaps) · [9 Troubleshooting](#9-troubleshooting)
 
@@ -59,10 +59,8 @@ flowchart TD
 
 **Jira settings** (gear, top right) › **Apps** › **Arrivals setup** in the left menu. A new install shows two cards.
 
-![Arrivals setup on a new install: Try it with a sample project (key ARR), an optional switch to send the sample supplier emails to your own inbox, and Set up sample project](submission/devpost/gallery-5-setup.png)
-
-- **Try it with a sample project**: keep the key **ARR** (or type another unused key). Optionally switch on **Send the sample supplier emails to my inbox (as plus-addresses of my email)**. Click **Set up sample project**. A progress bar shows "Adding six suppliers with their real receipt history…" and then "Creating purchase orders… 4 of 14" up to 14 of 14. A fresh install on our site finished setup in about 50 s ([proof/golden-journey.txt](proof/golden-journey.txt) §1).
-- **Use one of your service projects**: choose the project, then **Use this project**. Arrivals adds its request type to that project and puts you on the service team. Nothing else changes; you then bring in POs with the open-PO report (section 3.9).
+- **Connect a service project**: choose the project, then **Connect project**. Arrivals adds its request type to that project and puts you on the service team. Nothing else changes; you then bring in POs with **Import orders** (section 3.9).
+- **Explore with example orders**: keep the key **ARR** (or type another unused key). Optionally switch on **Send supplier emails to my inbox** (they go to plus-addresses of your email). Click **Create example project**. A progress tracker (Project, Suppliers, Orders) runs up to "Creating purchase orders… 14 of 14". A fresh install on our site finished setup in about 50 s ([proof/golden-journey.txt](proof/golden-journey.txt) §1).
 
 What the sample setup creates, checked on the demo site:
 
@@ -74,7 +72,7 @@ What the sample setup creates, checked on the demo site:
 | 14 **requests**, one per open PO | At different stages: asked with no reply yet, promised, late, a question from the supplier, two reminders without a reply, one fully received. A request waiting for the supplier is in **Waiting for customer**, the received one is **Resolved**, the rest **Waiting for support**. |
 | Each supplier's **record** (app storage) | Real order-to-receipt history from the BPI Challenge 2019 purchasing log, plus invented past promises. |
 
-When it finishes, the page says **"Arrivals is running on ARR"** (SDL on our site). Section 3.10 shows what the page holds from then on.
+When it finishes, the page says **Running** next to the project name. Section 3.10 shows what the page holds from then on.
 
 ### Switch on the MCP tools (one step per installation)
 
@@ -90,30 +88,32 @@ The PO used throughout is the sample's main one: **PO 4500018342 · Hollis Can C
 
 Open the **Supplier deliveries** project. In its sidebar under **Queues**, click **Arrivals**.
 
-![The Arrivals list: Needs you (4), At risk (7), All open (16), with one sentence per PO saying why it needs the buyer](submission/devpost/gallery-3-list.png)
+![The Arrivals list: four counts, a timeline of the most urgent deliveries, open lines by week needed, and the POs that need the buyer](submission/devpost/gallery-3-list.png)
 
-- A sentence at the top: "<n> POs need you. Arrivals is following up <n> POs with suppliers. <n> open lines are late or at risk."
-- Four tabs: **Needs you (N)**, **At risk (N)**, **All open (N)**, **All**.
-  - **Needs you** has one row per PO that needs a decision: **PO**, **What needs you** (one sentence), **Needed**, **Expected**, **Status**. On a fresh sample this is 3 POs (proof §6, the 12:29 UTC restart); the first hourly run in working hours adds a fourth (PO 4500018371, Iris Colour, 2 working days late).
-  - The other tabs have one row per line: **PO** (and line), **Supplier**, **Material** (with quantity), **Needed**, **Promised**, **Expected**, **Status**, **With** (Arrivals, the person handling it, or a **Needs you** lozenge).
-- The footnote explains the dates: "Needed: the date the line must be at your dock. Promised: the supplier's own words, as a dock date. Expected: the promise adjusted by how this supplier has kept past promises, or their usual lead time when there's no promise yet."
-- **Update from open-PO report** brings in your POs (3.9). **Refresh** reloads.
+- The first time each person opens the page, a four-step tour explains it. **Skip** or **Done** remembers that; **Take the tour** replays it. The PO panel and Arrivals setup have their own short tour.
+- Four counts: **Needs you** (POs), **Late**, **At risk** and **On track** (lines). Select one to show those rows in the table.
+- **Most urgent deliveries**: one row per line. The dashed line is the date you need it, the diamond is the supplier's promise, the dot is the expected date and the band its likely range. A dot right of the dashed line arrives late. Select a row to open its request.
+- **Open lines by week needed**, stacked by status.
+- Tabs: **Needs you** (one row per PO, with the reason), **Late**, **At risk**, **On track**, **All open**, **Received** (one row per line: PO, supplier, material, needed, promised, expected, status, who has it). On a fresh example project 3 POs need you (proof §6); the first hourly run in working hours adds a fourth (PO 4500018371, Iris Colour, 2 working days late).
+- **Import orders** brings in your POs (3.9). **Refresh** reloads.
 - Click a PO number to open its request.
 
-The page lives in every service project's sidebar, because JSM lists app pages everywhere. In a project Arrivals doesn't run in, it says "Arrivals follows up purchase orders in Supplier deliveries" and links there.
+The page lives in every service project's sidebar, because JSM lists app pages everywhere. In a project Arrivals doesn't run in, it says "Open orders are in Supplier deliveries" and links there.
 
 ### 3.2 A PO request and its Arrivals panel
 
-The request is an ordinary JSM request: the supplier's contact is the customer, the description lists the lines, and a last paragraph says which data is invented. In the right column, the **Arrivals** panel shows:
+The request is an ordinary JSM request: the supplier's contact is the customer, and the description lists the lines. In the right column, the **Arrivals** panel shows:
 
 - **Collapsed**: the date people ask about ("Expected Fri 8 Jan", "No date yet", "All received") and a lozenge: **Needs you**, **N working days late**, **No date, at risk**, **At risk**, **Waiting for reply**, **Not asked yet**, **On track** or **Received**.
 - **Open**:
   - the lozenge and a headline ("Expected Mon 28 Dec · needed Thu 7 Jan"), with how much time is left or how late;
+  - a **timeline** per open line: the date you need (dashed), the promise (diamond), the expected date (dot) and its likely range;
+  - the follow-up stage: **Ask**, **Reply**, **Date**, **Delivery**;
   - a box saying **who is handling the PO** and what happens next, with the buttons that make sense now;
-  - each line with **Needed**, **Promised** and **Expected**, the supplier's own words with who said them and how, and why Expected is that date;
+  - **Details** tab: each line with **Needed**, **Promised** and **Expected**, the supplier's own words with who said them and how, and why Expected is that date;
   - **Add supplier update** and **Mark received**;
-  - the supplier's record ("Kept 3 of their last 9 promises; at the median their promises run 3 days late") and where the history comes from;
-  - **Activity**, the log, where each recorded statement has **Undo**.
+  - **Supplier** tab: promises kept ("3 of 9 promises kept", "Typically 3 days late") and the usual time from order to delivery;
+  - **Activity** tab: the log, where each recorded statement has **Undo**.
 
 ![A PO request with the Arrivals panel: Arrivals is handling this PO, waiting for the supplier's reply, with Ask now and I'll handle it, and the line's needed, promised and expected dates](submission/usage/po-arrivals-handling.png)
 
@@ -123,7 +123,7 @@ On the main PO, before anything happens, the panel said **"Arrivals is handling 
 
 When a supplier answers by email or in the portal, Arrivals reads it by itself (section 6). When they phone or text, you add it:
 
-1. Click **Add supplier update**. The dialog says: "Type or paste what Tom Reyes told you. Arrivals reads it like an emailed reply and confirms it to the supplier in writing."
+1. Click **Add supplier update**. The dialog says the dates update and Tom Reyes gets a written confirmation.
 2. **How did they tell you?** is **Phone call** (also: Email to me, Text or chat message, In person). Under **What they said**, paste:
    > we can ship 2000 tins thu, rest the week after – waiting on coil
 3. Click **Add** (it says "Reading…" while it works). On production the reading took 3.4 s (2,254 tokens in, 481 out); the dialog closed about 11 s after the click.
@@ -142,13 +142,13 @@ What happened, checked over REST and on screen:
 
 The panel now says **Needs you** with the reason and Tom's quote, and offers:
 
-- **Ask to expedite**: opens "Ask Hollis Can Co. to expedite" with a draft you can edit: "Hi Tom, We need 4,000 pcs 5 L open-top tin, lacquered at our dock by Mon 4 Jan for Filling run FR-2201 (Interior Matt White). Your current date gets it here Fri 8 Jan, which is too late for us. Could you ship part of it earlier, or expedite? Thanks, <your first name>". The dialog says it "goes to Tom Reyes from you, in the request thread … Arrivals then leaves this PO to you and keeps recording what they reply." **Send** posts it as your public reply; the PO becomes yours (log: "<you> asked Hollis Can Co. to expedite").
+- **Ask to expedite**: opens "Ask Hollis Can Co. to expedite" with a draft you can edit: "Hi Tom, We need 4,000 pcs 5 L open-top tin, lacquered at our dock by Mon 4 Jan for Filling run FR-2201 (Interior Matt White). Your current date gets it here Fri 8 Jan, which is too late for us. Could you ship part of it earlier, or expedite? Thanks, <your first name>". The dialog says it is sent from you in the request thread and that you handle the PO from there. **Send** posts it as your public reply; the PO becomes yours (log: "<you> asked Hollis Can Co. to expedite").
 - **Accept the new date**: the late date becomes the plan and Arrivals carries on.
 - **I'll handle it**: the PO becomes yours without writing anything.
 
-Further down, each date says why:
+In **Details**, each date says why:
 
-![Why each half of line 10 is expected when it is, line 20 with no date yet, and Hollis's record](submission/devpost/gallery-2-why.png)
+![Why each half of line 10 is expected when it is, and line 20 with no date yet](submission/devpost/gallery-2-why.png)
 
 ### 3.5 While the PO is yours
 
@@ -171,18 +171,18 @@ Result on production (reading 2.7 s, 2,357 tokens in, 377 out):
 
 Reply to the supplier in the request (**Reply to customer**), as you would without Arrivals. Within seconds Arrivals steps back: the PO is assigned to you, the log says "<you> wrote to the supplier, so Arrivals stepped back", and the panel says you're handling it. **Hand back to Arrivals** resumes. Checked by hand on production at 12:02–12:05 UTC (proof §6). Internal comments don't count: only a public reply does.
 
-![After the buyer replied to the supplier in the request: You're handling this PO, Arrivals records what the supplier says but sends nothing until you hand it back, and Hand back to Arrivals](submission/usage/po-you-handle.png)
+![After the buyer replied to the supplier in the request: You're handling this PO, with the expected dates above it](submission/usage/po-you-handle.png)
 
 ### 3.8 Mark received, and Undo
 
-- **Mark received** opens a dialog: **Line**, **Quantity received (leave empty for all of it)**, **Received on (leave empty for today)**. "Each receipt teaches Arrivals how this supplier keeps promises." When every line is received, the request is resolved.
+- **Mark received** opens a dialog: **Line**, **Quantity (empty for all)**, **Date (empty for today)**. Each receipt adds to the supplier's record. When every line is received, the request is resolved.
 - Every recorded statement in **Activity** has **Undo**, which also removes what a receipt added to the supplier's record.
 
-### 3.9 Update from open-PO report
+### 3.9 Import orders
 
-On the Arrivals list, **Update from open-PO report**:
+On the Arrivals list, **Import orders**:
 
-1. Paste rows copied from Excel, or **Upload a CSV** (CSV or tab-separated, with a header row). SAP ME2N column names work as they are; so do generic ones (PO, item, supplier, description, quantity, delivery date, plus unit, open quantity, order date, confirmed date and supplier email). On a sample project, **Use a sample report** fills in a report.
+1. Paste rows copied from Excel, or **Upload a CSV** (CSV or tab-separated, with a header row). SAP ME2N column names work as they are; so do generic ones (PO, item, supplier, description, quantity, delivery date, plus unit, open quantity, order date, confirmed date and supplier email). On a sample project, **Use an example report** fills in a report.
 2. **Preview changes**. Nothing changes yet. The preview counts the POs in the report, new POs and new suppliers, changes to tracked POs (need dates, quantities, receipts) and tracked POs missing from the report, and says how it read the dates. **(Not re-checked today.)**
 3. **Apply**. A progress bar, then "Done" with the number of updates made. **(Not re-checked today.)**
 4. **Close**. The list reloads. New POs become requests, and Arrivals asks their suppliers for dates in its next working-hours run, one email per PO.
@@ -191,12 +191,12 @@ A PO that is missing from the report can be marked received ("A PO usually leave
 
 ### 3.10 Arrivals setup, once it is running
 
-After setup, **Arrivals setup** shows **(as the code renders it; the page was last opened on production at 16:58 UTC for the reset)**:
-- "Arrivals is running on SDL", and where buyers find the list. A warning if the buyer isn't on the service team.
-- **How Arrivals writes to suppliers**: as the buyer with a line saying Arrivals sent it (default), or as the Arrivals app; a switch for confirming dates back to the supplier after each reply; the rules ("Working days only, 8:00–17:00 <time zone>. At most one email per PO per day. Reminders after 2 working days; the buyer is told after 2 reminders. Re-checks 3 working days before the promised date (7 for suppliers who are often late)."); and **Run Arrivals now**.
-- **Suppliers**: each supplier's usual order-to-receipt time, promises kept, a **Keeps promises** or **Often late** lozenge, and where the data comes from.
-- **Sample project**: **Start the sample again** (section 7).
-- A usage line: "Replies read today: <n> (<n> tokens)".
+After setup, **Arrivals setup** shows **Running** with the project, **Run now**, **Take the tour**, a warning if the buyer isn't on the service team, and three tabs:
+![Arrivals setup: promises kept and late per supplier](submission/screens/setup-suppliers.png)
+
+- **Suppliers**: a chart of promises kept and late per supplier, then a table with the usual order-to-receipt time, promises kept, and a **Keeps promises** or **Often late** lozenge.
+- **Messages**: send questions as the buyer (default, with a line saying Arrivals sent it) or as Arrivals; confirm dates to the supplier after each reply; and the schedule (working hours, 1 email per PO per day, reminders, when a PO goes to the buyer, re-checks).
+- **Example data**: **Reset example data** (section 7).
 
 ### 3.11 Finding POs with JQL
 
@@ -272,13 +272,13 @@ handledBy: "buyer (needs a decision: Line 10 is expected after the need date: th
 - A public comment from the supplier's side (a customer, or the PO's contact), by email or in the portal, is read by Forge LLM like the phone note in 3.3: dates recorded, a read-back, and a hand-off if a line will miss its date or the reply asks something.
 - A public reply from someone on the team is you taking the PO over (3.7).
 - Internal comments are ignored.
-- **ignoreSelf**: comments Arrivals writes itself don't start the trigger. Nothing Arrivals does needs them to: setup, Ask now, expedite, and updates added in the panel, Rovo or MCP run their next step directly. Checked by hand on production: sample setup and Start the sample again created SDL-88 to SDL-101 with no trigger run; Ask now posted as the buyer with no trigger run; a public reply the buyer typed afterwards on that same request was processed within seconds ("comment … authorType atlassian") and took the PO over ([proof/golden-journey.txt](proof/golden-journey.txt) §6).
+- **ignoreSelf**: comments Arrivals writes itself don't start the trigger. Nothing Arrivals does needs them to: setup, Ask now, expedite, and updates added in the panel, Rovo or MCP run their next step directly. Checked by hand on production: sample setup and Reset example data created SDL-88 to SDL-101 with no trigger run; Ask now posted as the buyer with no trigger run; a public reply the buyer typed afterwards on that same request was processed within seconds ("comment … authorType atlassian") and took the PO over ([proof/golden-journey.txt](proof/golden-journey.txt) §6).
 
 **The hourly run** (scheduled trigger, every hour; on our site it fires at about 14 minutes past):
 - Only on working days between 8:00 and 17:00 in the buyer's time zone (America/New_York on our site). Outside those hours it logs "hourly: outside working hours" and does nothing (seen at 12:14 UTC, 7:14 in New York).
 - In hours, it queues one step per open PO on an async queue (16:14 UTC today: "hourly: queued 13", the 14th was received). Each step decides one of: ask for dates; a reminder after 2 working days without a reply; hand the PO to the buyer after 2 reminders; a "still on track?" check before the promised date (3 working days ahead for suppliers who keep promises, 7 for those who don't); or nothing. At 13:14 UTC today it sent two first asks (SDL-106, SDL-115), two re-checks (SDL-103, SDL-105) and handed SDL-113 to the buyer ("Line 10 is expected after the need date…"). At 16:14 every step was "none" with its reason, for example "Waiting for Northgate Labels' reply" or "Next check Wed 23 Dec".
 - At most one email per PO per day; a PO you are handling is skipped.
-- **Run Arrivals now** on the setup page queues the same steps immediately.
+- **Run now** on the setup page queues the same steps immediately.
 
 **JSM's own rules** still apply: a question to the supplier moves the request to **Waiting for customer**; a reply from the supplier moves it to **Waiting for support**. Read-backs and "still on track?" checks need no answer, so they come from the Arrivals app and leave the status alone.
 
@@ -310,7 +310,7 @@ sequenceDiagram
 
 ## 7. Reset and demo data
 
-**Start the sample again** (Arrivals setup › Sample project) puts all 14 sample POs back as they were, with dates moved to today. On production it took 1 min 36 s (12:29:02–12:30:38 UTC, [proof/golden-journey.txt](proof/golden-journey.txt) §6). We ran it again by hand at the end of this walk: 16:55:58–16:57:02 UTC (64 s; "Removing the sample requests…", "Adding six suppliers with their real receipt history…", "Creating purchase orders… 4 of 14" to 12 of 14, then "Arrivals is running on SDL"). It recreated SDL-116 to SDL-129; the main PO is SDL-116 in **Waiting for customer**, and the received PO is **Resolved**. The demo site is back at its starting state.
+**Reset example data** (Arrivals setup › Example data) puts all 14 sample POs back as they were, with dates moved to today. On production it took 1 min 36 s (12:29:02–12:30:38 UTC, [proof/golden-journey.txt](proof/golden-journey.txt) §6). We ran it again by hand at the end of this walk: 16:55:58–16:57:02 UTC (64 s; with a progress bar). It recreated SDL-116 to SDL-129; the main PO is SDL-116 in **Waiting for customer**, and the received PO is **Resolved**. After the UI upgrade it was reset again (23:16:40–23:17:43 UTC): SDL-144 to SDL-157, main PO SDL-144. The demo site is back at its starting state.
 
 What it touches:
 - **Deletes** every request whose PO is marked as sample: the 14 from setup, and POs added by a sample open-PO report. Requests you created yourself, or POs from your own report, stay.
@@ -332,7 +332,7 @@ To remove everything: uninstall the app (Jira settings › Apps › Manage apps)
 ## 8. Limits and known gaps
 
 - **Forge LLM budget.** Forge gives each app about $1 of AI reading per hour, **shared by every installation and environment of the app**. One reading costs about a cent (today on production: 2,254–2,357 tokens in, 377–481 out). A full judge run makes 3 readings (Tom's reply, the good news, the Rovo write), 5 with the optional MCP write and a real email. About 20 full runs fit in one clock hour. If the budget runs out, the reply isn't read: the panel says "Arrivals' hourly limit for AI reading was reached, so this reply wasn't read…", nothing is guessed, and the call isn't retried.
-- **Dates are relative to the setup day.** The sample's need dates, promises and history move with the day you run setup or Start the sample again. Screens and numbers here are from Mon 21 Dec 2026; yours will differ.
+- **Dates are relative to the setup day.** The sample's need dates, promises and history move with the day you run setup or Reset example data. Screens and numbers here are from Mon 21 Dec 2026; yours will differ.
 - **Working hours.** The hourly run writes only on working days, 8:00–17:00 in the buyer's time zone. Panel buttons, Rovo and MCP work at any time.
 - **One buyer, one project per installation.** The buyer is whoever ran setup; Arrivals runs in one service project.
 - **Real email needs outgoing mail.** On our demo site it is off, so supplier emails aren't delivered there; replies were added as phone notes, through Rovo and MCP, or typed into the request.
@@ -344,8 +344,8 @@ To remove everything: uninstall the app (Jira settings › Apps › Manage apps)
 ## 9. Troubleshooting
 
 1. **The Arrivals panel doesn't show on a request.** It shows only on requests created by Arrivals (sample setup or the open-PO report), which carry its PO record. Other requests and work items have no panel.
-2. **Setup says "<name> isn't on the service team in <KEY>".** JSM treats that person's replies as a customer's, so requests don't move to Waiting for customer when Arrivals asks. Add them in **Space settings › Access** with the role **Service Desk Team**, or run **Start the sample again**, which adds the buyer.
-3. **Nothing goes out, or a supplier never answers.** Outside working days and 8:00–17:00 in the buyer's time zone, the hourly run waits; use **Ask now**, or **Run Arrivals now** on the setup page. If emails don't arrive at all, check **Jira settings › System › Outgoing mail**.
+2. **Setup says "<name> isn't on the service team in <KEY>".** JSM treats that person's replies as a customer's, so requests don't move to Waiting for customer when Arrivals asks. Add them in **Space settings › Access** with the role **Service Desk Team**, or run **Reset example data**, which adds the buyer.
+3. **Nothing goes out, or a supplier never answers.** Outside working days and 8:00–17:00 in the buyer's time zone, the hourly run waits; use **Ask now**, or **Run now** on the setup page. If emails don't arrive at all, check **Jira settings › System › Outgoing mail**.
 4. **"Arrivals' hourly limit for AI reading was reached".** The shared Forge LLM budget (section 8) ran out this hour. Add the update again after the next hour starts (UTC), or record the dates yourself.
 5. **The MCP client can't find your site, or lists no Arrivals tools.** Switch the tools on (section 2). A reinstall turns the switch off; deploys keep it. Then sign in again from the client.
 

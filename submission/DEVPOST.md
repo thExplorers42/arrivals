@@ -9,7 +9,7 @@ Devpost does not render Mermaid. Where a diagram appears below, insert the match
 2. `submission/screens/arrivals-list.png`: "The Arrivals list in Jira Service Management opens on the POs that need the buyer, each with one sentence saying why."
 3. `submission/screens/panel-why.png`: "Each expected date says how it was reached, and the supplier's record says which part is real data."
 4. `submission/screens/rovo-answer.png`: "A planner asks the Arrivals agent in Rovo whether the tins for a filling run will make it."
-5. `submission/screens/setup-sample.png`: "Setup on a new install: a sample paint plant with real supplier history in about a minute."
+5. `submission/screens/setup-suppliers.png`: "Setup: which suppliers keep their delivery promises."
 6. `submission/diagrams/user-flow.png`: "Who does what: blue is Arrivals, yellow is people."
 7. `submission/diagrams/architecture.png`: "One Forge app on Jira Service Management, Rovo and the Atlassian MCP server."
 
@@ -84,7 +84,7 @@ Arrivals runs inside Jira Service Management. Each purchase order is one request
 7. Meanwhile a planner asks the **Arrivals** agent in Rovo: "Will the tins for filling run FR-2201 make it?" The agent answers with the dates and Tom's words, without asking the buyer.
 
 **Features**
-- **Update from open-PO report:** paste from Excel or upload a CSV. It reads SAP ME2N or generic column names, and European or US dates. A preview lists new POs and suppliers, changed need dates and quantities, receipts, and POs that dropped off the report, before anything changes.
+- **Import orders:** paste from Excel or upload a CSV. It reads SAP ME2N or generic column names, and European or US dates. A preview lists new POs and suppliers, changed need dates and quantities, receipts, and POs that dropped off the report, before anything changes.
 - **Asks, reminders and re-checks** go out as plain email through JSM, on working days and hours only, at most one per PO per day. Questions go out as the buyer, with a line saying Arrivals sent them, and move the request to Waiting for customer. Read-backs and "still on track?" checks need no answer, so they come from Arrivals itself.
 - **Risk-based re-checks.** A "still on track?" email goes 3 working days before the promised date to suppliers who keep their promises, and 7 days before to those who don't. Reliable suppliers get fewer emails.
 - **Hand-off only when a person must decide:**
@@ -92,7 +92,7 @@ Arrivals runs inside Jira Service Management. Each purchase order is one request
   - the reply asks a question or proposes a change;
   - the supplier is silent after 2 reminders.
 - **Take over at any time.** If the buyer replies to the supplier in the thread, Arrivals notices and steps back. **Hand back to Arrivals** resumes. Every recorded change has **Undo**.
-- **The Arrivals list** (a JSM queue page) replaces the buyer's spreadsheet: **Needs you**, **At risk**, **All open**. **The Arrivals panel** on each request answers "when will it really arrive?", and each date says why.
+- **The Arrivals list** (a JSM queue page) replaces the buyer's spreadsheet: counts of what needs you, a delivery timeline of needed against expected dates, and tables behind them. **The Arrivals panel** on each request answers "when will it really arrive?", and each date says why.
 - **Mark received** adds the delivery to the supplier's record, so every receipt sharpens the next forecast.
 - **The Rovo agent and the MCP tools** share six actions. Four answer questions: what's late, what's arriving, one PO's status, a supplier's record. Two write: log a supplier's phone call, and ask the supplier now (only the buyer or their service team, and it goes out from the person who asked).
 - **Setup in about a minute** from one admin page: a sample paint plant with 6 suppliers and 14 POs at different stages, or your own service project.
@@ -313,7 +313,7 @@ Atlassian Forge, Jira Service Management, Jira, Rovo (agent and actions), Forge 
 ## Try it
 
 Install with the link above, then follow `submission/JUDGE-INSTALL.md` (about 15 minutes):
-1. Jira settings › Apps › **Arrivals setup** › **Set up sample project** (about a minute).
+1. Jira settings › Apps › **Arrivals setup** › **Create example project** (about a minute).
 2. Open PO 4500018342 · Hollis Can Co., then **Add supplier update** › **Phone call**, and paste Tom's reply.
 3. Ask the **Arrivals** agent in Rovo, and connect an MCP client.
 

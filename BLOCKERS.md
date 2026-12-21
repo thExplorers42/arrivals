@@ -18,8 +18,8 @@ JSM sends no email from this site: SDL › Space settings › Notifications › 
 2. **Optional: Ask now refused for someone outside the team.** Needs a second account that is neither the buyer nor an agent in the Arrivals project; our demo site has one account. Call `ask-supplier-now` over MCP as that account, or press **Ask now** on a PO. Expected: `Only the buyer or someone on the <KEY> service team can write to a supplier. Ask <buyer> instead.`, nothing on the request, and `forge logs` showing `action ask-supplier-now {"refused":"not the buyer or on the service team",…}`. Unit tests already run this path on the real code (`app/test/guards.test.mjs`).
 
 ## 3. For the submission (human)
-- Record the video (`submission/DEMO-SCRIPT.md`, recording runbook). Start with admin page › **Start the sample again** so the dates are relative to the recording day.
-- Share the install link (developer console › Arrivals › Distribution) for the **production** environment (2.14.0 is deployed and eligible for Runs on Atlassian). If the form asks what the app stores:
+- Record the video (`submission/DEMO-SCRIPT.md`, recording runbook). Start with admin page › **Reset example data** so the dates are relative to the recording day.
+- Share the install link (developer console › Arrivals › Distribution) for the **production** environment (2.17.0 is deployed and eligible for Runs on Atlassian). If the form asks what the app stores:
   - Atlassian account ids and display names: the buyer, and the supplier contacts (JSM customers).
   - The admin's own email address, only if they switch on "Send the sample supplier emails to my inbox".
   - Suppliers' words quoted from request comments.

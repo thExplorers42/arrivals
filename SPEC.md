@@ -3,7 +3,7 @@
 The build spec, written before the build. Names below were updated on 21 Dec 2026 to match the app. The final behaviour, with what was measured, is in README.md and submission/ARCHITECTURE.md; the decisions that changed the plan are in DECISIONS.md.
 
 ## Golden journey (what the video shows, and what a judge can repeat)
-1. **Set up (once).** An admin opens *Arrivals setup* and clicks **Set up sample project**. Arrivals creates a JSM service project (external template), a "Delivery follow-up" request type, six suppliers (organizations + contacts), 14 open POs for a paint plant, and each supplier's **real** receipt history (BPI 2019). Real use: pick an existing service project and import the open-PO report instead.
+1. **Set up (once).** An admin opens *Arrivals setup* and clicks **Create example project**. Arrivals creates a JSM service project (external template), a "Delivery follow-up" request type, six suppliers (organizations + contacts), 14 open POs for a paint plant, and each supplier's **real** receipt history (BPI 2019). Real use: pick an existing service project and import the open-PO report instead.
 2. **The buyer's morning.** Dana opens the **Arrivals** queue page. Every open line shows **Needed / Promised / Expected**. Three POs sit in her **Assigned to me** queue, each with one sentence saying why. Everything else is being handled.
 3. **Arrivals asks.** For an unconfirmed PO, Arrivals sends one plain email through JSM: the lines, the needed dates, "just reply". It goes out as Dana, with a footer saying Arrivals sent it on her behalf.
 4. **The supplier replies in their own words.** "we can ship 2000 tins fri, rest the week after – waiting on coil". JSM threads it onto the request. Within seconds the Arrivals panel shows:
@@ -65,7 +65,7 @@ Hand to buyer = assign to the buyer and add one internal note (reason + quote). 
    - One block per line: the three dates, the quote, Edit and Undo.
    - "Why expected": one sentence of evidence.
    - One primary action that fits the state (Ask now / Ask to expedite / Hand back), plus **Add supplier update** (phone, text, meeting or email) and **Mark received**.
-2. **Arrivals** (`jiraServiceManagement:queuePage`): the live open-order list. Filters: *Needs you*, *At risk*, *All open*. Columns: PO, supplier, material, qty, needed, promised, expected, status; sorted by needed date. Plus **Update from open-PO report** (paste or upload CSV, preview the diff, apply).
+2. **Arrivals** (`jiraServiceManagement:queuePage`): the live open-order list. Filters: *Needs you*, *At risk*, *All open*. Columns: PO, supplier, material, qty, needed, promised, expected, status; sorted by needed date. Plus **Import orders** (paste or upload CSV, preview the diff, apply).
 3. **Arrivals setup** (`jira:adminPage`): sample project or existing project, buyer, send-as, policy, health checks, data sources (real vs sample).
 
 ## Atlassian pieces

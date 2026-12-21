@@ -129,7 +129,7 @@ function Fact({ label, children }) {
   return (
     <Inline space="space.100" alignBlock="start">
       <Box xcss={factLabel}><Text color="color.text.subtle">{label}</Text></Box>
-      <Text>{children}</Text>
+      <Box><Text>{children}</Text></Box>
     </Inline>
   );
 }

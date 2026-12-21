@@ -1,6 +1,6 @@
 # DATA.md: what is real, what is synthetic, and why
 
-Rule: every number in the product, README or video is either measured from a dataset below or cited from `research/`. Anything synthetic is labelled as sample data, in the product and in this file.
+Rule: every number in the product, README or video is either measured from a dataset below or cited from `research/`. Anything synthetic is listed in this file and in the README.
 
 ## 1. Used: BPI Challenge 2019 (real purchasing log)
 
@@ -48,7 +48,7 @@ Rule: every number in the product, README or video is either measured from a dat
 | Past promises for the demo suppliers (promise vs receipt) | Sample values, because no public data exists (§2). In real use Arrivals learns this from its own records: every promise it captures, then the receipt date. | — |
 | Production orders that need the parts | Sample filling orders | — |
 
-In the product, every demo request carries a "Sample data" label in its description, and the setup page says which parts are real (BPI receipt history) and which are sample.
+The product offers this data as "Explore with example orders" on the setup page. Its requests read like ordinary records; which parts are real (BPI receipt history) and which are invented is documented here and in the README.
 
 ## 4. Demo email
 

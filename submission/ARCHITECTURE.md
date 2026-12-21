@@ -59,7 +59,7 @@ PNG and SVG exports: `submission/diagrams/architecture.*`, `user-flow.*` and `re
 |---|---|
 | `jira:issueContext` "Arrivals" | The panel on each PO request. A display condition on the `arrivals` issue property keeps it off every other work item. |
 | `jiraServiceManagement:queuePage` "Arrivals" | The list: Needs you, At risk, All open, All. JSM lists queue pages in every service project, so elsewhere it says where Arrivals runs (DECISIONS.md 44). |
-| `jira:adminPage` "Arrivals setup" | Sample project or your own project, how Arrivals writes to suppliers, the supplier records, Start the sample again. |
+| `jira:adminPage` "Arrivals setup" | Sample project or your own project, how Arrivals writes to suppliers, the supplier records, Reset example data. |
 | `trigger` on `avi:jira:commented:issue` | Supplier replies and buyer replies. Filtered in the manifest to POs, and `ignoreSelf` drops the app's own comments. Nothing Arrivals does itself needs it: setup, Ask now, expedite and updates added in the panel, Rovo or MCP run their step directly (proof/golden-journey.txt §6). |
 | `scheduledTrigger` (hourly) and a `consumer` on an async queue | The agent loop: the hourly run queues one step per open PO, on working days and hours only. |
 | `llm` (Forge LLM) | Reads supplier replies with Claude Sonnet 5.5 through one forced tool call. |

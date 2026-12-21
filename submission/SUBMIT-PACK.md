@@ -71,7 +71,7 @@ Each purchase order becomes a Jira Service Management request, and each supplier
 
 ![Further down the panel, each expected date says why: Hollis said it ships in the week of Mon 28 Dec, at your dock Tue 5 Jan with 2 working days in transit; at the median their promises run 3 days late (6 of the last 9 were late), so expect Fri 8 Jan](devpost/gallery-2-why.png)
 
-![The Arrivals list in Jira Service Management, Needs you tab: four POs, each with one sentence saying why, and its Needed and Expected dates](devpost/gallery-3-list.png)
+![The Arrivals list: counts, delivery timeline, open lines by week, and the POs that need you](devpost/gallery-3-list.png)
 
 ![Rovo chat with the Arrivals agent answering "Will the tins for filling run FR-2201 make it?": No, expected to be late by 4 working days, with each line's Needed, Expected and Promised dates and Tom's words](devpost/gallery-4-rovo.png)
 
@@ -127,7 +127,7 @@ Learning each supplier's real promise record from the ERP's own confirmation his
 
 - **Install:** [Install Arrivals (production)](https://developer.atlassian.com/console/install/466b780c-f181-4d16-aac3-b908ce477dc6?signature=AYABeA7j%2BFFA%2FaI9BByI1DL5kKsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB337cKxFRax3w2GJflUU3IwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE1QzpZzlu%2BZiawB7wIBEIA7RdzUyP5APddVj7tOv72VwWyB7c12diJPPQ6X8AuL6S7qZBeN3wR1AME40SmyD0eVbm%2FlDkDyGk3SalkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHVNWBuT7EU2eSCKvT6OVPrAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMOCwMSHsHaBs%2BNFhxAgEQgDuk7I88jrIvCFdGSSzyE6KtEPskQ89G04BFmLqMAMwNi5CD2CnkfDTTp5KO8JqfqYVwkD053CzjHn6JkgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVggQ%2BA9EvU6OO6MdH3sZ8QAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw9Gb91Ma7j7eirM%2BwCARCAOwj0DN2LYmtbLjBBJuF%2F0hEOUlcmPtDQXcKu8a148TEXtZren%2F2WzKA6GtI%2FWw7YoqvCLhfrVGoNBP3lAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMHn%2BfV%2BHZwpchyb6BK5G2r%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI6ehSi5jA%2B4He0QfmIi3aacCKKOOxZ53rqUS67UbGhSEJot8BTzH9AsapmCmskTQY8FYY4K0WZwifVbRzPsH3VAuY%3D&product=jira)
 - **Judge guide (about 15 minutes):** https://github.com/thexplorers42/arrivals/blob/main/submission/JUDGE-INSTALL.md
-- **Testing note:** use a site with Jira Service Management **and Rovo**. A Forge demo site (`forge site provision`) has both; Cloud developer sites have no Rovo. Go to Jira settings › Apps › Arrivals setup › Set up sample project, open PO 4500018342 · Hollis Can Co., then use Add supplier update › Phone call and paste "we can ship 2000 tins thu, rest the week after – waiting on coil". Outgoing mail is optional. Forge LLM's hourly budget is shared by every installation (about 20 full judge runs fit in an hour), so if a reading is refused, add the update again after the hour.
+- **Testing note:** use a site with Jira Service Management **and Rovo**. A Forge demo site (`forge site provision`) has both; Cloud developer sites have no Rovo. Go to Jira settings › Apps › Arrivals setup › Create example project, open PO 4500018342 · Hollis Can Co., then use Add supplier update › Phone call and paste "we can ship 2000 tins thu, rest the week after – waiting on coil". Outgoing mail is optional. Forge LLM's hourly budget is shared by every installation (about 20 full judge runs fit in an hour), so if a reading is refused, add the update again after the hour.
 - **Code:** https://github.com/thexplorers42/arrivals
 
 ## AI assistance
@@ -149,7 +149,7 @@ These are all used in the repo. Python is the BPI 2019 analysis scripts in `data
 ## 5. Judge install link
 
 **DONE:** the installation link is [Install Arrivals (production)](https://developer.atlassian.com/console/install/466b780c-f181-4d16-aac3-b908ce477dc6?signature=AYABeA7j%2BFFA%2FaI9BByI1DL5kKsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB337cKxFRax3w2GJflUU3IwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE1QzpZzlu%2BZiawB7wIBEIA7RdzUyP5APddVj7tOv72VwWyB7c12diJPPQ6X8AuL6S7qZBeN3wR1AME40SmyD0eVbm%2FlDkDyGk3SalkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHVNWBuT7EU2eSCKvT6OVPrAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMOCwMSHsHaBs%2BNFhxAgEQgDuk7I88jrIvCFdGSSzyE6KtEPskQ89G04BFmLqMAMwNi5CD2CnkfDTTp5KO8JqfqYVwkD053CzjHn6JkgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVggQ%2BA9EvU6OO6MdH3sZ8QAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw9Gb91Ma7j7eirM%2BwCARCAOwj0DN2LYmtbLjBBJuF%2F0hEOUlcmPtDQXcKu8a148TEXtZren%2F2WzKA6GtI%2FWw7YoqvCLhfrVGoNBP3lAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMHn%2BfV%2BHZwpchyb6BK5G2r%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI6ehSi5jA%2B4He0QfmIi3aacCKKOOxZ53rqUS67UbGhSEJot8BTzH9AsapmCmskTQY8FYY4K0WZwifVbRzPsH3VAuY%3D&product=jira), pasted into the story, JUDGE-INSTALL.md and DEVPOST.md. How it was made (the owner of the Forge developer account):
-1. Production is already deployed (2.14.0). Don't redeploy or reinstall, because a reinstall turns the MCP switch off on the demo site.
+1. Production is already deployed (2.17.0). Don't reinstall: a reinstall turns the MCP switch off on the demo site.
 2. Open developer.atlassian.com › Developer console (`/console/myapps/`) › **Arrivals - supplier deliveries**.
 3. Left menu › **Distribution** › Distribution controls › **Edit**.
 4. Choose **Sharing** (not "Sharing within organization", because judges are outside the org). Fill in the app details (BLOCKERS.md §3 lists what the app stores) and **Save changes**.
@@ -225,15 +225,15 @@ All of these are built from real production screenshots taken on 21 Dec 2026 (`s
 | `youtube-thumbnail.jpg` | 1280×720, 0.11 MB | YouTube, later | The same design |
 | `gallery-1-hand-off.png` | 1400×874 | Gallery 1, story | The panel after Tom's reply: Expected Fri 8 Jan, needed Mon 4 Jan, his words, three choices |
 | `gallery-2-why.png` | 1400×584 | Gallery 2, story | The "why" sentences: at your dock Tue 5 Jan, 3 days late at the median, expect Fri 8 Jan |
-| `gallery-3-list.png` | 1400×663 | Gallery 3, story | The Arrivals list, Needs you tab (PO, what needs you, Needed, Expected) |
+| `gallery-3-list.png` | 1400×663 | Gallery 3, story | The Arrivals list: counts, delivery timeline, open lines by week, and the POs that need you |
 | `gallery-4-rovo.png` | 1400×1066 | Gallery 4, story | Rovo's answer for FR-2201 |
-| `gallery-5-setup.png` | 1400×920 | Gallery 5 | Setup: sample project in about a minute |
+| `gallery-5-setup.png` | 1400×920 | Gallery 5 | Setup: which suppliers keep their delivery promises |
 | `diagram-user-flow.png` | 1568×2284 | Story (optional gallery 6) | User-flow Mermaid diagram, re-rendered with a larger font for Devpost's width |
 | `diagram-architecture.png` | 1568×2546 | Story (optional gallery 7) | Architecture diagram, top to bottom so its text stays readable (the README's left-to-right version is 1568×336) |
 
 The `.mmd` sources of both Devpost diagram variants are next to them. Their node text is the same as the README's.
 
-**Why the crops:** three labels changed after these shots were taken (2.12.0). The lozenge "4 days late" now reads "4 working days late"; the supplier-record line "late ones by 4 days at the median" now uses the same 3-day median; and "across the last 200" is now "most in 22–49 days". The crops leave those labels out, so no image contradicts today's build. Re-shooting all five screens after **Start the sample again**, in the filming pass, is still on the human list.
+**Re-shot 21 Dec 2026 on 2.17.0** after the UI upgrade: galleries 1, 2, 3 and 5. Gallery 4 (Rovo) is unchanged.
 
 ---
 
@@ -252,7 +252,7 @@ Needs a person:
 - [ ] **Coordinator:** create `thexplorers42/arrivals` (public) and push `main` only
 - [ ] **HUMAN:** Devpost form. Name, pitch, story (upload the images to the gallery first and swap in their URLs), built-with tags, try-it links (install link and repo), category and bonus opt-ins, any extra questions, then tick the rules boxes and **Submit**. Check My projects shows it Submitted exactly once.
 - [ ] **HUMAN (with the user's OK):** invite teammate Shiwani Mishra on Devpost (email in the hackathon-submit skill)
-- [ ] **HUMAN:** video (none yet). When it exists: Unlisted on YouTube, the link in Devpost and the README, and re-shoot the 5 screens after Start the sample again
+- [ ] **HUMAN:** video (none yet). When it exists: Unlisted on YouTube, the link in Devpost and the README, and re-shoot the 5 screens after Reset example data
 - [ ] Before judging: the developer account's Forge LLM billing check (BLOCKERS §3). Don't reinstall on the demo site (it would turn the MCP switch off)
 
 If the form asks:

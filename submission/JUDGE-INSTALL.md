@@ -15,9 +15,9 @@ Open the install link, [Install Arrivals (production)](https://developer.atlassi
 ## 2. Set up the sample (about 1 minute)
 
 1. **Jira settings** (gear, top right) › **Apps**, then **Arrivals setup** in the left menu.
-2. Under **Try it with a sample project**, keep the key **ARR** (or type another unused key).
+2. Under **Explore with example orders**, keep the key **ARR** (or type another unused key).
 3. Optional: switch on **Send the sample supplier emails to my inbox**. Only needed for step 7.
-4. Click **Set up sample project**. A progress bar runs for about a minute.
+4. Click **Create example project**. A progress bar runs for about a minute.
 
 You get a service project **Supplier deliveries** with:
 - the request type **Delivery follow-up**;
@@ -25,13 +25,15 @@ You get a service project **Supplier deliveries** with:
 - 14 open purchase orders at different stages;
 - each supplier's **real order-to-receipt history**, from the BPI Challenge 2019 purchasing log of a paint and coatings company.
 
-The page then says **Arrivals is running on ARR**. All dates are relative to today, so yours will differ from the screenshots.
+The page then says **Running**. All dates are relative to today, so yours will differ from the screenshots.
 
 ## 3. The list (1 minute)
 
 Open the **Supplier deliveries** project. In its sidebar under **Queues**, click **Arrivals**.
-- **Needs you** lists the POs where a person has to decide, each with one sentence saying why. On a new sample that is 3 POs.
-- **At risk** and **All open** list the open lines with three dates each: **Needed** (at your dock), **Promised** (the supplier's own words) and **Expected** (the promise moved by that supplier's record).
+- A four-step tour opens the first time. **Skip** it or step through; **Take the tour** replays it.
+- The counts at the top filter the table. On the timeline, a dot right of the dashed line arrives late.
+- **Needs you** lists the POs where a person has to decide, each with one sentence saying why. On new example orders that is 3 POs.
+- **Late**, **At risk**, **On track** and **All open** list the open lines with three dates each: **Needed** (at your dock), **Promised** (the supplier's own words) and **Expected** (the promise moved by that supplier's record).
 
 ## 4. The main journey (5 minutes)
 
@@ -93,7 +95,7 @@ If you chose **Send the sample supplier emails to my inbox** in step 2, the samp
 
 ## Using your own service project
 
-On **Arrivals setup**, **Use one of your service projects** adds the **Delivery follow-up** request type to a project you choose, and puts you on its service team if you aren't on it yet. Nothing else changes. Then, on the **Arrivals** page, **Update from open-PO report** takes a paste from Excel or a CSV/TSV export (SAP ME2N or generic columns). It shows a preview, and nothing changes before **Apply**.
+On **Arrivals setup**, **Connect a service project** adds the **Delivery follow-up** request type to a project you choose, and puts you on its service team if you aren't on it yet. Nothing else changes. Then, on the **Arrivals** page, **Import orders** takes a paste from Excel or a CSV/TSV export (SAP ME2N or generic columns). It shows a preview, and nothing changes before **Apply**.
 
 ## Optional: time supplier replies with a JSM SLA
 
@@ -109,12 +111,12 @@ JSM then times every ask natively. Read-backs and "still on track?" checks come 
 
 ## Start again or clean up
 
-- **Start the sample again** (on Arrivals setup) puts all 14 POs back as they were, with dates moved to today. It deletes only the requests Arrivals created for the sample.
+- **Reset example data** (on Arrivals setup) puts all 14 POs back as they were, with dates moved to today. It deletes only the requests Arrivals created for the sample.
 - To remove everything: uninstall the app (Jira settings › Apps › Manage apps), then delete the **Supplier deliveries** project.
 
 ## Troubleshooting
 
-- **"<name> isn't on the service team" on Arrivals setup.** JSM treats replies from people outside the "Service Desk Team" role as customer comments, so requests wouldn't wait for the supplier. Add the buyer in **Space settings › Access** with the role **Service Desk Team**, or run **Start the sample again**, which adds them.
+- **"<name> isn't on the service team" on Arrivals setup.** JSM treats replies from people outside the "Service Desk Team" role as customer comments, so requests wouldn't wait for the supplier. Add the buyer in **Space settings › Access** with the role **Service Desk Team**, or run **Reset example data**, which adds them.
 - **The panel doesn't show.** It shows only on PO requests created by Arrivals (sample setup or the open-PO report), not on other work items.
 - **The Arrivals page in another service project** says where Arrivals runs and links there. JSM lists app pages in every service project.
 - **"Arrivals' hourly limit for AI reading was reached".** Forge LLM gives each app a shared budget of about $1 of AI reading per hour, across every installation; one reading costs about a cent. If many people try Arrivals in the same hour, a reading can be refused. The panel says so and nothing is guessed. Add the update again after the next hour starts (UTC).
