@@ -7,7 +7,8 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-CASES = Path(__file__).with_name("cases.jsonl")
+import sys
+CASES = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("cases.jsonl")
 STYLES = """
 terse as_requested ship_vs_dock split no_date window forwarded_chain revised_date
 non_english shipped_tracking change_or_question cannot_supply multi_line
@@ -102,7 +103,8 @@ def check_weekdays(case, today, dated):
 
 def check_case(case, index):
     fields(case, "id style today locale asked po text expect notes", "dateWords")
-    require(case["id"] == f"c{index:02}", f"expected c{index:02}")
+    prefix = "h" if CASES.name.startswith("holdout") else "c"
+    require(case["id"] == f"{prefix}{index:02}", f"expected {prefix}{index:02}")
     require(case["style"] in STYLES, "unknown style")
     require(case["asked"] in ("dates", "recheck", "shipped"), "unknown asked value")
     require(case["locale"] in ("en-US", "en-GB", "de-DE", "es-ES", "nl-NL"), "bad locale")
@@ -164,9 +166,10 @@ def main():
         empty[case["expect"]["noNewInfo"]] += 1
 
     count = sum(styles.values())
-    if count != 48 or set(styles) != set(STYLES):
-        raise SystemExit(f"Expected c01..c48 and all styles, got {count} cases and {len(styles)} styles")
-    print(f"Validated {count} cases (c01..c{count:02})")
+    want = 24 if CASES.name.startswith("holdout") else 48
+    if count != want or set(styles) != set(STYLES):
+        raise SystemExit(f"Expected {want} cases and all styles, got {count} cases and {len(styles)} styles")
+    print(f"Validated {count} cases ({CASES.name})")
     for style in STYLES:
         print(f"  {style}: {styles[style]}")
     print(f"needsHuman: true={human[True]} false={human[False]}")

@@ -127,7 +127,13 @@ export function decide(po, ctx) {
  */
 export function afterReply(ext, assessed, ctx) {
   const a = assessed.agent || {};
-  if (ext.needsHuman) return { action: 'handToBuyer', reason: ext.reasons[0] || 'The reply needs you', key: `reply:${ctx.today}:${ext.reasons.join('|')}` };
+  if (ext.needsHuman) {
+    // Lead with lateness when the reply also made a line late: that is the decision the buyer faces.
+    const late = decide({ ...assessed, agent: { ...a, lastAsked: null, needsYou: false, handedFor: a.handedFor } }, ctx);
+    const said = ext.reasons[0] || 'The reply needs you';
+    if (late.action === 'handToBuyer') return { ...late, reason: `${late.reason}. Also: ${said.charAt(0).toLowerCase()}${said.slice(1)}` };
+    return { action: 'handToBuyer', reason: said, key: `reply:${ctx.today}:${ext.reasons.join('|')}` };
+  }
   if (ext.noNewInfo) return { action: 'none', reason: 'The reply had no delivery news' };
   const d = decide({ ...assessed, agent: { ...a, lastAsked: null, needsYou: false, handedFor: a.handedFor } }, ctx);
   if (d.action === 'handToBuyer') {

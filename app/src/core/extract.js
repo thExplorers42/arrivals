@@ -31,7 +31,7 @@ Lines and quantities
 - Map statements to PO line numbers using item words, quantities or line numbers. lines ["all"] means every open line.
 - qty: the quantity in this statement; omit it when the statement covers the line's whole open quantity. When they split a line, give every part a quantity ("the rest" = open quantity minus the other parts).
 
-needs_human = true, with a short reason, when the buyer must decide or answer something: a question; a proposed change other than a date (substitute, pack size, price, quantity, minimum order); cancellation or can't supply; it is unclear which line or which date is meant; a complaint or another topic. A later date on its own is NOT a reason.
+needs_human = true, with a short reason, when the buyer must decide or answer something: a question; a proposed change other than a date (substitute, pack size, price, quantity, minimum order); cancellation or can't supply; it is unclear which line or which date is meant; a complaint or another topic. A later date on its own is NOT a reason, and neither is a line the reply doesn't mention (Arrivals asks about it separately).
 no_new_info = true when the message says nothing about delivery (out of office, thanks, will revert).`;
 
 export const TOOL_SCHEMA = {

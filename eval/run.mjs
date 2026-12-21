@@ -1,5 +1,5 @@
 // Runs eval/cases.jsonl through the deployed extraction pipeline and scores it.
-// Usage: node eval/run.mjs --model claude-haiku-5-5 [--url-file <file>] [--token-file <file>] [--only c01,c02]
+// Usage: node eval/run.mjs --model claude-haiku-5-5 [--cases holdout.jsonl] [--url-file <file>] [--token-file <file>] [--only c01,c02]
 // The web trigger URL and dev token are read from files and never printed.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,7 +17,8 @@ const token = readFileSync(arg('token-file', join(SP, 'dev_token')), 'utf8').tri
 const only = arg('only', '') ? new Set(arg('only').split(',')) : null;
 const concurrency = Number(arg('concurrency', 3));
 
-const cases = readFileSync(join(here, 'cases.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+const casesFile = arg('cases', 'cases.jsonl');
+const cases = readFileSync(join(here, casesFile), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
   .filter((c) => !only || only.has(c.id));
 
 const samePart = (a, b) => (a.qty ?? null) === (b.qty ?? null) && a.kind === b.kind
@@ -115,7 +116,7 @@ const summary = {
   ranAt: new Date().toISOString(),
 };
 mkdirSync(join(here, 'results'), { recursive: true });
-writeFileSync(join(here, 'results', `${model}.json`), `${JSON.stringify({ summary, results }, null, 1)}\n`);
+writeFileSync(join(here, 'results', `${casesFile === 'cases.jsonl' ? '' : `${casesFile.replace(/\.jsonl$/, '')}-`}${model}.json`), `${JSON.stringify({ summary, results }, null, 1)}\n`);
 console.log(JSON.stringify(summary));
 for (const r of results.filter((x) => !x.correct)) {
   console.log(`${r.harmful ? 'HARMFUL ' : ''}${r.id} ${r.style}: lines ${JSON.stringify(r.lines)}${r.reasons.length ? ` | ${r.reasons.join(' / ').slice(0, 220)}` : ''}${r.error ? ` | ERROR ${r.error}` : ''}`);

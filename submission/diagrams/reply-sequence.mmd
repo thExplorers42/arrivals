@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant S as Supplier
+    participant R as JSM request
+    participant T as Comment trigger
+    participant L as Forge LLM
+    participant E as Arrivals engine
+    participant B as Buyer
+    S->>R: Replies by email, in their own words
+    R->>T: Comment event, public and by the customer
+    T->>L: The new text, the PO lines and today's date
+    L-->>T: Statements, each with a verbatim quote
+    T->>E: Code drops any quote not in the text and checks dates, lines and quantities
+    E->>R: Updates each line's promise and Expected date, logged with Undo
+    E->>R: Read-back email as the buyer, saying what was noted
+    alt A line now misses its need date, or the reply asks a question
+        E->>R: Assigns the PO to the buyer with an internal note and the quote
+        R->>B: The PO appears in Assigned to me
+    else Everything still fits
+        E->>E: Schedules the next check from the supplier's record
+    end

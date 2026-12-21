@@ -19,9 +19,14 @@ export async function panelPayload(issueKey) {
 }
 
 /** as: 'user' in the queue page (the viewer's permissions apply); an account id from the development trigger. */
-export async function queuePayload({ as = 'user' } = {}) {
+export async function queuePayload({ as = 'user', projectKey = null, location = null } = {}) {
   const st = await getSettings();
   if (!st?.setupDone) return { setup: false };
+  // JSM shows the queue page in every service project; only the Arrivals project has POs.
+  if (projectKey && projectKey !== st.projectKey) {
+    const path = String(location || '').replace(/^https?:\/\/[^/]+/, '').replace(`/projects/${projectKey}/`, `/projects/${st.projectKey}/`);
+    return { setup: true, elsewhere: { key: st.projectKey, name: st.projectName || st.projectKey, href: path.includes(`/projects/${st.projectKey}/`) ? path : `/jira/servicedesk/projects/${st.projectKey}/queues` } };
+  }
   const issues = await search(`project = "${st.projectKey}" AND issue.property[arrivals].po IS NOT EMPTY ORDER BY arrivalsNeed ASC`, ['summary', 'assignee', 'status'], { max: 500, as, properties: ['arrivals'] });
   const suppliers = await listSuppliers();
   return { setup: true, sample: Boolean(st.sample), ...queueRows(issues, { settings: st, suppliers, today: today(st), assess: (po, sup) => reassess(po, st, sup) }) };

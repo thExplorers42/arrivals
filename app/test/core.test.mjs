@@ -206,6 +206,11 @@ test('rules: a late reply goes to the buyer, and the routine follow-up still goe
   const msg = JSON.stringify(T.followUp({ po: a, lines: ['20'], changes: [{ no: '10', text: '2,000 pcs ships Fri 25 Dec' }], contactName: 'Tom Reyes', buyerName: 'Sam Buyer', today: '2026-12-21' }));
   assert.match(msg, /Thanks Tom, noted for PO 4500018342/);
   assert.match(msg, /Do you also have a date we can plan with for/);
+  // The same reply flagged as unclear by the reader: the hand-off still leads with the lateness.
+  const both = afterReply({ needsHuman: true, noNewInfo: false, reasons: ['Unclear whether "the rest" includes the lids'] }, a, c);
+  assert.equal(both.action, 'handToBuyer');
+  assert.match(both.reason, /^Line 10 is expected after the need date: .*\. Also: unclear whether "the rest" includes the lids$/);
+  assert.equal(both.key, step.key);
 });
 
 test('rules: after a reply, read back, follow up, or hand over', () => {

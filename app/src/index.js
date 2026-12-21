@@ -106,7 +106,7 @@ resolver.define('panel.elsewhere', async ({ payload, context }) => {
 
 resolver.define('panel.expediteDraft', async ({ payload, context }) => expeditePayload(issueKeyOf(context), payload?.lineNo, await me()));
 
-resolver.define('queue.load', async () => queuePayload({ as: 'user' }));
+resolver.define('queue.load', async ({ context }) => queuePayload({ as: 'user', projectKey: context?.extension?.project?.key || null, location: context?.extension?.location || null }));
 
 resolver.define('admin.load', async () => adminPayload(await me()));
 

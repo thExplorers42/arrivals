@@ -291,6 +291,14 @@ function App() {
   if (!data.setup) {
     return <EmptyState header="Arrivals isn't set up yet" description="A Jira admin can set it up in Jira settings › Apps › Arrivals setup. With the sample project it takes about a minute." />;
   }
+  if (data.elsewhere) {
+    return (
+      <Stack space="space.100" alignInline="center">
+        <EmptyState header={`Arrivals follows up purchase orders in ${data.elsewhere.name}`} description="This service project has none. The open-order list is in that project's sidebar." />
+        <Link href={data.elsewhere.href}>Open the list in {data.elsewhere.name}</Link>
+      </Stack>
+    );
+  }
   const c = data.counts;
   const labels = [`Needs you (${c.needsYou})`, `At risk (${c.atRisk})`, `All open (${c.open})`, 'All'];
 
