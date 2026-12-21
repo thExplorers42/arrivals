@@ -4,7 +4,7 @@
 1. **Set up (once).** An admin opens *Arrivals setup* and clicks **Set up sample project**. Arrivals creates a JSM service project (external template), a "Delivery follow-up" request type, six suppliers (organizations + contacts), 14 open POs for a paint plant, and each supplier's **real** receipt history (BPI 2019). Real use: pick an existing service project and import the open-PO report instead.
 2. **The buyer's morning.** Dana opens the **Arrivals** queue page. Every open line shows **Needed / Promised / Expected**. Three POs sit in her **Assigned to me** queue, each with one sentence saying why. Everything else is being handled.
 3. **Arrivals asks.** For an unconfirmed PO, Arrivals sends one plain email through JSM: the lines, the needed dates, "just reply". It goes out as Dana, with a footer saying Arrivals sent it on her behalf.
-4. **The supplier replies in their own words.** "we can ship 2000 tins fri, rest the week after – waiting on coil". JSM threads it onto the request. Within seconds the Delivery panel shows:
+4. **The supplier replies in their own words.** "we can ship 2000 tins fri, rest the week after – waiting on coil". JSM threads it onto the request. Within seconds the Arrivals panel shows:
    - line 10 split into 2,000 shipping Fri 9 Jan and 2,000 shipping the week of 18 Jan, quoted;
    - each converted to a dock date with the supplier's transit days;
    - **Expected** adjusted by this supplier's record ("their last 9 promises: 6 late, by 3 days at the median");

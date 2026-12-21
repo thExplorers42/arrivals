@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ForgeReconciler, {
-  Button, Checkbox, DynamicTable, EmptyState, FilePicker, Heading, Inline, Link, List, ListItem, Lozenge, Modal, ModalBody,
+  Button, Checkbox, DynamicTable, EmptyState, FilePicker, Inline, Link, List, ListItem, Lozenge, Modal, ModalBody,
   ModalFooter, ModalHeader, ModalTitle, ModalTransition, ProgressBar, SectionMessage, Select, Spinner, Stack, Tab, TabList,
   TabPanel, Tabs, Text, TextArea,
 } from '@forge/react';
@@ -296,15 +296,12 @@ function App() {
 
   return (
     <Stack space="space.300">
-      <Inline spread="space-between" alignBlock="start" space="space.200">
-        <Stack space="space.100">
-          <Heading size="large">Arrivals</Heading>
-          <Text>
-            {c.needsYou ? `${plural(c.needsYou, 'PO needs', 'POs need')} you. ` : 'Nothing needs you. '}
-            Arrivals is following up {plural(c.handledByArrivals, 'PO')} with suppliers.
-            {c.atRisk ? ` ${plural(c.atRisk, 'open line is', 'open lines are')} late or at risk.` : ''}
-          </Text>
-        </Stack>
+      <Inline spread="space-between" alignBlock="center" space="space.200">
+        <Text>
+          {c.needsYou ? `${plural(c.needsYou, 'PO needs', 'POs need')} you. ` : 'Nothing needs you. '}
+          Arrivals is following up {plural(c.handledByArrivals, 'PO')} with suppliers.
+          {c.atRisk ? ` ${plural(c.atRisk, 'open line is', 'open lines are')} late or at risk.` : ''}
+        </Text>
         <Inline space="space.100">
           <Button onClick={() => setImporting(true)}>Update from open-PO report</Button>
           <Button appearance="subtle" onClick={() => load(false)}>Refresh</Button>

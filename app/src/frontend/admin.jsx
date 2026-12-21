@@ -127,16 +127,6 @@ function Settings({ data, reload }) {
       <SectionMessage appearance="success" title={`Arrivals is running on ${st.projectKey}`}>
         <Text>Buyers find the open-order list in the {st.projectName || st.projectKey} sidebar under Arrivals. A PO that needs a decision is assigned to {st.buyer?.name}, so it also shows in their Assigned to me queue.</Text>
       </SectionMessage>
-      {st.sample ? (
-        <Box xcss={card}>
-          <Stack space="space.150">
-            <Heading size="small">Sample project</Heading>
-            <Text>Start the sample again to put all 14 POs back as they were, with dates moved to today. Requests Arrivals created for the sample are deleted and recreated; what the sample suppliers' records learned from your receipts is forgotten.</Text>
-            {step ? <Stack space="space.100"><Text>{step}</Text><ProgressBar value={progress} /></Stack> : <Inline><Button onClick={restart}>Start the sample again</Button></Inline>}
-            {error ? <SectionMessage appearance="error" title="Restart stopped"><Text>{error}</Text></SectionMessage> : null}
-          </Stack>
-        </Box>
-      ) : null}
       <Box xcss={card}>
         <Stack space="space.200">
           <Heading size="small">How Arrivals writes to suppliers</Heading>
@@ -159,6 +149,16 @@ function Settings({ data, reload }) {
         <Heading size="small">Suppliers</Heading>
         <DynamicTable head={{ cells: [{ key: 'n', content: 'Supplier' }, { key: 'w', content: 'Supplies' }, { key: 'l', content: 'Usual order to receipt' }, { key: 'p', content: 'Promises' }, { key: 'r', content: 'Record' }, { key: 's', content: 'Data' }] }} rows={rows} />
       </Stack>
+      {st.sample ? (
+        <Box xcss={card}>
+          <Stack space="space.150">
+            <Heading size="small">Sample project</Heading>
+            <Text>Start the sample again to put all 14 POs back as they were, with dates moved to today. Requests Arrivals created for the sample are deleted and recreated; what the sample suppliers' records learned from your receipts is forgotten.</Text>
+            {step ? <Stack space="space.100"><Text>{step}</Text><ProgressBar value={progress} /></Stack> : <Inline><Button onClick={restart}>Start the sample again</Button></Inline>}
+            {error ? <SectionMessage appearance="error" title="Restart stopped"><Text>{error}</Text></SectionMessage> : null}
+          </Stack>
+        </Box>
+      ) : null}
       <Text size="small" color="color.text.subtle">Replies read today: {data.usage.calls} ({data.usage.input + data.usage.output} tokens). Arrivals uses Forge LLM (Claude Sonnet) only to read supplier replies; every email it sends is a fixed template.</Text>
     </Stack>
   );
@@ -175,7 +175,6 @@ function App() {
   if (!data) return <Spinner label="Loading" />;
   return (
     <Stack space="space.300">
-      <Heading size="large">Arrivals setup</Heading>
       {data.settings?.setupDone ? <Settings data={data} reload={load} /> : <Setup data={data} onDone={load} />}
     </Stack>
   );

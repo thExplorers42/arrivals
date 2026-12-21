@@ -19,16 +19,17 @@ async function trackedPOs(st) {
     const po = i.properties.arrivals;
     return {
       key: i.key, number: String(po.number), supplierKey: po.supplierKey, supplierName: po.supplierName, done: po.summary?.risk === 'done',
-      lines: (po.lines || []).map((l) => ({ no: l.no, qty: l.qty, received: l.received || 0, need: l.need, description: l.description, done: l.risk === 'done' })),
+      lines: (po.lines || []).map((l) => ({ no: l.no, qty: l.qty, uom: l.uom || '', received: l.received || 0, need: l.need, description: l.description, done: l.risk === 'done' })),
     };
   });
 }
 
+const u = (c) => (c.uom ? ` ${c.uom}` : '');
 const changeText = (c, t) => {
   switch (c.field) {
     case 'need': return `Line ${c.no}: needed ${fmt(c.to, t)} (was ${fmt(c.from, t)})`;
-    case 'qty': return `Line ${c.no}: quantity ${n(c.to)} (was ${n(c.from)})`;
-    case 'received': return `Line ${c.no}: ${n(c.to - c.from)} delivered per the report`;
+    case 'qty': return `Line ${c.no}: quantity ${n(c.to)}${u(c)} (was ${n(c.from)})`;
+    case 'received': return `Line ${c.no}: ${n(c.to - c.from)}${u(c)} delivered per the report`;
     default: return c.text;
   }
 };

@@ -177,7 +177,7 @@ export async function buyerTookOver(issueKey, author) {
   });
 }
 
-/** Buyer decisions from the Delivery panel. */
+/** Buyer decisions from the Arrivals panel. */
 export async function buyerDecision(issueKey, decision, { user, text, lineNo, qty, date, as = 'user' } = {}) {
   return withLock(issueKey, async () => {
     const po = await loadPO(issueKey);

@@ -1,4 +1,4 @@
-// View models for the Delivery panel, the Arrivals queue page and the collapsed lozenge.
+// View models for the Arrivals panel, the Arrivals queue page and the collapsed lozenge.
 // The UI only renders what these return, so the wording lives in one place.
 import { fmt, fmtWindow, workdaysBetween } from './core/dates.js';
 import { openQty } from './core/plan.js';
@@ -17,7 +17,7 @@ export function lozenge(po) {
   return { label: 'On track', type: 'success' };
 }
 
-/** The collapsed Delivery panel's label: the date people ask about. */
+/** The collapsed Arrivals panel's label: the date people ask about. */
 export function contextLabel(po, today) {
   const s = po.summary || {};
   if (s.risk === 'done') return 'All received';
@@ -68,11 +68,12 @@ function nextStepText(next, name, today) {
   if (!next) return null;
   const when = next.nextCheck ? fmt(next.nextCheck, today) : null;
   switch (next.action) {
+    // Every action except 'none' is due now: the hourly run does it within working hours.
     case 'ask': return `Next: Arrivals asks ${name} for dates in its next working-hours run.`;
-    case 'nudge': return `Next: a reminder to ${name} in the next working-hours run.`;
-    case 'followUp': return `Next: Arrivals asks ${name} for the missing date.`;
-    case 'recheck': return `Next: Arrivals checks with ${name} that the date still holds.`;
-    case 'askShipped': return `Next: Arrivals asks ${name} whether it has shipped.`;
+    case 'nudge': return `Next: Arrivals sends ${name} a reminder in its next working-hours run.`;
+    case 'followUp': return `Next: Arrivals asks ${name} for the missing date in its next working-hours run.`;
+    case 'recheck': return `Next: Arrivals checks with ${name} that the date still holds, in its next working-hours run.`;
+    case 'askShipped': return `Next: Arrivals asks ${name} whether it has shipped, in its next working-hours run.`;
     case 'handToBuyer': return `Next: Arrivals hands this PO to you. ${next.reason.replace(/\.$/, '')}.`;
     case 'none': return when ? `Next check ${when}.` : null;
     default: return null;
@@ -90,10 +91,15 @@ export function panelView(po, { settings, supplier, supplierRecord, today, next 
       ? `Expected ${fmt(worst.expected.date, today)} · needed ${fmt(worst.need, today)}`
       : `No date yet · needed ${fmt(worst?.need, today)}`;
   const multi = (po.lines || []).length > 1;
-  const ln = multi && worst ? `Line ${worst.no}` : 'It';
+  // When every open line is in the same position, say so instead of naming one line.
+  const alike = worst ? open.filter((l) => l.risk === worst.risk && l.need === worst.need
+    && l.expected?.date === worst.expected?.date && l.expected?.high === worst.expected?.high) : [];
+  const all = multi && open.length > 1 && alike.length === open.length;
+  const ln = all ? (open.length === 2 ? 'Both lines' : `All ${open.length} lines`) : multi && worst ? `Line ${worst.no}` : 'It';
+  const [is, has] = all ? ['are', 'have'] : ['is', 'has'];
   let sub = null;
-  if (s.risk === 'late') sub = `${ln} is ${plural(worst.daysLate || s.daysLate || 0, 'working day')} late.`;
-  else if (s.risk === 'atRisk') sub = worst?.expected?.date ? `${ln} could arrive as late as ${fmt(worst.expected.high, today)}.` : `${ln} has no date yet.`;
+  if (s.risk === 'late') sub = `${ln} ${is} ${plural(worst.daysLate || s.daysLate || 0, 'working day')} late.`;
+  else if (s.risk === 'atRisk') sub = worst?.expected?.date ? `${ln} could arrive as late as ${fmt(worst.expected.high, today)}.` : `${ln} ${has} no date yet.`;
   else if (s.risk === 'unknown') sub = 'No date from the supplier yet, and no order history to estimate from.';
   else if (s.risk === 'onTrack') {
     const spare = worst?.expected?.date ? workdaysBetween(worst.expected.date, worst.need) : null;

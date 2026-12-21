@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Renders Arrivals' three UI Kit screens (Delivery panel, Supplier deliveries queue page, admin page) in Node,
+// Renders Arrivals' three UI Kit screens (Arrivals panel, Arrivals queue page, admin page) in Node,
 // without a browser, from real resolver output captured on the demo site (scripts/capture-ui.sh).
 // It runs the real screen code with the real @forge/react reconciler, catches runtime errors, prints each
 // screen as an outline, and saves the UI Kit tree to .dev/ui/<screen>-<case>.json for

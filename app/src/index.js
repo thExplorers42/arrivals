@@ -67,7 +67,7 @@ export const agentStep = async (event) => {
   }
 };
 
-/** Collapsed Delivery panel: the answer without opening it. */
+/** Collapsed Arrivals panel: the answer without opening it. */
 export const contextProps = async (payload) => {
   const po = await loadPO(payload?.extension?.issue?.key).catch(() => null);
   if (!po) return {};

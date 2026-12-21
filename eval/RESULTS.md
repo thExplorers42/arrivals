@@ -17,6 +17,6 @@ asked for the buyer on 14 replies that needed no one (splits, plain delays, a va
 Note on `c33`: "the six IBCs" is the whole line, so Haiku's quantity 6,000 means the same as the label's "all open". The code now treats a single part for the whole open quantity as "all open" (`extract.js`), so this one was a scoring artefact. `c41` is a real wrong date. Both models are re-run in phase 6, together with a held-out set.
 
 Statistical honesty: 48/48 means the true error rate is probably below about 6% (rule of three, 95%). It is not zero. That is why every
-reading is also read back to the supplier ("noted: …, reply if that's not right"), and every change can be undone in the Delivery panel.
+reading is also read back to the supplier ("noted: …, reply if that's not right"), and every change can be undone in the Arrivals panel.
 
 Definitions are in README.md ("Scoring"). Per-case output: `results/<model>.json`.

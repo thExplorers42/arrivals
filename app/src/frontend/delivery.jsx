@@ -5,7 +5,7 @@ import ForgeReconciler, {
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
-// The Delivery panel sits in the request's narrow right-hand column (about 320 px), so everything
+// The Arrivals panel sits in the request's narrow right-hand column (about 320 px), so everything
 // stacks: no side-by-side label columns, short lozenges, one primary button at most.
 const card = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', padding: 'space.150' });
 const needsYouCard = xcss({ backgroundColor: 'color.background.discovery', borderRadius: 'border.radius', padding: 'space.150' });

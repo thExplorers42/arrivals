@@ -225,11 +225,11 @@ export function diffReport(report, tracked, suppliers) {
       if (!cur) { changes.push({ key: t.key, number: po.number, no: l.no, field: 'newLine', line: l, text: `Line ${l.no} added: ${l.qty} ${l.uom} ${l.description}`.replace(/\s+/g, ' ') }); continue; }
       if (cur.done) continue;
       if (l.need && l.need !== cur.need) changes.push({ key: t.key, number: po.number, no: l.no, field: 'need', from: cur.need, to: l.need });
-      if (l.qty !== cur.qty) changes.push({ key: t.key, number: po.number, no: l.no, field: 'qty', from: cur.qty, to: l.qty });
+      if (l.qty !== cur.qty) changes.push({ key: t.key, number: po.number, no: l.no, field: 'qty', from: cur.qty, to: l.qty, uom: cur.uom || l.uom || '' });
       if (l.open != null) {
         const deliveredPerReport = l.qty - l.open;
         const received = cur.received || 0;
-        if (deliveredPerReport > received) changes.push({ key: t.key, number: po.number, no: l.no, field: 'received', from: received, to: deliveredPerReport });
+        if (deliveredPerReport > received) changes.push({ key: t.key, number: po.number, no: l.no, field: 'received', from: received, to: deliveredPerReport, uom: cur.uom || l.uom || '' });
       }
     }
   }

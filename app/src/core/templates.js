@@ -113,7 +113,7 @@ export function handOffNote({ reason, quote, supplierName, done }) {
     p(strong('Needs you: '), t(reason)),
     quote ? p(t(`${supplierName || 'Supplier'} wrote: `), em(`"${quote}"`)) : null,
     done ? p(t(done)) : null,
-    p(t('In the Delivery panel: Ask to expedite, Accept the new date, or I\'ll handle it.')),
+    p(t('In the Arrivals panel: Ask to expedite, Accept the new date, or I\'ll handle it.')),
   );
 }
 

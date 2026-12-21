@@ -110,13 +110,13 @@ export async function createRequest({ serviceDeskId, requestTypeId, summary, des
 const n = (x) => Number(x).toLocaleString('en-US');
 export const poSummary = (number, supplierName) => `PO ${number} · ${supplierName}`;
 export function poDescription(po, today, sample) {
-  const rows = po.lines.map((l) => `Line ${l.no}: ${n(l.qty)} ${l.uom} ${l.description}, needed ${fmt(l.need, today)}${l.neededFor ? ` (${l.neededFor})` : ''}`);
+  const rows = po.lines.map((l) => `Line ${l.no}: ${n(l.qty)} ${l.uom} ${l.description}, needed ${fmt(l.need, today)}${l.neededFor ? ` for ${l.neededFor}` : ''}`);
   return [
     `Purchase order ${po.number} from ${po.supplierName}${po.orderDate ? `, ordered ${fmt(po.orderDate, today)}` : ''}.`,
     '',
     ...rows,
     '',
-    'Arrivals tracks this PO with the supplier. Dates and history are in the Delivery panel.',
+    'Arrivals follows up this PO with the supplier. Dates, the supplier record and history are in the Arrivals panel on the right.',
     ...(sample ? ['', 'Sample data: the supplier, its contact, these lines and past promises are invented. The supplier\'s order-to-receipt history is real (BPI Challenge 2019, CC BY 4.0).'] : []),
   ].join('\n');
 }
