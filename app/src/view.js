@@ -32,11 +32,11 @@ const TIMELINE_ROWS = 7;
 const RISK_RANK = { late: 0, atRisk: 1, unknown: 2, onTrack: 3, done: 4 };
 const RISK_TYPE = { late: 'removed', atRisk: 'moved', unknown: 'default', onTrack: 'success', done: 'success' };
 
-/** "Ships Fri 9 Jan" / "2,000 ship Fri 9 Jan · 2,000 week of 11 Jan" / "No date yet". */
+/** "Ships Fri 9 Jan" / "2,000 ship Fri 9 Jan · 2,000 week of 11 Jan" / "No date". */
 export function promisedText(line, today) {
   const plan = line.plan || [];
   if (line.risk === 'done') return line.state === 'cancelled' ? 'Cancelled' : `Received ${fmt(line.receipts?.at(-1)?.date, today)}`;
-  if (!plan.length) return 'No date yet';
+  if (!plan.length) return 'No date';
   return plan.map((p) => {
     const q = p.qty != null && plan.length > 1 ? `${n(p.qty)} ` : '';
     const when = p.date ? fmt(p.date, today) : p.window ? fmtWindow(p.window, today) : '';
@@ -108,7 +108,7 @@ export function stages(po) {
 function timelineRow(l, today, { id, label, sub = null }) {
   const docks = (l.parts || []).filter((p) => p.dock).map((p) => p.dock).sort();
   const e = l.expected || {};
-  const status = l.risk === 'late' ? `${plural(l.daysLate, 'day')} late` : RISK_LABEL[l.risk] || '';
+  const status = l.risk === 'late' ? `${plural(l.daysLate, 'working day')} late` : RISK_LABEL[l.risk] || '';
   return {
     id, label, sub, risk: l.risk, status, need: l.need, expected: e.date || null, low: e.low || null, high: e.high || null, promised: docks.at(-1) || null,
     text: { need: fmt(l.need, today), expected: e.date ? fmt(e.date, today) : null, promised: docks.length ? fmt(docks.at(-1), today) : null, high: e.high && e.date && e.high > e.date ? fmt(e.high, today) : null },
@@ -148,10 +148,12 @@ export function panelView(po, { settings, supplier, today, next = null, viewer =
     const last = (po.lines || []).flatMap((l) => l.receipts || []).map((r) => r.date).sort().at(-1);
     sub = last ? `Last delivery ${fmt(last, today)}.` : null;
   }
-  const latestQuote = (po.lines || []).flatMap((l) => (l.plan || []).filter((p) => p.quote).map((p) => ({ text: p.quote, by: p.source?.by || null, at: p.at || '' })))
+  // The supplier's words explain a late line. A question or a missing reply has its own reason, so no quote there.
+  const lateLine = open.find((l) => l.risk === 'late');
+  const latestQuote = (lateLine ? [lateLine] : []).flatMap((l) => (l.plan || []).filter((p) => p.quote).map((p) => ({ text: p.quote, by: p.source?.by || null, at: p.at || '' })))
     .sort((x, y) => (x.at < y.at ? 1 : -1))[0] || null;
   const handler = a.needsYou
-    ? { who: 'you', label: 'Needs you', text: a.reason, quote: latestQuote }
+    ? { who: 'you', label: 'Needs you', text: a.reason, quote: latestQuote, next: !lateLine && !open.some((l) => l.risk === 'atRisk') ? 'Answer in the request, then hand it back.' : null }
     : a.mode === 'buyer'
       ? (a.takenById && viewer && a.takenById !== viewer
         // Someone else on the team took it over: say who, so a colleague opening the PO isn't told it's theirs.
@@ -191,10 +193,10 @@ export function panelView(po, { settings, supplier, today, next = null, viewer =
   const openViews = lines.filter((l) => l.state !== 'received' && l.state !== 'cancelled');
   const sharedWhy = openViews.length > 1 && openViews.every((l) => JSON.stringify(l.why) === JSON.stringify(openViews[0].why)) ? openViews[0].why : null;
   if (sharedWhy) for (const l of openViews) l.why = [];
-  const lateLine = open.find((l) => l.risk === 'late');
   const actions = {
     askNow: a.mode !== 'buyer' && !a.needsYou && s.risk !== 'done',
-    accept: Boolean(a.needsYou) && Boolean(lateLine || open.some((l) => l.risk === 'atRisk')),
+    // Only when the supplier gave a date: with no reply there is no new date to accept.
+    accept: Boolean(a.needsYou) && open.some((l) => (l.risk === 'late' || l.risk === 'atRisk') && (l.plan || []).length > 0),
     handle: Boolean(a.needsYou) || (a.mode !== 'buyer' && s.risk !== 'done'),
     handBack: a.mode === 'buyer' || Boolean(a.needsYou),
     expedite: Boolean(lateLine) || Boolean(a.needsYou && open.some((l) => l.risk === 'atRisk')),
@@ -243,7 +245,8 @@ export function queueRows(issues, { suppliers, today, assess = (po) => po }) {
       rows.push({
         key: i.key, po: po.number, supplier: po.supplierName, supplierKey: po.supplierKey, line: l.no, lines: po.lines.length,
         material: l.description, qty: `${n(l.qty)} ${l.uom || ''}`.trim(),
-        needIso: l.need, need: fmt(l.need, today), promised: promisedText(l, today),
+        needIso: l.need, need: fmt(l.need, today), receivedIso: l.risk === 'done' ? l.receipts?.at(-1)?.date || null : null,
+        receivedOn: l.state === 'cancelled' ? 'Cancelled' : l.receipts?.length ? fmt(l.receipts.at(-1).date, today) : '—', promised: promisedText(l, today),
         expected: l.risk === 'done' ? '—' : l.expected?.date ? fmt(l.expected.date, today) : '—',
         expectedIso: l.risk === 'done' ? null : l.expected?.date || null,
         rank: `${RISK_RANK[l.risk] ?? 9}:${l.need || '9999'}`,

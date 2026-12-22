@@ -97,7 +97,7 @@ Cut to black for half a second.
 **Do:**
 1. Sidebar → *Supplier deliveries* → Queues → **Arrivals**. Hold 3 s on the four counts.
 2. Move the pointer slowly down **Most urgent deliveries**. As you say the three dates, point at a dashed line (*Needed*), a diamond (*Promised*) and a dot (*Expected*).
-3. Open PO **4500018342** (tab **At risk**, click the number). Expand the **Arrivals** panel on the right. It says *Waiting for Tom Reyes' reply*.
+3. Open PO **4500018342** (select the **At risk** count, then click the number). Expand the **Arrivals** panel on the right. It says *Waiting for Tom Reyes' reply*.
 
 ### Shot 6 · Tom's text (0:57–1:11)
 **Say:** "Tom at Hollis texts me. Two thousand tins on `<SHIP DAY>`. The rest, the week after. Sounds fine."
@@ -108,7 +108,7 @@ Cut to black for half a second.
 2. Back in Jira, in the panel: **Add supplier update**.
 3. *How did they tell you?* → **Text or chat message**.
 4. Under *What they said*, type exactly (with your ship day): `we can ship 2000 tins thu, rest the week after – waiting on coil`
-5. Click **Add**. It takes about 8 s. Cut the wait.
+5. Click **Add update**. It takes about 8 s. Cut the wait.
 
 *Why a text and not an email?* Arrivals reads emailed replies by itself, but outgoing mail is switched off on the demo site ([BLOCKERS.md](../BLOCKERS.md) §1). A text goes through the same reading, so nothing is faked. Don't say or show that an email arrived.
 
@@ -126,7 +126,7 @@ Cut to black for half a second.
 
 **Do:**
 1. Scroll the request's comments to the reply to Tom, *Thanks Tom, noted for PO 4500018342…*, and hold 3 s on *Do you also have a date we can plan with for: Line 20*.
-2. In the panel's purple **Needs you** card click **Ask to expedite**. Hold 3 s on the draft.
+2. In the panel's purple box click **Ask to expedite**. Hold 3 s on the draft.
 3. Click **Send**. The panel says *You're handling this PO*.
 **Blur:** the draft and the comment are signed with your first name.
 
@@ -143,7 +143,7 @@ Cut to black for half a second.
 
 **Rehearsed on production on 21 December:** both prompts worked, and the update was recorded only after **Confirm selected**. Rovo words its answers differently each time, so retake if the first answer doesn't say "late".
 **Blur:** Rovo's first answer names you as the person handling the PO.
-**If Rovo is slow or refuses:** use the panel instead: **Add supplier update** → **Phone call** → `good news, coil came in early, all 4000 tins and the lids ship tomorrow` → **Add**. Retake Rovo later, after a reset.
+**If Rovo is slow or refuses:** use the panel instead: **Add supplier update** → **Phone call** → `good news, coil came in early, all 4000 tins and the lids ship tomorrow` → **Add update**. Retake Rovo later, after a reset.
 
 ### Shot 10 · In time (2:15–2:24)
 **Say:** "Both lines, on time. And I found out while I could still fix it. Not at seven thirty-one."
@@ -205,7 +205,7 @@ For a later day, rehearse once and read the two dates off the panel. The `monday
 
 ## Prep checklist
 
-1. [ ] **Reset, on the filming day:** Jira settings (⚙) → Apps → **Arrivals setup** → **Example data** → **Reset example data**. It takes about a minute and is the only reset you need. It gives 14 new requests with new keys, so find the main one by its PO number, 4500018342.
+1. [ ] **Reset, on the filming day:** Jira settings (⚙) → Apps → **Arrivals setup** → **Example data** → **Reset example data** → **Reset**. It takes about a minute and is the only reset you need. It gives 14 new requests with new keys, so find the main one by its PO number, 4500018342.
 2. [ ] **Starting state:** PO 4500018342 (Hollis Can Co., 4,000 tins and 4,000 lids) is **At risk**, *Waiting for Tom Reyes' reply*. 3 POs need you, or 4 after the first hourly run in New York office hours.
 3. [ ] **Rehearse once end to end**, write down the two dates, then reset again.
 4. [ ] **Don't reinstall the app.** That turns the MCP switch off.
@@ -222,7 +222,7 @@ For a later day, rehearse once and read the two dates off the panel. The `monday
 - **Screen:** QuickTime (File → New Screen Recording) or OBS at 1920 × 1080, 30 fps. **Phone shots:** held sideways, 1080p.
 - **Voice:** record it separately in a quiet, soft-furnished room, 15–20 cm from the mic, peaks at −12 to −6 dB. Read each line twice. Dry and practical, like someone who has done this job for years.
 - **One take per shot.** Hold still for 2 s before and after each action.
-- **Cut:** the reading after **Add**, Rovo's and Claude's waits, page loads. **Never cut or speed up:** the timeline with the red dot, Rovo's review card, the expedite draft.
+- **Cut:** the reading after **Add update**, Rovo's and Claude's waits, page loads. **Never cut or speed up:** the timeline with the red dot, Rovo's review card, the expedite draft.
 - **Order matters:** shots 6 to 11 change the order. If one goes wrong, reset and start again from shot 5. In shots 6 and 9 you can also undo a wrong update: panel → **Activity** → **Undo**.
 - **Music:** a low pulse in Part 1, nothing on the late date in shot 7, calmer and warmer from shot 10. Use only music you may publish.
 

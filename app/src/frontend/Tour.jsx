@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Box, Button, Inline, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, Stack, Text, xcss,
+  Box, Button, Inline, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, Stack, xcss,
 } from '@forge/react';
+import { Text } from './Text.jsx';
 import { invoke } from '@forge/bridge';
 
 const picture = xcss({ backgroundColor: 'color.background.neutral', borderRadius: 'border.radius', padding: 'space.300', width: '100%' });

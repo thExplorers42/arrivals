@@ -90,3 +90,14 @@ test('tour: once per person and screen; storage trouble never opens it', async (
   assert.equal(await tourPending('u2', 'list'), false);
   broken = false;
 });
+
+test('needs you: the supplier\'s words explain a late line, never a question about something else', () => {
+  const settings = { policy: {} };
+  const late = panelView(po({ agent: { mode: 'auto', needsYou: true, reason: 'Line 10 is late' } }, promise), { settings, supplier, today });
+  assert.equal(late.handler.quote.text, 'ships Thursday');
+  assert.equal(late.handler.next, null);
+  const asked = po({ agent: { mode: 'auto', needsYou: true, reason: 'Hollis asks about drums' } }, [{ kind: 'dock', date: '2026-12-22', qty: null, quote: 'on Tuesday' }]);
+  const question = panelView(asked, { settings, supplier, today });
+  assert.notEqual(question.lines[0].risk.type, 'removed');
+  assert.equal(question.handler.quote, null);
+});

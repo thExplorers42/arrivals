@@ -94,7 +94,7 @@ Open the **Supplier deliveries** project. In its sidebar under **Queues**, click
 - Four counts: **Needs you** (POs), **Late**, **At risk** and **On track** (lines). Select one to show those rows in the table.
 - **Most urgent deliveries**: one row per line. The dashed line is the date you need it, the diamond is the supplier's promise, the dot is the expected date and the band its likely range. A dot right of the dashed line arrives late. Select a row to open its request.
 - **Open lines by week needed**, stacked by status.
-- Tabs: **Needs you** (one row per PO, with the reason), **Late**, **At risk**, **On track**, **All open**, **Received** (one row per line: PO, supplier, material, needed, promised, expected, status, who has it). On a fresh example project 3 POs need you (proof §6); the first hourly run in working hours adds a fourth (PO 4500018371, Iris Colour, 2 working days late).
+- The table: **Needs you** has one row per PO, with the reason. The others have one row per line: PO, supplier, material, needed, promised, expected and status. The buttons above the table show **All open** lines or the **Received** ones (with the day they arrived). On a fresh example project 3 POs need you (proof §6); the first hourly run in working hours adds a fourth (PO 4500018371, Iris Colour, 2 working days late).
 - **Import orders** brings in your POs (3.9). **Refresh** reloads.
 - Click a PO number to open its request.
 
@@ -196,7 +196,7 @@ After setup, **Arrivals setup** shows **Running** with the project, **Run now**,
 
 - **Suppliers**: a chart of promises kept and late per supplier, then a table with the usual order-to-receipt time, promises kept, and a **Keeps promises** or **Often late** lozenge.
 - **Messages**: send questions as the buyer (default, with a line saying Arrivals sent it) or as Arrivals; confirm dates to the supplier after each reply; and the schedule (working hours, 1 email per PO per day, reminders, when a PO goes to the buyer, re-checks).
-- **Example data**: **Reset example data** (section 7).
+- **Example data**: **Reset example data**, which asks you to confirm (section 7).
 
 ### 3.11 Finding POs with JQL
 
@@ -310,7 +310,7 @@ sequenceDiagram
 
 ## 7. Reset and demo data
 
-**Reset example data** (Arrivals setup › Example data) puts all 14 sample POs back as they were, with dates moved to today. On production it took 1 min 36 s (12:29:02–12:30:38 UTC, [proof/golden-journey.txt](proof/golden-journey.txt) §6). We ran it again by hand at the end of this walk: 16:55:58–16:57:02 UTC (64 s; with a progress bar). It recreated SDL-116 to SDL-129; the main PO is SDL-116 in **Waiting for customer**, and the received PO is **Resolved**. After the UI upgrade it was reset again and last at 23:41 UTC: SDL-158 to SDL-171, main PO SDL-158. The demo site is back at its starting state.
+**Reset example data** (Arrivals setup › Example data, then **Reset** to confirm) puts all 14 sample POs back as they were, with dates moved to today. On production it took 1 min 36 s (12:29:02–12:30:38 UTC, [proof/golden-journey.txt](proof/golden-journey.txt) §6). We ran it again by hand at the end of this walk: 16:55:58–16:57:02 UTC (64 s; with a progress bar). It recreated SDL-116 to SDL-129; the main PO is SDL-116 in **Waiting for customer**, and the received PO is **Resolved**. After the UI upgrade it was reset again and last at 23:41 UTC: SDL-158 to SDL-171, main PO SDL-158. The demo site is back at its starting state.
 
 What it touches:
 - **Deletes** every request whose PO is marked as sample: the 14 from setup, and POs added by a sample open-PO report. Requests you created yourself, or POs from your own report, stay.

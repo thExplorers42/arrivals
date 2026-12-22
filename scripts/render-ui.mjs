@@ -30,11 +30,17 @@ const FIXTURES = {
   'queue:live': { 'queue.load': F.queue },
   'queue:tour': { 'queue.load': { ...F.queue, tour: true } },
   'queue:empty': { 'queue.load': { setup: true, rows: [], timeline: null, weeks: [], counts: { needsYou: 0, late: 0, risk: 0, onTrack: 0, handledByArrivals: 0 } } },
+  'queue:error': {},
+  'delivery:error': {},
+  'admin:error': {},
+  'queue:elsewhere': { 'queue.load': { setup: true, elsewhere: { name: 'Supplier deliveries', href: '/x' } } },
   'queue:not-set-up': { 'queue.load': { setup: false } },
   'admin:set-up': { 'admin.load': F.admin },
+  'admin:no-suppliers': { 'admin.load': { ...F.admin, suppliers: [] } },
   'admin:tour': { 'admin.load': { ...F.admin, tour: true } },
   'admin:not-set-up': { 'admin.load': { ...F.admin, settings: null, suppliers: [], buyerAgent: null } },
 };
+for (const [k, v] of Object.entries(FIXTURES)) if (k.startsWith('queue')) v['import.sample'] = { text: 'PO\tItem\tSupplier' };
 for (const v of Object.values(FIXTURES)) v['tour.seen'] = { ok: true };
 
 function bundle(screen) {
@@ -75,6 +81,7 @@ async function render(screen, caseName, fixture, clicks = []) {
       if (cmd === 'onError') { errors.push(String(data?.error?.message || data?.error)); return undefined; }
       if (cmd === 'invoke') {
         invoked.push(data.functionKey);
+        if (caseName === 'error') throw new Error('Forge could not reach Jira.');
         if (!(data.functionKey in fixture)) return { error: `no fixture for ${data.functionKey}` };
         return JSON.parse(JSON.stringify(fixture[data.functionKey]));
       }

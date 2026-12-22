@@ -29,7 +29,7 @@ Status colours are one set everywhere, checked for colour-blind separation: late
 ### Arrivals list (service project page)
 - **One glance:** how many POs need me, and which deliveries miss their date?
 - **Before:** a sentence of counts, tabs, table, a definitions footnote.
-- **After:** four count tiles (Needs you, Late, At risk, On track) that filter the table; **delivery timeline** of the most urgent lines, each opening its PO; stacked bars of open lines by week needed; tabs and tables. Definitions move to the tour.
+- **After:** four count tiles (Needs you, Late, At risk, On track) that filter the table; **delivery timeline** of the most urgent lines, each opening its PO; stacked bars of open lines by week needed; one table, with **All open** and **Received** above it. Definitions move to the tour.
 
 ### Arrivals setup (Jira settings)
 - **One glance:** is it running, and which suppliers keep their word?

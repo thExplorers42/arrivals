@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, EmptyState, Heading, HorizontalStackBarChart, Inline, Label, Lozenge, ProgressBar, ProgressTracker, RadioGroup,
-  SectionMessage, Select, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield, Toggle, xcss,
+  Box, Button, DynamicTable, Heading, HorizontalStackBarChart, Inline, Label, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, ProgressBar, ProgressTracker, RadioGroup,
+  SectionMessage, Select, Stack, Tab, TabList, TabPanel, Tabs, Textfield, Toggle, xcss,
 } from '@forge/react';
+import { Text } from './Text.jsx';
 import { invoke } from '@forge/bridge';
 import { errorText } from './text.js';
 import { PROMISE_COLORS } from './status.js';
+import { Empty, Loading, LoadError } from './States.jsx';
 import { Tour } from './Tour.jsx';
 import { SETTINGS_TOUR, SETUP_TOUR } from './tours.jsx';
 
 const card = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', padding: 'space.200' });
 
+const choice = xcss({ borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', padding: 'space.200', height: '100%' });
 const column = xcss({ flexGrow: '1', width: '45%', minWidth: '300px' });
 const factLabel = xcss({ minWidth: '180px' });
 const tabBody = xcss({ paddingBlockStart: 'space.200', width: '100%' });
@@ -89,7 +92,7 @@ function Setup({ data, onDone, onTour }) {
       {step ? <Box xcss={card}><SetupProgress step={step} progress={progress} /></Box> : (
         <Inline space="space.200" rowSpace="space.200" shouldWrap alignBlock="stretch">
           <Box xcss={column}>
-            <Box xcss={card}>
+            <Box xcss={choice}>
               <Stack space="space.200">
                 <Heading size="small">Connect a service project</Heading>
                 <Text color="color.text.subtle">Adds a Delivery follow-up request type and puts you on the service team.</Text>
@@ -102,7 +105,7 @@ function Setup({ data, onDone, onTour }) {
             </Box>
           </Box>
           <Box xcss={column}>
-            <Box xcss={card}>
+            <Box xcss={choice}>
               <Stack space="space.200">
                 <Heading size="small">Explore with example orders</Heading>
                 <Text color="color.text.subtle">Creates a new service project with 6 suppliers and 14 open orders. Takes about a minute.</Text>
@@ -141,9 +144,16 @@ function Settings({ data, reload, onTour }) {
   const [step, setStep] = useState(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
-  const save = async (patch) => { setSaving(true); await invoke('admin.saveSettings', patch); await reload(); setSaving(false); };
+  const [confirming, setConfirming] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const act = async (fn) => {
+    setSaving(true); setFailed(null);
+    try { await fn(); } catch (e) { setFailed(errorText(e)); } finally { setSaving(false); }
+  };
+  const save = (patch) => act(async () => { await invoke('admin.saveSettings', patch); await reload(); });
+  const runNow = () => act(async () => setQueued((await invoke('admin.runNow')).queued));
   const restart = async () => {
-    setError(null); setStep('Removing the current requests…'); setProgress(0.1);
+    setConfirming(false); setError(null); setStep('Removing the current requests…'); setProgress(0.1);
     try {
       await invoke('admin.resetSample');
       await runSampleSteps(setStep, setProgress);
@@ -178,9 +188,10 @@ function Settings({ data, reload, onTour }) {
         </Inline>
         <Inline space="space.100">
           <Button appearance="subtle" onClick={onTour}>Take the tour</Button>
-          <Button appearance="primary" isDisabled={saving} onClick={async () => setQueued((await invoke('admin.runNow')).queued)}>Run now</Button>
+          <Button appearance="primary" isDisabled={saving} onClick={runNow}>Run now</Button>
         </Inline>
       </Inline>
+      {failed ? <SectionMessage appearance="error" title="That didn't work"><Text>{failed} Try again.</Text></SectionMessage> : null}
       {data.buyerAgent === false ? (
         <SectionMessage appearance="warning" title={`Add ${st.buyer?.name || 'the buyer'} to the service team in ${st.projectKey}`}>
           <Text>In Space settings › Access, give them the Service Desk Team role. Requests then wait for the supplier after each question.</Text>
@@ -205,7 +216,7 @@ function Settings({ data, reload, onTour }) {
                 ) : null}
                 <DynamicTable head={{ cells: [{ key: 'n', content: 'Supplier' }, { key: 'w', content: 'Supplies' }, { key: 'l', content: 'Order to receipt' }, { key: 'p', content: 'Promises kept' }, { key: 'r', content: 'Record' }] }} rows={rows} />
               </Stack>
-            ) : <EmptyState header="No suppliers yet" description="Suppliers appear here when you import open orders." />}
+            ) : <Empty title="No suppliers yet" text="Suppliers appear here when you import open orders." />}
           </Box>
         </TabPanel>
         <TabPanel>
@@ -239,13 +250,26 @@ function Settings({ data, reload, onTour }) {
               <Stack space="space.200">
                 <Heading size="small">Reset example data</Heading>
                 <Text color="color.text.subtle">Recreates the 14 example orders with dates from today. Their current requests are deleted.</Text>
-                {step ? <SetupProgress step={step} progress={progress} /> : <Inline><Button onClick={restart}>Reset example data</Button></Inline>}
+                {step ? <SetupProgress step={step} progress={progress} /> : <Inline><Button onClick={() => setConfirming(true)}>Reset example data</Button></Inline>}
                 {error ? <SectionMessage appearance="error" title="Reset stopped"><Text>{error}</Text></SectionMessage> : null}
               </Stack>
             </Box>
           </TabPanel>
         ) : null}
       </Tabs>
+
+      <ModalTransition>
+        {confirming ? (
+          <Modal onClose={() => setConfirming(false)} width="small">
+            <ModalHeader><ModalTitle>Reset example data?</ModalTitle></ModalHeader>
+            <ModalBody><Text>The current example requests are deleted and 14 new ones are created. Your own orders stay. This can't be undone.</Text></ModalBody>
+            <ModalFooter>
+              <Button appearance="subtle" onClick={() => setConfirming(false)}>Cancel</Button>
+              <Button appearance="danger" onClick={restart}>Reset</Button>
+            </ModalFooter>
+          </Modal>
+        ) : null}
+      </ModalTransition>
     </Stack>
   );
 }
@@ -255,6 +279,7 @@ function App() {
   const [error, setError] = useState(null);
   const [touring, setTouring] = useState(false);
   const load = async (first) => {
+    setError(null);
     try {
       const d = await invoke('admin.load');
       setData(d);
@@ -262,8 +287,8 @@ function App() {
     } catch (e) { setError(errorText(e)); }
   };
   useEffect(() => { load(true); }, []);
-  if (error) return <SectionMessage appearance="error" title="Couldn't load settings"><Text>{error}</Text></SectionMessage>;
-  if (!data) return <Spinner label="Loading" />;
+  if (error) return <LoadError title="Couldn't load the settings" text={error} onRetry={() => load(true)} />;
+  if (!data) return <Loading label="Loading settings" />;
   const ready = Boolean(data.settings?.setupDone);
   return (
     <Stack space="space.300">

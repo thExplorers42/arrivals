@@ -48,7 +48,7 @@ Every claim below is checked against the code and the README. Dates shown are fr
 ## Recording runbook (exact steps on the demo site)
 
 Prepare once:
-1. **Fresh sample.** Jira settings › Apps › **Arrivals setup** › **Reset example data**, on the day of recording. The 14 POs are dated relative to that day, and the hero PO is waiting on Tom Reyes.
+1. **Fresh sample.** Jira settings › Apps › **Arrivals setup** › **Reset example data** › **Reset**, on the day of recording. The 14 POs are dated relative to that day, and the hero PO is waiting on Tom Reyes.
 2. **Outgoing mail (human).** JSM sends Arrivals' emails only when the site's outgoing mail is on (Jira settings › System › Outgoing mail). On the demo site a provisioning bot turned it off on 17 Dec (BLOCKERS.md). If it stays off, beats 5 and 8 use the phone path instead: Tom calls, and the buyer adds his words with **Add supplier update › Phone call**. Everything after that is identical, but drop the phone recording and the line "A real email lands in a real mailbox".
 3. **The supplier mailbox (human).** The sample contact for Hollis uses a plus-addressed variant of the site owner's email, so Arrivals' email reaches the owner's inbox. To reply *as Tom*, either set up "send mail as" for that plus address in the mailbox, or forward the email back to the project's JSM address from that address. Check once that a reply lands on the request within a minute (BLOCKERS.md, "To verify").
 4. **Account name.** The buyer on screen is the site admin account. If the narration's voice should match a different name, change the account's display name in the Atlassian profile before filming, and change it back afterwards.
@@ -56,7 +56,7 @@ Prepare once:
 
 Takes, in order:
 1. Spreadsheet takes (beats 1–3): open the sample open-PO report in a spreadsheet app (the Arrivals list › **Import orders** › **Use an example report**, then copy the text). Scroll, then overwrite one ETA cell twice.
-2. The Arrivals list (beat 4): the project sidebar › Arrivals. Hold on the tabs, then click into PO 4500018342.
+2. The Arrivals list (beat 4): the project sidebar › Arrivals. Hold on the four counts, then click into PO 4500018342.
 3. Phone take (beat 5): open the email on a phone and type the reply. Record the screen.
 4. Jira take (beats 6–7): keep the request open while the reply arrives (refresh once). Expand the Arrivals panel. Scroll the activity to the read-back and the internal note. Open Queues › **Assigned to me**.
 5. The save (beat 8): Arrivals panel › **Ask to expedite** › edit › **Send**. Then reply from the phone with the save text. Refresh, wait for **On track**, then press **Hand back to Arrivals**.

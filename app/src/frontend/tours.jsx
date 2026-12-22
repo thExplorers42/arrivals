@@ -1,6 +1,7 @@
 // The tour's steps, per screen: a benefit-led title, a small picture made of the screen's own parts, at most two lines.
 import React from 'react';
-import { Button, Inline, Lozenge, ProgressBar, ProgressTracker, Stack, Text } from '@forge/react';
+import { Box, Inline, Lozenge, ProgressBar, ProgressTracker, Stack, xcss } from '@forge/react';
+import { Text } from './Text.jsx';
 
 const stage = (at) => ['Ask', 'Reply', 'Date', 'Delivery'].map((label, i) => ({
   id: label, label, percentageComplete: i < at ? 100 : 0, status: i < at ? 'visited' : i === at ? 'current' : 'unvisited',
@@ -14,12 +15,14 @@ const dates = (
     <Inline spread="space-between" alignBlock="center"><Text>Expected</Text><Inline space="space.100" alignBlock="center"><Lozenge appearance="removed">Late</Lozenge><Text weight="semibold">Fri</Text></Inline></Inline>
   </Stack>
 );
-const picture = (label) => <Row><Button appearance="primary">{label}</Button></Row>;
+// The name of a button, drawn so it doesn't look like one more button to press in the tour.
+const chip = xcss({ backgroundColor: 'elevation.surface', borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius', paddingBlock: 'space.075', paddingInline: 'space.150' });
+const picture = (label) => <Row><Box xcss={chip}><Text weight="semibold">{label}</Text></Box></Row>;
 
 export const LIST_TOUR = [
-  { title: 'See what needs you', picture: statuses, text: 'Each count is live. Select one to filter the table to those orders.' },
-  { title: 'Spot late deliveries', picture: dates, text: 'On the timeline, a dot right of the dashed line arrives late. Expected dates follow each supplier\'s record, not only their promise.' },
-  { title: 'Open an order to act', picture: picture('Ask to expedite'), text: 'Select a row to open its request. Ask to expedite, accept the new date or hand it back.' },
+  { title: 'See what needs you', picture: statuses, text: 'Select a count to see those orders in the table.' },
+  { title: 'Spot late deliveries', picture: dates, text: 'A dot right of the dashed line arrives late. Expected dates follow each supplier\'s record.' },
+  { title: 'Open an order to act', picture: picture('Ask to expedite'), text: 'Select a timeline row or a PO number. Then expedite, accept the new date or hand it back.' },
   { title: 'Bring in your orders', picture: picture('Import orders'), text: 'Import the open-PO report from your ERP. Arrivals then asks each supplier for dates.' },
 ];
 

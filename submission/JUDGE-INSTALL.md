@@ -111,7 +111,7 @@ JSM then times every ask natively. Read-backs and "still on track?" checks come 
 
 ## Start again or clean up
 
-- **Reset example data** (on Arrivals setup) puts all 14 POs back as they were, with dates moved to today. It deletes only the requests Arrivals created for the sample.
+- **Reset example data**, then **Reset** (on Arrivals setup) puts all 14 POs back as they were, with dates moved to today. It deletes only the requests Arrivals created for the sample.
 - To remove everything: uninstall the app (Jira settings › Apps › Manage apps), then delete the **Supplier deliveries** project.
 
 ## Troubleshooting
