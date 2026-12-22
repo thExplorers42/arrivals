@@ -49,4 +49,4 @@ Arrivals is one app on Forge (Atlassian's app platform), inside Jira Service Man
 
 Category: Apps for Business Teams.
 
-**Bonus: Best app with Atlassian MCP.** "They promised Tuesday. Should I believe it?" We asked Claude Code that on the live app. It called Arrivals, answered "plan for Monday 4 January", asked the supplier about a missing date, and recorded the reply in Jira. Seven tools, an open skill file for other AI agents, and [the whole conversation](https://github.com/thexplorers42/arrivals/blob/main/submission/proof/mcp-agent-transcript.md) are in the repo.
+**Bonus: Best app with Atlassian MCP.** A buyer's own AI asks "can I believe Tuesday?", then asks the supplier. We ran it on the live app with Claude Code. It answered "plan for Monday 4 January", asked the supplier for a missing date, and Jira logged who asked. Seven tools, an open skill file for other AI agents, and [the whole conversation](https://github.com/thexplorers42/arrivals/blob/main/submission/proof/mcp-agent-transcript.md) are in the repo.

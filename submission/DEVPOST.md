@@ -202,7 +202,7 @@ flowchart LR
 | Claude Sonnet 5.5 (chosen) | 72/72 | 0 | 0 | 1.6 s / 1.9 s |
 | Claude Haiku 5.5 | 46/72 | 3 | 21 | 1.3 s / 1.2 s |
 
-72 of 72 means the true error rate is probably below about 4% (rule of three, 95% confidence), not zero. That is why every reading is read back to the supplier and every change can be undone. 37 unit tests cover dates, the expected-date model, the reply checks, the rules, the templates, the report parser, and who may make Arrivals write to a supplier.
+72 of 72 means the true error rate is probably below about 4% (rule of three, 95% confidence), not zero. That is why every reading is read back to the supplier and every change can be undone. 50 unit tests cover dates, the expected-date model, the reply checks, the rules, the templates, the report parser, and who may make Arrivals write to a supplier.
 
 **Real data.** The sample plant is a paint maker, the same industry as the BPI 2019 log. Each of the six sample suppliers is backed by one real BPI vendor in the matching material category. Arrivals imports that vendor's real order-to-receipt history, shifted by whole weeks so weekdays stay true. Supplier names, contacts, PO lines and past promises are sample data, and every sample request says so.
 
@@ -212,7 +212,7 @@ The reply path, step by step (insert `diagrams/reply-sequence.png`):
 
 ## Bonus: Best app with Atlassian MCP
 
-**"They promised Tuesday. Should I believe it?"** On 22 Dec 2026 we asked Claude Code that, against the production install. It called `check-promise` and answered: don't plan on Tuesday 29 December, plan for Monday 4 January, because Iris Colour kept 2 of their last 6 promises. It noticed by itself that another line on the PO had no date and offered to ask. Told yes, it called `ask-supplier-now`, and the question went out in the PO's Jira request, from the buyer. Told what the supplier said on the phone, it called `log-supplier-update`: Arrivals recorded the words, found the line still 2 working days late, and handed the PO to the buyer in Jira. The conversation, with every tool call, is in `submission/proof/mcp-agent-transcript.md`.
+**A buyer's own AI asks "can I believe Tuesday?", then asks the supplier.** On 22 Dec 2026 we asked Claude Code, against the production install, whether to believe a supplier's Tuesday. It called `check-promise` and answered: don't plan on Tuesday 29 December, plan for Monday 4 January, because Iris Colour kept 2 of their last 6 promises. It noticed by itself that another line on the PO had no date and offered to ask. Told to ask, it called `ask-supplier-now`: the question went out in the PO's Jira request, from the buyer, and the PO's log names who asked, "via an AI assistant". Told what the supplier said on the phone, it called `log-supplier-update`: Arrivals recorded the words, found the line still 2 working days late, and handed the PO to the buyer in Jira. The conversation, with every tool call, is in `submission/proof/mcp-agent-transcript.md`.
 
 Arrivals' seven actions are MCP tools through `rovo:mcp`, so people get delivery status in the AI client they already use (Claude, Cursor, VS Code), without opening Jira:
 - **Five read tools:**

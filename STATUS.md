@@ -20,7 +20,7 @@
 - README.md (repo root): the user-flow and architecture diagrams, screens, measured results, proof links, and setup from source.
 - JUDGE-INSTALL.md: install, sample setup, the journey, Rovo, MCP (including the admin switch), real email, own project, the optional SLA.
 - DEVPOST.md: every field, both bonus write-ups, and a gallery order with captions.
-- SHOOT-SCRIPT.md: what the user films from (about 2:55), with the props in `shoot-props/` and a table of dates per filming day.
+- SHOOT-SCRIPT.md: what the user films from (about 2:51; both MCP shots end by 0:57), with the props in `shoot-props/` and a table of dates per filming day.
 - THEME.md: the app's colours, font and shape rules. Every diagram, gallery image, thumbnail and film card follows it; `tools/theme/render.mjs` redraws them.
 - DEMO-SCRIPT.md: the earlier story brief, a 2:57 story-first film with a 12 s MCP beat (Claude Code), a runbook, and a phone fallback while outgoing mail is off.
 - ARCHITECTURE.md, plus `diagrams/` (Mermaid sources, PNG and SVG).

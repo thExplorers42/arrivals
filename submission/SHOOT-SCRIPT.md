@@ -1,4 +1,4 @@
-# Shoot script: Arrivals (about 2:55)
+# Shoot script: Arrivals (about 2:51)
 
 Record it top to bottom. **Say** is the voice-over, word for word. **Do** is what to click. Every product shot is the production install.
 
@@ -7,30 +7,30 @@ Record it top to bottom. **Say** is the voice-over, word for word. **Do** is wha
 **The line to remember:** "A promise isn't a date."
 **Don't give away early:** what "the week after" really means. Keep it out of the title, the thumbnail and the first minute.
 
-**Before anything else, look up your filming day** in [the day table](#the-day-table). It gives you Tom's exact words and the two dates you say in shots 6 and 7, written below as `<SHIP DAY>`, `<LATE DATE>` and `<NEED DATE>`.
+**Before anything else, look up your filming day** in [the day table](#the-day-table). It gives you Tom's exact words and the two dates you say in shots 7 and 8, written below as `<SHIP DAY>`, `<LATE DATE>` and `<NEED DATE>`.
 
 ## Timing
 
 | # | Time | Beat | Picture | Voice starts |
 |---|---|---|---|---|
-| 1 | 0:00–0:09 | "Where are my caps??" | Prop 1: group chat, on a phone | "Seven thirty-one." |
-| 2 | 0:09–0:20 | Tuesday. Friday. Wednesday. | Prop 2: the email chain | "The supplier said Tuesday." |
-| 3 | 0:20–0:34 | Typing over the date | Prop 3: the spreadsheet | "So I do what buyers do." |
-| 4 | 0:34–0:50 | I ask my own AI | Claude Code, over MCP | "Another supplier says Tuesday." |
-| 5 | 0:50–1:03 | One list, three dates | The Arrivals list | "Behind that answer is Jira." |
-| 6 | 1:03–1:17 | Tom's text | Prop 4 on a phone, then *Add supplier update* | "Tom at Hollis texts me." |
-| 7 | 1:17–1:40 | What it really means | The Arrivals panel | "Except Hollis kept three" |
-| 8 | 1:40–1:55 | My call | *Ask to expedite* | "Arrivals has already thanked Tom" |
-| 9 | 1:55–2:21 | Raj asks Rovo; Rovo asks me | Rovo chat and its review card | "Raj in planning used to ask me." |
-| 10 | 2:21–2:30 | In time | The panel, on track | "Both lines, on time." |
-| 11 | 2:30–2:41 | My AI asks the supplier | Claude Code, then the Jira request | "And when there's no date at all" |
-| 12 | 2:41–2:55 | Close | The list, architecture, name card | "A promise isn't a date." |
+| 1 | 0:00–0:07 | "Where are my caps??" | Prop 1: group chat, on a phone | "Seven thirty-one." |
+| 2 | 0:07–0:17 | Tuesday. Friday. Wednesday. | Prop 2: the email chain | "The supplier said Tuesday." |
+| 3 | 0:17–0:27 | Typing over the date | Prop 3: the spreadsheet | "So I type over the date." |
+| 4 | 0:27–0:43 | I ask my own AI: can I believe Tuesday? | Claude Code, over MCP | "Another supplier says Tuesday." |
+| 5 | 0:43–0:57 | My AI asks the supplier | Claude Code, then the PO's log in Jira | "The red paste has no date at all." |
+| 6 | 0:57–1:10 | One list, three dates | The Arrivals list | "It all lives in one list." |
+| 7 | 1:10–1:24 | Tom's text | Prop 4 on a phone, then *Add supplier update* | "Tom at Hollis texts me." |
+| 8 | 1:24–1:47 | What it really means | The Arrivals panel | "Except Hollis kept three" |
+| 9 | 1:47–2:02 | My call | *Ask to expedite* | "Arrivals has already thanked Tom" |
+| 10 | 2:02–2:28 | Raj asks Rovo; Rovo asks me | Rovo chat and its review card | "Raj in planning used to ask me." |
+| 11 | 2:28–2:37 | In time | The panel, on track | "Both lines, on time." |
+| 12 | 2:37–2:51 | Close | The list, architecture, name card | "A promise isn't a date." |
 
-Running long? Cut shot 10's *Hand back* click, then trim shot 2. Never cut 4, 6, 7 or 9: shot 4 is the bonus prize (Best app with Atlassian MCP), and it has to be in the first minute.
+Running long? Cut shot 11's *Hand back* click, then trim shot 2. Never cut 4, 5, 7, 8 or 10: shots 4 and 5 are the bonus prize (Best app with Atlassian MCP), and both must be over before 1:00.
 
 ---
 
-## Part 1. The pain today, and the question (50 s)
+## Part 1. The pain today, and my AI's answer (57 s)
 
 Put a small caption in the lower left on shots 1 to 3: **Re-enactment**. Every caption uses the style in [THEME.md](THEME.md#film).
 
@@ -40,7 +40,7 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 - "we're forced to update the due date", so every PO looks on time. ([an Epicor user](https://www.epiusers.help/t/po-dates-due-date-promise-date/126544/5))
 - Planners ask for updates by email, on Teams and in person. Our sources don't mention a WhatsApp group; the chat is our way of showing it, so don't call it typical.
 
-### Shot 1 · The group chat (0:00–0:09)
+### Shot 1 · The group chat (0:00–0:07)
 **Say:** "Seven thirty-one. Four thousand tins of paint, filled. And nothing to close them with."
 
 **Prop 1:** [shoot-props/chat.html](shoot-props/chat.html), group *Filling line*:
@@ -58,7 +58,7 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 **Film:** the phone in your hand, filmed by a second phone, or its screen recording. Start on "where are my caps??" and scroll slowly to "chasing them now".
 **Sound:** two or three message pings, then nothing.
 
-### Shot 2 · The email chain (0:09–0:20)
+### Shot 2 · The email chain (0:07–0:17)
 **Say:** "The supplier said Tuesday. Then Friday, for sure." (pause) "Now she's out of the office."
 
 **Prop 2:** [shoot-props/inbox.html](shoot-props/inbox.html), full screen on the laptop. Subject: *RE: RE: FW: PO 4500018120 caps (URGENT)*
@@ -73,14 +73,14 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 
 **Film:** screen recording. Rest the pointer on each yellow day as you say it.
 
-### Shot 3 · The spreadsheet (0:20–0:34)
-**Say:** "So I do what buyers do. I type over the date." (type) "And again." (type) "And the proof that this supplier always slips? I just deleted it."
+### Shot 3 · The spreadsheet (0:17–0:27)
+**Say:** "So I type over the date. And again. And the proof that she always slips? I just deleted it."
 
 **Prop 3:** [shoot-props/tracker.html](shoot-props/tracker.html), full screen. It looks like *Open POs MASTER v7 (use this one).xlsx*. The top row is the caps; its notes say *Gwen says definitely*. Other cells say *no reply*, *half Thu, half ?*, *Raj has a different date* and *ship date or arrival date?*
-**Film:** screen recording. The outlined ETA cell in the top row is a real, editable cell showing *Tue*. Click it, press ⌘A, type `Fri`. Wait a second, press ⌘A, type `Wed??`.
+**Film:** screen recording. The outlined ETA cell in the top row is a real, editable cell showing *Tue*. Click it, press ⌘A, type `Fri`. Press ⌘A again, type `Wed??`. Type as you speak.
 **On-screen quote, last 4 s:** *"PO goes out, supplier confirms, then the ship date moves. Then moves again."* A buyer, on Reddit
 
-### Shot 4 · I ask my own AI (0:34–0:50) · *Atlassian MCP*, no "Re-enactment" caption
+### Shot 4 · I ask my own AI (0:27–0:43) · *Atlassian MCP*, no "Re-enactment" caption
 **Say:** "Another supplier says Tuesday. This time I ask my own AI. Should I believe it?" (let the answer appear) "No. Plan for Monday. They've kept two promises out of six."
 
 **Client:** Claude Code in a terminal, connected to Arrivals beforehand (prep step 6).
@@ -88,21 +88,34 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 **Appears:** calls to `check-promise` and often `po-status`, then the answer. On 22 December it was: *"No, don't plan on Tuesday 29 December. Plan for Monday 4 January … Iris Colour has kept 2 of their last 6 promises."* Cut the wait (about 15 s); hold 4 s on the first line of the answer and on *2 of their last 6*.
 **Works on any filming day:** four days after a Tuesday is a Saturday, so Arrivals plans for the Monday after.
 **Caption:** *Claude Code, using Arrivals through the Atlassian MCP server.*
-**Why it's here:** it answers the opening ("the supplier said Tuesday"), and the bonus judges see it in the first minute. It doesn't give away shot 7, which is about a different supplier and Tom's "the week after".
+**Why it's here:** it answers the opening ("the supplier said Tuesday"), and the bonus judges see it in the first minute. It doesn't give away shot 8, which is about a different supplier and Tom's "the week after".
+
+### Shot 5 · My AI asks the supplier (0:43–0:57) · *Atlassian MCP*
+**Say:** "The red paste has no date at all. So my AI asks them. As me, in Jira. And Jira writes down who asked."
+
+**Client:** the same Claude Code window, same conversation. Its last answer already says the red paste has no date.
+**Do:**
+1. Type exactly: `Ask them for a date on the red paste now.` It calls `ask-supplier-now`. Cut the wait.
+2. Hold 3 s on the answer, which quotes the message Arrivals sent: *"Could you confirm dates for: Line 20: 125 kg Red colorant paste…"*
+3. Cut to PO 4500018371 in Jira, panel › **Activity**. Hold 5 s on the top entry: *Reminded Iris Colour (sent as you)*, by *your name via an AI assistant*. The bonus rests on this shot: an outside AI acted, and Jira says who asked.
+
+**Caption:** keep shot 4's caption up.
+**Blur:** only your surname, so the log visibly names a person.
+**Rehearsed on production on 22 December:** the whole conversation, with every tool call, is in [proof/mcp-agent-transcript.md](proof/mcp-agent-transcript.md). The wording changes every time; retake if the answer doesn't quote the message.
 
 ---
 
 ## Part 2. The golden journey (production)
 
-### Shot 5 · One list, three dates (0:50–1:03)
-**Say:** "Behind that answer is Jira. Arrivals writes to each supplier for me, and reads what they answer. It keeps three dates: when I need it, what they promised, and when to really expect it."
+### Shot 6 · One list, three dates (0:57–1:10)
+**Say:** "It all lives in one list. Arrivals writes to each supplier for me, and reads what they answer. It keeps three dates: when I need it, what they promised, and when to really expect it."
 
 **Do:**
 1. Sidebar → *Supplier deliveries* → Queues → **Arrivals**. Hold 3 s on the four counts.
 2. Move the pointer slowly down **Most urgent deliveries**. As you say the three dates, point at a dashed line (*Needed*), a diamond (*Promised*) and a dot (*Expected*).
 3. Open PO **4500018342** (select the **At risk** count, then click the number). Expand the **Arrivals** panel on the right. It says *Waiting for Tom Reyes' reply*.
 
-### Shot 6 · Tom's text (1:03–1:17)
+### Shot 7 · Tom's text (1:10–1:24)
 **Say:** "Tom at Hollis texts me. Two thousand tins on `<SHIP DAY>`. The rest, the week after. Sounds fine."
 
 **Prop 4:** [shoot-props/tom.html](shoot-props/tom.html) on the phone, opened with your ship day: `tom.html?day=thu`. Tap the screen and Tom's text arrives.
@@ -115,7 +128,7 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 
 *Why a text and not an email?* Arrivals reads emailed replies by itself, but outgoing mail is switched off on the demo site ([BLOCKERS.md](../BLOCKERS.md) §1). A text goes through the same reading, so nothing is faked. Don't say or show that an email arrived.
 
-### Shot 7 · What it really means (1:17–1:40)
+### Shot 8 · What it really means (1:24–1:47)
 **Say** (slower): "Except Hollis kept three of their last nine promises. They usually run three days late." (pause on the timeline) "So 'the week after' means `<LATE DATE>`. And we fill those tins on `<NEED DATE>`."
 
 **Do:**
@@ -124,7 +137,7 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 **Caption, last 4 s:** *Every date it records must quote the supplier word for word.*
 **Sound:** drop the music when you say the late date.
 
-### Shot 8 · My call (1:40–1:55)
+### Shot 9 · My call (1:47–2:02)
 **Say:** "Arrivals has already thanked Tom, and asked about the lids he forgot. The late date, it leaves to me. So I ask him to hurry."
 
 **Do:**
@@ -133,7 +146,7 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 3. Click **Send**. The panel says *You're handling this PO*.
 **Blur:** the draft and the comment are signed with your first name.
 
-### Shot 9 · Raj asks Rovo; Rovo asks me (1:55–2:21) · *Rovo agent*
+### Shot 10 · Raj asks Rovo; Rovo asks me (2:02–2:28) · *Rovo agent*
 **Say:** "Raj in planning used to ask me. Now he asks Rovo." (let the answer be read) "Then Tom calls: the coil came in early. I tell Rovo. It shows me what it's about to record, and waits for my yes."
 
 **Do:**
@@ -148,27 +161,16 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 **Blur:** Rovo's first answer names you as the person handling the PO.
 **If Rovo is slow or refuses:** use the panel instead: **Add supplier update** → **Phone call** → `good news, coil came in early, all 4000 tins and the lids ship tomorrow` → **Add update**. Retake Rovo later, after a reset.
 
-### Shot 10 · In time (2:21–2:30)
+### Shot 11 · In time (2:28–2:37)
 **Say:** "Both lines, on time. And I found out while I could still fix it. Not at seven thirty-one."
 
 **Do:** scroll to the panel: **On track**, two green dots left of the dashed lines. Hold 4 s. Click **Hand back to Arrivals**.
-
-### Shot 11 · My AI asks the supplier (2:30–2:41) · *Atlassian MCP*
-**Say:** "And when there's no date at all, I don't write the email. My AI asks, as me, in the same Jira request."
-
-**Client:** the Claude Code window from shot 4, same conversation.
-**Do:**
-1. Type exactly: `Ask them for a date on the red paste now.`
-2. Hold 3 s on the answer, which quotes the message Arrivals sent: *"Could you confirm dates for: Line 20: 125 kg Red colorant paste…"*
-3. Cut to PO 4500018371 in Jira, panel › **Activity**. Hold 4 s on the top entry: *Reminded Iris Colour (sent as you)*, by *your name via an AI assistant*. This is the shot the bonus rests on: an outside AI acted, and Jira says who asked.
-**Blur nothing here except the surname,** so the log visibly names a person. The first name also signs the message.
-**Rehearsed on production on 22 December:** the whole conversation, with every tool call, is in [proof/mcp-agent-transcript.md](proof/mcp-agent-transcript.md). The wording changes every time; retake if the answer doesn't quote the message.
 
 ---
 
 ## Part 3. The close (14 s)
 
-### Shot 12 (2:41–2:55)
+### Shot 12 (2:37–2:51)
 **Say:** "A promise isn't a date." (beat) "Now I can tell the difference."
 
 **Do:**
@@ -184,7 +186,7 @@ Arrivals works in **New York time**, and the example data is built around the Ne
 
 Dates calculated with the app's own date code, assuming Christmas Day and New Year's Day as closed days. The Monday 21 December row was also seen on production. Always say what the panel shows; if it differs from the table, trust the panel.
 
-| Film on (New York date) | Ship day, shot 6 | `<LATE DATE>` | `<NEED DATE>` | Working days late | Shot 9: "the lids ship …" |
+| Film on (New York date) | Ship day, shot 7 | `<LATE DATE>` | `<NEED DATE>` | Working days late | Shot 10: "the lids ship …" |
 |---|---|---|---|---|---|
 | Mon 21 Dec | `thu` | Friday the 8th | Mon 4 Jan | 4 | `tomorrow` |
 | Tue 22 Dec | `thu` | Friday the 8th | Tue 5 Jan | 3 | `tomorrow` |
@@ -206,7 +208,7 @@ Dates calculated with the app's own date code, assuming Christmas Day and New Ye
 | Fri 15 Jan | `mon` | Friday the 5th | Wed 27 Jan | 7 | `monday` |
 
 Don't film on a weekend, Christmas Day or New Year's Day: "ship tomorrow" would name a day nobody ships.
-For a later day, rehearse once and read the two dates off the panel. The `monday` wording in shot 9 hasn't been tried on production, so rehearse it too.
+For a later day, rehearse once and read the two dates off the panel. The `monday` wording in shot 10 hasn't been tried on production, so rehearse it too.
 
 ---
 
@@ -220,9 +222,9 @@ For a later day, rehearse once and read the two dates off the panel. The `monday
 6. [ ] **MCP client:** in an empty folder, copy the repo's `skills/arrivals` into `.claude/skills/`. Then `claude mcp add --transport http arrivals https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6`, `claude`, `/mcp`, sign in, `/clear`. Ask shot 4's question once as a test. Claude Code's conversation is proven on production, but it reused a sign-in saved by our test client; its own `/mcp` sign-in hasn't been tried, so do this before filming day. The sign-in page and Claude's welcome banner show your email: never record them.
 7. [ ] **Tours:** open the list, a PO panel and setup once and close each tour, so none appears mid-shot.
 8. [ ] **Screen:** 1920 × 1080, browser full screen, zoom 110%, light theme, one tab. Collapse the sidebar after opening the list, because it lists other apps. Do Not Disturb on, on the laptop and the phone. Terminal font 20 pt or larger.
-9. [ ] **Privacy:** your name shows on the request, in the comments and in **Activity**, and your picture at the top right. Film full screen without the address bar, and blur the name, picture, email address and site address in the edit. The one exception is shot 11: keep a name readable in the log entry (yours, or your first name with the surname blurred), because the shot is about Jira naming who asked.
+9. [ ] **Privacy:** your name shows on the request, in the comments and in **Activity**, and your picture at the top right. Film full screen without the address bar, and blur the name, picture, email address and site address in the edit. The one exception is shot 5: keep a name readable in the log entry (yours, or your first name with the surname blurred), because the shot is about Jira naming who asked.
 10. [ ] **Props:** open all four, and `tom.html` with the right `?day=`. To open them on a phone, run `python3 -m http.server 8000` in `submission/shoot-props` and go to `http://<your laptop's IP>:8000/chat.html` on the same Wi-Fi.
-11. [ ] **AI reading budget:** each take of shot 6 or 9 uses one paid reading, about 1 cent, from a shared limit of $1 an hour. A few takes are fine; dozens in an hour are not.
+11. [ ] **AI reading budget:** each take of shot 7 or 10 uses one paid reading, about 1 cent, from a shared limit of $1 an hour. A few takes are fine; dozens in an hour are not.
 
 ## Recording tips
 
@@ -230,8 +232,8 @@ For a later day, rehearse once and read the two dates off the panel. The `monday
 - **Voice:** record it separately in a quiet, soft-furnished room, 15–20 cm from the mic, peaks at −12 to −6 dB. Read each line twice. Dry and practical, like someone who has done this job for years.
 - **One take per shot.** Hold still for 2 s before and after each action.
 - **Cut:** the reading after **Add update**, Rovo's and Claude's waits, page loads. **Never cut or speed up:** the timeline with the red dot, Rovo's review card, the expedite draft.
-- **Order matters:** shots 6 to 11 change the order. If one goes wrong, reset and start again from shot 5. In shots 6 and 9 you can also undo a wrong update: panel → **Activity** → **Undo**.
-- **Music:** a low pulse in Part 1, nothing on the late date in shot 7, calmer and warmer from shot 10. Use only music you may publish.
+- **Order matters:** shots 5, 7, 9, 10 and 11 change orders. Film 4 and 5 together, right after the reset, so the red paste still has no date and the reminder is the top entry in the log. If a later one goes wrong, reset and start again from shot 6; you don't need shots 4 and 5 again. In shots 7 and 10 you can also undo a wrong update: panel → **Activity** → **Undo**.
+- **Music:** a low pulse in Part 1, nothing on the late date in shot 8, calmer and warmer from shot 11. Use only music you may publish.
 
 ## YouTube
 
@@ -244,6 +246,8 @@ Arrivals · They promised Tuesday. Believe them?
 **Description** (delete the lines in brackets that don't apply)
 
 ```text
+Can I believe Tuesday? A buyer's own AI asks Arrivals through the Atlassian MCP server, then asks the supplier.
+
 Suppliers promise a date, then the date moves. Buyers type the new one over the old one, and the evidence disappears. Arrivals, an app for Jira Service Management, asks suppliers for delivery dates, reads their replies in their own words, and checks every promise against how that supplier kept the last ones. When an order will really be late, it goes to the buyer with the supplier's words and the next step.
 
 Built on Atlassian Forge, with Forge LLM, a Rovo agent and tools on the Atlassian MCP server.

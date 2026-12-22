@@ -33,7 +33,7 @@ Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that 
 
 ### Bonus write-up: Best app with Atlassian MCP
 
-> **"They promised Tuesday. Should I believe it?"** On 22 Dec 2026 we asked Claude Code that, against the production install. It called `check-promise` and answered: don't plan on Tuesday 29 December, plan for Monday 4 January, because Iris Colour kept 2 of their last 6 promises. It noticed by itself that another line on the PO had no date and offered to ask. Told yes, it called `ask-supplier-now`, and the question went out in the PO's Jira request, from the buyer. Told what the supplier said on the phone, it called `log-supplier-update`: Arrivals recorded the words, found the line still 2 working days late, and handed the PO to the buyer in Jira. The conversation, with every tool call, is in `submission/proof/mcp-agent-transcript.md`.
+> **A buyer's own AI asks "can I believe Tuesday?", then asks the supplier.** On 22 Dec 2026 we asked Claude Code, against the production install, whether to believe a supplier's Tuesday. It called `check-promise` and answered: don't plan on Tuesday 29 December, plan for Monday 4 January, because Iris Colour kept 2 of their last 6 promises. It noticed by itself that another line on the PO had no date and offered to ask. Told to ask, it called `ask-supplier-now`: the question went out in the PO's Jira request, from the buyer, and the PO's log names who asked, "via an AI assistant". Told what the supplier said on the phone, it called `log-supplier-update`: Arrivals recorded the words, found the line still 2 working days late, and handed the PO to the buyer in Jira. The conversation, with every tool call, is in `submission/proof/mcp-agent-transcript.md`.
 >
 > Arrivals exposes seven actions as MCP tools through `rovo:mcp`, so a planner can ask their own AI (Claude, Cursor, VS Code) "what's late for next week's filling runs?" without opening Jira. Five tools read: `check-promise`, `late-lines`, `arriving`, `po-status` and `supplier-record`. Two write. `log-supplier-update` runs a phone call through the same reading as an emailed reply. `ask-supplier-now` writes to the supplier, but only for the buyer or the project's service team; it sends as the person who asked, and the PO's log names them. Tools run with the signed-in person's Jira permissions. An open `SKILL.md` (MIT) teaches third-party agents the buyer's vocabulary (Needed, Promised, Expected; ship vs dock) and when the write tools may be used.
 >
@@ -113,7 +113,7 @@ One Forge app (UI Kit) on Jira Service Management. A comment trigger and an hour
 - 72 of 72 test replies read correctly by Claude Sonnet 5.5, with 0 harmful errors; Haiku 5.5 got 46. AI agents wrote the replies in 16 styles that buyers describe, and 24 of them were held out. They are not real supplier emails.
 - Setup on a fresh production install took about 50 s, and Tom's reply was read in 3.3 s.
 - Behind every sample supplier is real order-to-receipt history from a real paint and coatings company.
-- 37 unit tests pass and `forge lint` is clean.
+- 50 unit tests pass and `forge lint` is clean.
 
 ## What's next
 
@@ -121,7 +121,7 @@ Learning each supplier's real promise record from the ERP's own confirmation his
 
 ## Bonus prizes
 
-**Best app with Atlassian MCP.** Seven actions are MCP tools through `rovo:mcp`: five read, and two write (log a supplier's phone call; ask the supplier now, which only the buyer or their service team can do, and which logs who asked). An open `SKILL.md` teaches third-party agents when to use them. On 21 Dec, an outside client signed in with OAuth 2.1 against production, listed the tools and called both kinds. On 22 Dec, Claude Code ran a whole conversation: checked a promise, asked the supplier, recorded the reply (`submission/proof/mcp-agent-transcript.md`). **Judges: switch on the app's MCP tools first:** admin.atlassian.com › Apps › Sites › your site › Connected apps › Arrivals - supplier deliveries › Details › Tools › "Expose tools to MCP-compatible apps". Endpoint: `https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6`.
+**Best app with Atlassian MCP.** A buyer's own AI asks "can I believe Tuesday?", then asks the supplier. On 22 Dec, Claude Code did both on production, and the PO's log names who asked (`submission/proof/mcp-agent-transcript.md`). Seven actions are MCP tools through `rovo:mcp`: five read, and two write (log a supplier's phone call; ask the supplier now, which only the buyer or their service team can do, and which logs who asked). An open `SKILL.md` teaches third-party agents when to use them. On 21 Dec, an outside client signed in with OAuth 2.1 against production, listed the tools and called both kinds. **Judges: switch on the app's MCP tools first:** admin.atlassian.com › Apps › Sites › your site › Connected apps › Arrivals - supplier deliveries › Details › Tools › "Expose tools to MCP-compatible apps". Endpoint: `https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6`.
 
 **Best Agents.** The Arrivals Rovo agent uses the same seven actions as the panel and the MCP tools. Asked "Will the tins for filling run FR-2201 make it?", it answered "No … late by 4 working days" with Tom's words. Write actions show Rovo's own Please review card first.
 
@@ -164,7 +164,7 @@ Note: an app that has a licence in its manifest, or that was submitted to the Ma
 
 ## 6. Video
 
-**VIDEO: none yet.** The user records it from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md) (about 2:55). The title and description there replace the ones below. Videos stay out of the public repo and off YouTube for now (coordinator, 21 Dec).
+**VIDEO: none yet.** The user records it from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md) (about 2:51). The title and description there replace the ones below. Videos stay out of the public repo and off YouTube for now (coordinator, 21 Dec).
 
 For when it exists (Unlisted, not Private):
 - **TITLE:** `Arrivals · They promised Tuesday. Believe them?`
