@@ -21,7 +21,7 @@ The definition of done in SHARED-BRIEF §7 is met, as of 21 Dec 2026, 10:00 UTC,
 - **`submission/DEVPOST.md`:** every field (*(human)* where a person fills it). It covers features, the technology requirement, both bonus write-ups, challenges, and what's next. It also gives the gallery order and captions, and the diagrams to insert as PNGs.
 - **`submission/DEMO-SCRIPT.md`:** a 2:57 story-first film, with beats and shots, a recording runbook, disclosures and sources. Beat 9b shows a real MCP client (Claude Code) for 12 s. If outgoing mail stays off, the film uses the phone path.
 - **`submission/ARCHITECTURE.md`**, plus **`submission/diagrams/`**: the Mermaid sources and their PNG and SVG exports (user flow, architecture, the reply sequence).
-- **`submission/skills/arrivals-delivery-status/SKILL.md`:** an open skill (MIT) for third-party MCP agents.
+- **`skills/arrivals/SKILL.md`:** an open skill (MIT) for third-party MCP agents.
 
 ## Commands run and results (21 Dec 2026, UTC)
 

@@ -48,8 +48,26 @@ Built for Atlassian Codegeist 2026 on Forge (category: Apps for Business Teams, 
 | Check before the date | A "still on track?" check before the promised date: 3 working days ahead for suppliers who keep promises, 7 for those who don't. It asks for an answer only if something changed. | – |
 | Hand-off | Only when a line will now miss the date it's needed, the reply asks a question or proposes a change, or there's no reply after 2 reminders: the PO is assigned to the buyer with an internal note and the supplier's quote. It shows in JSM's **Assigned to me** queue. | The buyer: **Ask to expedite** (a draft to edit), **Accept the new date**, or **I'll handle it**. |
 | Take over at any time | When the buyer writes to the supplier in the thread, Arrivals steps back and only records what the supplier says. **Hand back to Arrivals** resumes. | The buyer. |
-| Status without asking the buyer | The Rovo agent **Arrivals** answers "what's late for next week's filling?" with POs, dates and the supplier's words. The same six actions are MCP tools for other AI clients. | Only two actions change anything: log a supplier update, and ask the supplier now. Ask now works only for the buyer or the project's service team, goes out from the person who asked, and logs who that was. Agents run by Automation rules can't call either. |
+| Status without asking the buyer | The Rovo agent **Arrivals** answers "what's late for next week's filling?" with POs, dates and the supplier's words. The same seven actions are MCP tools for other AI clients. | Only two actions change anything: log a supplier update, and ask the supplier now. Ask now works only for the buyer or the project's service team, goes out from the person who asked, and logs who that was. Agents run by Automation rules can't call either. |
 | Learn from receipts | **Mark received** (in the panel, or through the open-PO report) adds the delivery to that supplier's record. Any change can be undone. | – |
+
+## Bonus: Best app with Atlassian MCP
+
+**"They promised Tuesday. Should I believe it?"** Any AI assistant that speaks MCP can ask Arrivals, and act on the answer. This is Claude Code on the production install, on 22 December ([full transcript](submission/proof/mcp-agent-transcript.md)):
+
+| The buyer types | The tool it calls | What comes back |
+|---|---|---|
+| *Iris Colour says the blue paste on PO 4500018371 will arrive next Tuesday. Should I believe it?* | `check-promise` | "Plan for Mon 4 Jan, not Tue 29 Dec." Iris kept 2 of 6 promises, and it's needed Wed 30 Dec. Claude also notices that the red paste has no date. |
+| *Ask them for a date on the red paste now.* | `ask-supplier-now` | The supplier gets the question in the PO's Jira request, from the buyer. Claude shows the exact message, and the PO's log names who asked, "via an AI assistant". |
+| *Pilar just called me back: the red ships Monday the 28th. Put it on record.* | `log-supplier-update` | Recorded with the supplier's words. Still 2 working days late, so the PO lands with the buyer in Jira. |
+
+Seven tools through `rovo:mcp`: five read (`check-promise`, `late-lines`, `po-status`, `supplier-record`, `arriving`) and two write. Each runs with the signed-in person's Jira permissions, and only the buyer or their service team can write to a supplier. [skills/arrivals/SKILL.md](skills/arrivals/SKILL.md) (MIT) teaches Claude Code and other agents the workflow. To connect, a site admin switches the tools on, then:
+
+```bash
+claude mcp add --transport http arrivals https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6
+```
+
+[Setup steps for judges](submission/JUDGE-INSTALL.md#6-the-mcp-tools-3-minutes)
 
 ## Screens
 
@@ -65,7 +83,7 @@ The screens are UI Kit in Jira, with its charts and progress tracker, plus one c
 
 Under **Details**, each date says why:
 
-<img src="submission/screens/panel-why.png" width="404" alt="The panel further down: why each half of line 10 is expected when it is, and line 20 with no date yet">
+<img src="submission/screens/panel-why.png" width="404" alt="The panel further down: needed, promised and expected dates for line 10, the supplier's words, and why each half is expected when it is">
 
 **Rovo**: a planner asks the Arrivals agent "Will the tins for filling run FR-2201 make it?" next to the list:
 
@@ -73,7 +91,7 @@ Under **Details**, each date says why:
 
 **Arrivals setup** (Jira settings › Apps): connect a service project or explore with example orders. Once it runs, it shows which suppliers keep their promises, how messages go out, and the schedule. Each screen opens with a short tour the first time a person sees it.
 
-![Arrivals setup: a chart of delivery promises kept and late for each supplier, above the supplier table](submission/screens/setup-suppliers.png)
+![Arrivals setup: a chart of promises kept and late for each supplier, above the supplier table](submission/screens/setup-suppliers.png)
 
 ## How it works
 
@@ -101,7 +119,7 @@ flowchart LR
         llm["Forge LLM, Claude Sonnet: reads replies, quotes checked by code"]
         engine["Engine: expected dates, rules, fixed email templates"]
         store["Issue property arrivals for JQL, Forge storage for supplier records"]
-        actions["Rovo agent and MCP server: the same 6 actions"]
+        actions["Rovo agent and MCP server: the same 7 actions"]
     end
     erp -- "paste, preview, apply" --> screens
     buyer -- "decides" --> screens
@@ -170,12 +188,13 @@ More detail, including the rules table and where each piece lives in the code: [
 
 **The problem is real in the data.** In the BPI Challenge 2019 purchasing log of a multinational paint and coatings company (CC BY 4.0), only **24.1%** of 120,128 goods order lines from 2018 ever had an order confirmation recorded, and **67.8%** of POs have a single line ([DATA.md](DATA.md)). Arrivals tracks one request per PO with its lines inside.
 
-**Tests.** `cd app && npm test` runs 37 unit tests: dates and plant closed days, the expected-date model, reply checks, rules, templates, the panel's wording, the open-PO report parser, and the guards on Ask now and on AI reading (the real action code, with Jira and Forge LLM stubbed).
+**Tests.** `cd app && npm test` runs 50 unit tests: dates and plant closed days, the expected-date model, reply checks, rules, templates, the panel's wording, the open-PO report parser, the promise check, and the guards on Ask now and on AI reading (the real action code, with Jira and Forge LLM stubbed).
 
 **Proof on the demo site** (production install, the build judges get; `forge logs` lines included):
 - [proof/golden-journey.txt](proof/golden-journey.txt): a fresh install set up from the admin page, then the full journey on the hero PO (reply read in 3.3 s, line 10 split and 4 working days late, read-back and question to the supplier, hand-off, JSM status and SLA), and how each kind of message moves JSM's status and SLA.
 - [proof/rovo-agent.txt](proof/rovo-agent.txt): the Arrivals agent answering in real Rovo chat on the production build. The write action behind Rovo's own confirmation card was run on the development build; on production, the same write action ran through MCP.
-- [proof/mcp.txt](proof/mcp.txt): an outside MCP client signing in over OAuth, listing the six tools and calling read and write tools.
+- [submission/proof/mcp-agent-transcript.md](submission/proof/mcp-agent-transcript.md): Claude Code using the MCP tools in one real conversation.
+- [proof/mcp.txt](proof/mcp.txt): an outside MCP client signing in over OAuth, listing the tools and calling read and write tools.
 
 ## Data: what is real and what is sample
 

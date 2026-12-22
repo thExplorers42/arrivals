@@ -70,6 +70,13 @@ function findAll(node, pred, acc = []) {
   for (const c of node.children || []) findAll(c, pred, acc);
   return acc;
 }
+/** Our own components inside a prop (DynamicTable's emptyView, say) reach Jira unrendered and crash the page. */
+function customInProps(v, at, acc = []) {
+  if (!v || typeof v !== 'object') return acc;
+  if (v.$$typeof && typeof v.type === 'function') acc.push(`${at} holds an unrendered <${v.type.name || 'component'}>`);
+  else for (const [k, x] of Object.entries(v)) if (!k.startsWith('_')) customInProps(x, `${at}.${k}`, acc);
+  return acc;
+}
 const textOf = (n) => findAll(n, (x) => x.type === 'String').map((x) => x.props.text).join('');
 
 async function render(screen, caseName, fixture, clicks = []) {
@@ -115,6 +122,7 @@ async function render(screen, caseName, fixture, clicks = []) {
   } finally {
     console.error = origError;
   }
+  for (const n of findAll(raw[raw.length - 1], () => true)) { const { children, ...own } = n.props || {}; errors.push(...customInProps(own, n.type)); }
   const doc = docs[docs.length - 1];
   const lines = outline(doc);
   const buttons = findAll(doc, (n) => ['Button', 'LoadingButton'].includes(n.type)).map((b) => textOf(b));

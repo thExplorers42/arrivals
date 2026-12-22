@@ -23,6 +23,7 @@ const called = (name, fn) => async (payload, context) => {
 export const lateLines = called('late-lines', A.lateLines);
 export const poStatus = called('po-status', A.poStatus);
 export const supplierRecord = called('supplier-record', A.supplierRecord);
+export const checkPromise = called('check-promise', A.checkPromise);
 export const arriving = called('arriving', A.arriving);
 export const logSupplierUpdate = called('log-supplier-update', A.logSupplierUpdate);
 export const askSupplierNow = called('ask-supplier-now', A.askSupplierNow);

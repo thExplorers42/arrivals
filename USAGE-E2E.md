@@ -171,7 +171,7 @@ Result on production (reading 2.7 s, 2,357 tokens in, 377 out):
 
 Reply to the supplier in the request (**Reply to customer**), as you would without Arrivals. Within seconds Arrivals steps back: the PO is assigned to you, the log says "<you> wrote to the supplier, so Arrivals stepped back", and the panel says you're handling it. **Hand back to Arrivals** resumes. Checked by hand on production at 12:02–12:05 UTC (proof §6). Internal comments don't count: only a public reply does.
 
-![After the buyer replied to the supplier in the request: You're handling this PO, with the expected dates above it](submission/usage/po-you-handle.png)
+![After the buyer replied to the supplier in the request: You're handling this PO, with Hand back to Arrivals](submission/usage/po-you-handle.png)
 
 ### 3.8 Mark received, and Undo
 
@@ -234,7 +234,7 @@ Prompts that work, with Rovo's answers on the production install:
 - **"Hollis just called: the rest of PO 4500018342 ships Monday"** (a write; today 16:54 UTC). Rovo answered with its own **Please review** card: "Log a supplier update · What the supplier said: the rest of PO 4500018342 ships Monday · How they said it: phone · PO number or request key: 4500018342", with **Confirm selected** and **Cancel**. Nothing runs before you confirm. **We stopped at the card today (not confirmed on production).** The confirmed write ran on the development build ([proof/rovo-agent.txt](proof/rovo-agent.txt) §4), and the same action ran on production through MCP ([proof/mcp.txt](proof/mcp.txt)).
 - Rovo reads the page you are on: asked from SDL-102, the question carried "Referencing SDL-102: PO 4500018342 · Hollis Can Co.".
 
-What it can do: the same six actions as the MCP tools (section 5). Four only read. Two change something, and **Rovo shows its own "Please review" card before either runs**; nothing happens until you click **Confirm selected**:
+What it can do: the same seven actions as the MCP tools (section 5). Five only read. Two change something, and **Rovo shows its own "Please review" card before either runs**; nothing happens until you click **Confirm selected**:
 - **Log a supplier update** (`log-supplier-update`): runs the words through the same reading as a supplier's email, then records, reads back or hands off as in 3.3. The internal note says "added by <you> via an AI assistant".
 - **Ask the supplier now** (`ask-supplier-now`): as **Ask now** in 3.6, with the same rule (buyer or service team only). It writes from you, and the log names you.
 
@@ -250,10 +250,11 @@ What it can do: the same six actions as the MCP tools (section 5). Four only rea
 | `po-status` | `po` (PO number or request key) | No |
 | `supplier-record` | `supplier` | No |
 | `arriving` | `from`, `to` (ISO dates, optional) | No |
+| `check-promise` | `promisedDate` (required), `meaning` (arrives or ships), `po` or `supplier`, `neededBy` | No |
 | `log-supplier-update` | `po`, `text`, `how` | Yes: records what the supplier said |
 | `ask-supplier-now` | `po` | Yes: writes to the supplier now (buyer or service team only) |
 
-Tools run with your own Jira permissions.
+Tools run with your own Jira permissions. `check-promise` was added on 22 Dec; a whole Claude Code conversation using it, `ask-supplier-now` and `log-supplier-update` on production is in [submission/proof/mcp-agent-transcript.md](submission/proof/mcp-agent-transcript.md).
 
 **Example** on the production install, earlier the same day (08:14 UTC, [proof/mcp.txt](proof/mcp.txt) §A; **not re-run today**). Question: "Which PO lines are late or at risk in the next 10 working days?" The client called `late-lines` with `{"withinWorkingDays": 10}` and got 6 lines (`isError=false`, today 2026-12-21). The first:
 
@@ -310,7 +311,7 @@ sequenceDiagram
 
 ## 7. Reset and demo data
 
-**Reset example data** (Arrivals setup › Example data, then **Reset** to confirm) puts all 14 sample POs back as they were, with dates moved to today. On production it took 1 min 36 s (12:29:02–12:30:38 UTC, [proof/golden-journey.txt](proof/golden-journey.txt) §6). We ran it again by hand at the end of this walk: 16:55:58–16:57:02 UTC (64 s; with a progress bar). It recreated SDL-116 to SDL-129; the main PO is SDL-116 in **Waiting for customer**, and the received PO is **Resolved**. After the UI upgrade it was reset again and last at 23:41 UTC: SDL-158 to SDL-171, main PO SDL-158. The demo site is back at its starting state.
+**Reset example data** (Arrivals setup › Example data, then **Reset** to confirm) puts all 14 sample POs back as they were, with dates moved to today. On production it took 1 min 36 s (12:29:02–12:30:38 UTC, [proof/golden-journey.txt](proof/golden-journey.txt) §6). We ran it again by hand at the end of this walk: 16:55:58–16:57:02 UTC (64 s; with a progress bar). It recreated SDL-116 to SDL-129; the main PO is SDL-116 in **Waiting for customer**, and the received PO is **Resolved**. It was last reset at about 01:07 UTC on 22 Dec, on 2.29.0; the main PO is now SDL-200. The demo site is back at its starting state.
 
 What it touches:
 - **Deletes** every request whose PO is marked as sample: the 14 from setup, and POs added by a sample open-PO report. Requests you created yourself, or POs from your own report, stay.

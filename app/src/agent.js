@@ -1,7 +1,7 @@
 // The Arrivals agent: reads supplier replies, decides the next step, writes to suppliers in the open
 // JSM thread (as the buyer, disclosed), and hands POs to the buyer when a person must decide.
 import { readReply } from './llm.js';
-import { addComment, assign, getIssue, moveTo, setReporter, userName } from './jira.js';
+import { adfToText, addComment, assign, getIssue, moveTo, setReporter, userName } from './jira.js';
 import { getSettings, getSupplier, learn, loadPO, recordUsage, savePO, supplierCtx, today, unlearn, usageToday, withLock } from './store.js';
 import { assessPO } from './core/plan.js';
 import { addLog, applyStatements, receive, undo as undoEntry } from './core/apply.js';
@@ -25,7 +25,7 @@ async function context(po, settings) {
 const buyerOf = (po, st) => po.buyer || st?.buyer || null;
 
 /** Posts a supplier-facing message (public comment) as the buyer, after making the contact the reporter. */
-async function sendToSupplier(issueKey, po, kind, payload, { st, t, by }) {
+async function sendToSupplier(issueKey, po, kind, payload, { st, t, by, outbox }) {
   const buyer = buyerOf(po, st);
   // "Ask now" from someone on the team goes out from that person, never as someone else.
   const from = by?.accountId ? by : buyer;
@@ -44,6 +44,7 @@ async function sendToSupplier(issueKey, po, kind, payload, { st, t, by }) {
   const asPerson = needsAnswer && st?.sendAs === 'buyer' && from?.accountId;
   const as = asPerson ? from.accountId : 'app';
   await addComment(issueKey, adf, { internal: false, as, marker: { kind } });
+  outbox?.push(adfToText(adf));
   // Like "Respond to customer" in JSM: the request now waits for the supplier.
   if (needsAnswer) await moveTo(issueKey, ['Waiting for customer'], as === 'app' ? ['app'] : [as, 'app']);
   const agent = { ...(po.agent || {}), contactedAt: po.agent?.contactedAt || t, lastEmail: t };
@@ -178,7 +179,7 @@ export async function runAgent(issueKey, { trigger = 'hourly', settings, by = nu
   return withLock(issueKey, async () => {
     const po = await loadPO(issueKey);
     if (!po) return { ok: false, error: 'Not an Arrivals PO' };
-    const env = { ...(await context(po, settings)), by };
+    const env = { ...(await context(po, settings)), by, outbox: [] };
     const assessed = assessPO(po, env.ctx);
     let d = decide(assessed, env.ctx);
     if (trigger === 'askNow') {
@@ -193,7 +194,7 @@ export async function runAgent(issueKey, { trigger = 'hourly', settings, by = nu
     let next = await execute(issueKey, assessed, d, env);
     next = { ...next, agent: { ...(next.agent || {}), nextCheck: d.nextCheck || null, lastDecision: { day: env.t, action: d.action, reason: d.reason, trigger } } };
     const saved = await savePO(issueKey, next, { settings: env.st, supplier: env.sup });
-    return { ok: true, action: d.action, reason: d.reason, po: saved };
+    return { ok: true, action: d.action, reason: d.reason, sent: env.outbox[0] || null, po: saved };
   });
 }
 

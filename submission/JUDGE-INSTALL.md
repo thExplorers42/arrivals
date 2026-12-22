@@ -6,7 +6,7 @@ Arrivals follows up open purchase orders with suppliers in Jira Service Manageme
 
 - A Jira Cloud site with **Jira Service Management**, where you are a site admin. Setup creates one service project and puts you on its service team.
 - **Rovo** on the site, for step 5.
-- For step 6 (optional): an MCP client, such as Claude, Cursor, VS Code or the MCP Inspector (`npx @modelcontextprotocol/inspector`).
+- For step 6: an MCP client, such as Claude, Cursor, VS Code or the MCP Inspector (`npx @modelcontextprotocol/inspector`).
 
 ## 1. Install (1 minute)
 
@@ -16,7 +16,7 @@ Open the install link, [Install Arrivals (production)](https://developer.atlassi
 
 1. **Jira settings** (gear, top right) › **Apps**, then **Arrivals setup** in the left menu.
 2. Under **Explore with example orders**, keep the key **ARR** (or type another unused key).
-3. Optional: switch on **Send the sample supplier emails to my inbox**. Only needed for step 7.
+3. Optional: switch on **Send supplier emails to my inbox**. Only needed for step 7.
 4. Click **Create example project**. A progress bar runs for about a minute.
 
 You get a service project **Supplier deliveries** with:
@@ -69,9 +69,9 @@ Top bar › **Ask Rovo** › open the agent list › choose **Arrivals**. Try th
 - *How reliable is Hollis Can Co.?* It answers from the supplier record (**supplier-record**).
 - *Hollis just called: the rest of PO 4500018342 ships Monday.* This is a write action (**log-supplier-update**). Rovo shows its own **Please review** card first; after **Confirm**, the update runs through the same reading as a supplier email, and the PO's panel shows it.
 
-## 6. The MCP tools (3 minutes, optional)
+## 6. The MCP tools (3 minutes)
 
-Arrivals exposes the same six actions as MCP tools for other AI clients.
+Arrivals exposes the same seven actions as MCP tools for other AI clients.
 
 1. **Switch the tools on.** They are off by default for each installation. In admin.atlassian.com go to **Apps › Sites › (your site) › Connected apps › Arrivals - supplier deliveries**. On the **Details** tab, scroll to **Tools**: "Expose tools to MCP-compatible apps" › **Enable tools** › confirm. Reinstalling the app turns this off again.
 2. **Connect a client** to this remote MCP server:
@@ -82,20 +82,27 @@ Arrivals exposes the same six actions as MCP tools for other AI clients.
    - MCP Inspector: Transport **Streamable HTTP**, the URL above, **Connect**.
    
    Atlassian's consent page opens: pick your site and **Accept**. Your site is listed only once step 1 is done.
-3. **Try it.** `tools/list` shows six tools: `late-lines`, `po-status`, `supplier-record`, `arriving`, `log-supplier-update` and `ask-supplier-now`. Ask your assistant "Which PO lines are late or at risk in the next 10 working days?", or call `po-status` with `{"po": "4500018342"}`. Tools run with your own Jira permissions. Updates logged this way are labelled "added by <you> via an AI assistant" on the request. `ask-supplier-now` works only for the buyer or someone on the project's service team; it writes from you, and the PO's log names you.
+3. **Try it.** `tools/list` shows seven tools: `check-promise`, `late-lines`, `po-status`, `supplier-record`, `arriving`, `log-supplier-update` and `ask-supplier-now`. Ask your assistant these three, in order:
+   - *Iris Colour says the blue paste on PO 4500018371 will arrive next Tuesday. Should I believe it?*
+   - *Ask them for a date on the red paste now.*
+   - *Pilar just called: the red ships Monday. Put it on record.*
+
+   The first records nothing. The second adds a public question to the PO's request, from you. The third updates the dates, and the PO's **Arrivals** panel shows them. [Here is the same conversation](proof/mcp-agent-transcript.md) on our site. For Claude Code, copy [skills/arrivals](../skills/arrivals/SKILL.md) into `.claude/skills/` first, so it knows the workflow.
+
+   Tools run with your own Jira permissions. Updates logged this way are labelled "added by <you> via an AI assistant" on the request. `ask-supplier-now` works only for the buyer or someone on the project's service team; it writes from you, and the PO's log names you.
 
 ## 7. A real supplier email (optional, needs outgoing mail)
 
 JSM sends the emails, so the site's outgoing mail must be on: **Jira settings › System › Outgoing mail**. Some new developer sites start with it off.
 
-If you chose **Send the sample supplier emails to my inbox** in step 2, the sample contacts are plus-addresses of your email (for example `you+arrivals-hollis@…`).
+If you chose **Send supplier emails to my inbox** in step 2, the sample contacts are plus-addresses of your email (for example `you+arrivals-hollis@…`).
 1. On a PO that is waiting for a reply, open the panel and click **Ask now**. The email reaches your inbox, signed with your name and the line "Sent by Arrivals for …".
 2. Reply **from that plus-address**. If you reply from your own address, JSM records you, the buyer, and Arrivals treats it as you taking the PO over. In Gmail, add the plus-address under **Settings › Accounts › Send mail as**.
 3. Within a minute the reply appears on the request and the panel reads it, as in step 4.
 
 ## Using your own service project
 
-On **Arrivals setup**, **Connect a service project** adds the **Delivery follow-up** request type to a project you choose, and puts you on its service team if you aren't on it yet. Nothing else changes. Then, on the **Arrivals** page, **Import orders** takes a paste from Excel or a CSV/TSV export (SAP ME2N or generic columns). It shows a preview, and nothing changes before **Apply**.
+On **Arrivals setup**, **Connect a service project** adds the **Delivery follow-up** request type to a project you choose, and puts you on its service team if you aren't on it yet. Nothing else changes. Then, on the **Arrivals** page, **Import orders** takes a paste from Excel or a CSV/TSV export (SAP ME2N or generic columns). It shows a preview, and nothing changes before **Import**.
 
 ## Optional: time supplier replies with a JSM SLA
 

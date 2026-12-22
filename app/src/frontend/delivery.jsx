@@ -92,7 +92,7 @@ function SupplierRecord({ view }) {
           {p.lateBy ? <Text size="small" color="color.text.subtle">Typically {p.lateBy} {p.lateBy === 1 ? 'day' : 'days'} late</Text> : null}
         </Stack>
       ) : <Text color="color.text.subtle">Promises appear here after the first delivery.</Text>}
-      {view.supplier?.usual ? <Text size="small">{view.supplier.usual}</Text> : null}
+      {view.supplier?.usual ? <Text size="small" color="color.text.subtle">{view.supplier.usual}</Text> : null}
     </Stack>
   );
 }
@@ -157,6 +157,7 @@ function App() {
   const closeModal = () => { setModal(null); setError(null); };
   const openLines = view.lines.filter((l) => l.open > 0);
   const lineOption = (l) => ({ label: `Line ${l.no} · ${l.description}`, value: l.no });
+  const received = view.handler.who === 'nobody';
   const needsYou = view.handler.who === 'you' && view.lozenge.label === 'Needs you';
 
   // The handling box: who has this PO now, and the one or two things that make sense next.
@@ -181,13 +182,19 @@ function App() {
         {view.sub && !needsYou ? <Text color="color.text.subtle">{view.sub}</Text> : null}
       </Stack>
 
-      {view.timeline ? <DeliveryTimeline data={view.timeline} /> : null}
-      <ProgressTracker items={view.stages} spacing="compact" animated={false} label="Follow-up progress" />
+      {/* Nothing is left to follow up on a received PO: no timeline, tracker, handling box or update button. The tracker
+          brings its own space above, so none is added. */}
+      {received ? null : (
+        <Stack space="space.0">
+          {view.timeline ? <DeliveryTimeline data={view.timeline} /> : null}
+          <ProgressTracker items={view.stages} spacing="compact" animated={false} label="Follow-up progress" />
+        </Stack>
+      )}
 
       {modal ? null : problem}
       {notice ? <SectionMessage appearance="success"><Text>{notice}</Text></SectionMessage> : null}
 
-      <Box xcss={needsYou ? needsYouCard : card}>
+      {received ? null : <Box xcss={needsYou ? needsYouCard : card}>
         <Stack space="space.100">
           {needsYou ? null : <Text weight="semibold">{view.handler.label}</Text>}
           {view.handler.text ? <Text>{view.handler.text}</Text> : null}
@@ -201,14 +208,14 @@ function App() {
             </Stack>
           ) : buttons.length ? <Inline space="space.100" rowSpace="space.100" shouldWrap>{buttons}</Inline> : null}
         </Stack>
-      </Box>
+      </Box>}
 
-      <Inline space="space.100" rowSpace="space.100" shouldWrap>
+      {received ? null : <Inline space="space.100" rowSpace="space.100" shouldWrap>
         <Button onClick={() => { setText(''); setError(null); setModal('elsewhere'); }}>Add supplier update</Button>
         {openLines.length ? (
           <Button appearance="subtle" onClick={() => { setRecv({ line: openLines[0].no, qty: '', date: '' }); setError(null); setModal('receive'); }}>Mark received</Button>
         ) : null}
-      </Inline>
+      </Inline>}
 
       <Tabs id="arrivals-po-tabs">
         <TabList>

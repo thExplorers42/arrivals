@@ -25,6 +25,7 @@ modules:
       actions:
         - late-lines
         - po-status
+        - check-promise
         - supplier-record
         - arriving
         - log-supplier-update
@@ -35,6 +36,7 @@ modules:
       tools:
         - late-lines
         - po-status
+        - check-promise
         - supplier-record
         - arriving
         - log-supplier-update
@@ -72,6 +74,37 @@ modules:
           type: string
           required: true
           description: The purchase order number (for example 4500018342) or the Jira request key
+    - key: check-promise
+      name: Check a supplier's promise
+      function: checkPromise
+      actionVerb: GET
+      description: Should I believe this date? Weighs a date a supplier promised against how they kept past promises and returns the date to plan for, why, and whether it is in time. Give a PO or a supplier. Records nothing.
+      inputs:
+        promisedDate:
+          title: Promised date (YYYY-MM-DD)
+          type: string
+          required: true
+          description: The date the supplier gave, ISO date
+        meaning:
+          title: Ships or arrives
+          type: string
+          required: false
+          description: What happens on that date - "ships" from the supplier (default) or "arrives" at our dock
+        po:
+          title: PO number or request key
+          type: string
+          required: false
+          description: The purchase order it is about, for example 4500018342. Its open lines supply the need date
+        supplier:
+          title: Supplier
+          type: string
+          required: false
+          description: Part of the supplier name, when there is no PO yet (for example to judge a quote)
+        neededBy:
+          title: Needed by (YYYY-MM-DD)
+          type: string
+          required: false
+          description: The date the goods must be at our dock, ISO date. Overrides the PO's need date
     - key: supplier-record
       name: Supplier delivery record
       function: supplierRecord
@@ -222,6 +255,8 @@ modules:
       handler: index.lateLines
     - key: poStatus
       handler: index.poStatus
+    - key: checkPromise
+      handler: index.checkPromise
     - key: supplierRecord
       handler: index.supplierRecord
     - key: arrivingFn

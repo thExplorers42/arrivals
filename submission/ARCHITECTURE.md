@@ -26,7 +26,7 @@ flowchart LR
         llm["Forge LLM, Claude Sonnet: reads replies, quotes checked by code"]
         engine["Engine: expected dates, rules, fixed email templates"]
         store["Issue property arrivals for JQL, Forge storage for supplier records"]
-        actions["Rovo agent and MCP server: the same 6 actions"]
+        actions["Rovo agent and MCP server: the same 7 actions"]
     end
     erp -- "paste, preview, apply" --> screens
     buyer -- "decides" --> screens
@@ -61,7 +61,7 @@ PNG and SVG exports: `submission/diagrams/architecture.*`, `user-flow.*` and `re
 | `scheduledTrigger` (hourly) and a `consumer` on an async queue | The agent loop: the hourly run queues one step per open PO, on working days and hours only. |
 | `llm` (Forge LLM) | Reads supplier replies with Claude Sonnet 5.5 through one forced tool call. |
 | `rovo:agent` "Arrivals" plus 6 `action`s | Answers planners and records phone calls. |
-| `rovo:mcp` | The same 6 actions as MCP tools for outside AI clients. |
+| `rovo:mcp` | The same 7 actions as MCP tools for outside AI clients. |
 
 Scopes: read and write Jira work and service requests, read users, manage service-desk customers and request types, manage Jira configuration (setup creates the project and its request type), app storage. "Allow impersonation" lets Arrivals write as the buyer (offline user impersonation, `asUser(accountId)`).
 
@@ -165,7 +165,7 @@ Every screen, the hourly run and every action re-assess a PO as of today when th
 | `app/manifest.yml` | Modules, scopes, JQL aliases, display condition |
 | `app/src/index.js` | Resolvers, triggers, queue consumer, the Rovo/MCP action entry points (each logs its caller) |
 | `app/src/agent.js` | The agent: reply handling, steps, hand-offs, buyer decisions, sending as the buyer |
-| `app/src/actions.js` | The six Rovo/MCP actions |
+| `app/src/actions.js` | The seven Rovo/MCP actions |
 | `app/src/llm.js`, `app/src/core/extract.js` | Forge LLM call and the checks on what it returns |
 | `app/src/core/plan.js`, `stats.js`, `dates.js` | Expected dates, supplier statistics, working days |
 | `app/src/core/rules.js`, `apply.js`, `templates.js` | Rules, applying statements with undo, the fixed email templates |

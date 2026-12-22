@@ -70,6 +70,10 @@ INFO    2026-12-21T11:20:58.022Z 3ab8e9aa-2370-4b0b-b36a-2453624b84f5 action ask
 The agent permission itself, for the demo account on SDL: GET /rest/api/3/mypermissions?projectKey=SDL&permissions=SERVICEDESK_AGENT
 -> {"SERVICEDESK_AGENT": {"havePermission": true}} (scripts/site.sh, just before the deploy).
 
+### Build 2.29.0, 22 Dec 01:02 UTC: check-promise added; a whole agent conversation
+tools/list -> 7 tools. Claude Code called po-status, check-promise, ask-supplier-now and log-supplier-update on PO 4500018371.
+The conversation, results and forge logs: submission/proof/mcp-agent-transcript.md
+
 ## B. Development install, 07:12-07:16 UTC (before the production install)
 tools/list gave the same 6 tools with a "_development" suffix (log-supplier-update_development, ...), which Atlassian
 adds for development installs. late-lines_development {"withinWorkingDays":10} returned 6 lines; po-status_development

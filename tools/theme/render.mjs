@@ -97,7 +97,7 @@ if (process.env.MODULES) {
       ['card-end', 'submission/cards/end.png', 1920, 1080], ['card-how', 'submission/cards/architecture.png', 1920, 1080],
       ['thumb', 'submission/devpost/devpost-thumbnail.png', 1500, 1000], ['thumb', 'submission/devpost/youtube-thumbnail.jpg', 1280, 720],
       ['g1', 'submission/devpost/gallery-1-hand-off.png', 1400, 0], ['g2', 'submission/devpost/gallery-2-why.png', 1400, 0], ['g3', 'submission/devpost/gallery-3-list.png', 1400, 0],
-      ['g4', 'submission/devpost/gallery-4-rovo.png', 1400, 0], ['g5', 'submission/devpost/gallery-5-setup.png', 1400, 0],
+      ['g4', 'submission/devpost/gallery-4-rovo.png', 1400, 0], ['g5', 'submission/devpost/gallery-5-setup.png', 1400, 0], ['g6', 'submission/devpost/gallery-6-mcp.png', 1400, 0],
     ].filter((x) => only.test(x[1]))) {
       const page = await open(hash, w, h || 900, 1);
       const opt = { path: at(out), ...(out.endsWith('.jpg') ? { type: 'jpeg', quality: 92 } : {}) };

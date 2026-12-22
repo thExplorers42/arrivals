@@ -4,14 +4,15 @@ Paste these fields into the Devpost form. Items marked *(human)* are filled in a
 
 Devpost does not render Mermaid. Where a diagram appears below, insert the matching PNG from `submission/diagrams/` (`user-flow.png`, `architecture.png`, `reply-sequence.png`) with the editor's image button.
 
-**Image gallery**, in this order. Images 1 to 5 are real frames of the production install on the demo site, cropped to the app:
+**Image gallery**, in this order. The app images are real frames of the production install on the demo site, cropped to the app; image 2 quotes a real Claude Code run:
 1. `submission/screens/po-request.png`: "PO 4500018342 after the supplier's reply: Needs you, expected Fri 8 Jan against a need date of Mon 4 Jan, the supplier's own words, and the buyer's three choices."
-2. `submission/screens/arrivals-list.png`: "The Arrivals list in Jira Service Management opens on the POs that need the buyer, each with one sentence saying why."
-3. `submission/screens/panel-why.png`: "Each expected date says how it was reached, and the supplier's record says which part is real data."
-4. `submission/devpost/gallery-4-rovo.png`: "A planner asks the Arrivals agent in Rovo whether the tins for a filling run will make it."
-5. `submission/screens/setup-suppliers.png`: "Setup: which suppliers keep their delivery promises."
-6. `submission/diagrams/user-flow.png`: "Who does what: blue is Arrivals at work, green is On track, purple is Needs you."
-7. `submission/diagrams/architecture.png`: "One Forge app on Jira Service Management, Rovo and the Atlassian MCP server."
+2. `submission/devpost/gallery-6-mcp.png`: "A buyer's own AI, Claude Code, asks Arrivals whether a Tuesday promise is good, then asks the supplier for the missing date."
+3. `submission/screens/arrivals-list.png`: "The Arrivals list in Jira Service Management opens on the POs that need the buyer, each with one sentence saying why."
+4. `submission/screens/panel-why.png`: "Each expected date says how it was reached: the supplier's words, the transit time and how late their promises usually run."
+5. `submission/devpost/gallery-4-rovo.png`: "A planner asks the Arrivals agent in Rovo whether the tins for a filling run will make it."
+6. `submission/screens/setup-suppliers.png`: "Setup: which suppliers keep their delivery promises."
+7. `submission/diagrams/user-flow.png`: "Who does what: blue is Arrivals at work, green is On track, purple is Needs you."
+8. `submission/diagrams/architecture.png`: "One Forge app on Jira Service Management, Rovo and the Atlassian MCP server."
 
 - **Project name:** Arrivals
 - **Tagline:** Supplier delivery follow-up in Jira Service Management. Arrivals asks suppliers for dates, reads their replies, and checks every promise against how that supplier keeps them.
@@ -98,7 +99,7 @@ Arrivals runs inside Jira Service Management. Each purchase order is one request
 - **Take over at any time.** If the buyer replies to the supplier in the thread, Arrivals notices and steps back. **Hand back to Arrivals** resumes. Every recorded change has **Undo**.
 - **The Arrivals list** (a JSM queue page) replaces the buyer's spreadsheet: counts of what needs you, a delivery timeline of needed against expected dates, and tables behind them. **The Arrivals panel** on each request answers "when will it really arrive?", and each date says why.
 - **Mark received** adds the delivery to the supplier's record, so every receipt sharpens the next forecast.
-- **The Rovo agent and the MCP tools** share six actions. Four answer questions: what's late, what's arriving, one PO's status, a supplier's record. Two write: log a supplier's phone call, and ask the supplier now (only the buyer or their service team, and it goes out from the person who asked).
+- **The Rovo agent and the MCP tools** share seven actions. Five answer questions: whether to believe a promise, what's late, what's arriving, one PO's status, a supplier's record. Two write: log a supplier's phone call, and ask the supplier now (only the buyer or their service team, and it goes out from the person who asked).
 - **Setup in about a minute** from one admin page: a sample paint plant with 6 suppliers and 14 POs at different stages, or your own service project.
 
 ## How we built it (technology requirement)
@@ -129,7 +130,7 @@ flowchart LR
         llm["Forge LLM, Claude Sonnet: reads replies, quotes checked by code"]
         engine["Engine: expected dates, rules, fixed email templates"]
         store["Issue property arrivals for JQL, Forge storage for supplier records"]
-        actions["Rovo agent and MCP server: the same 6 actions"]
+        actions["Rovo agent and MCP server: the same 7 actions"]
     end
     erp -- "paste, preview, apply" --> screens
     buyer -- "decides" --> screens
@@ -164,7 +165,7 @@ flowchart LR
   - the `avi:jira:commented:issue` trigger, filtered in the manifest to POs, with `ignoreSelf`;
   - an hourly `scheduledTrigger` that queues one agent step per open PO on an async `consumer` queue;
   - Forge LLM;
-  - `rovo:agent`, six `action` modules and `rovo:mcp`.
+  - `rovo:agent`, seven `action` modules and `rovo:mcp`.
 - **Storage:**
   - Each PO lives in an issue property with eight indexed JQL aliases (`arrivalsRisk`, `arrivalsNeed`, `arrivalsSupplier`, `arrivalsNeedsYou` and more). The list, the hourly run and the actions all use plain JQL.
   - Supplier records and settings live in Forge KVS.
@@ -211,8 +212,11 @@ The reply path, step by step (insert `diagrams/reply-sequence.png`):
 
 ## Bonus: Best app with Atlassian MCP
 
-Arrivals' six actions are MCP tools through `rovo:mcp`, so people get delivery status in the AI client they already use (Claude, Cursor, VS Code), without opening Jira:
-- **Four read tools:**
+**"They promised Tuesday. Should I believe it?"** On 22 Dec 2026 we asked Claude Code that, against the production install. It called `check-promise` and answered: don't plan on Tuesday 29 December, plan for Monday 4 January, because Iris Colour kept 2 of their last 6 promises. It noticed by itself that another line on the PO had no date and offered to ask. Told yes, it called `ask-supplier-now`, and the question went out in the PO's Jira request, from the buyer. Told what the supplier said on the phone, it called `log-supplier-update`: Arrivals recorded the words, found the line still 2 working days late, and handed the PO to the buyer in Jira. The conversation, with every tool call, is in `submission/proof/mcp-agent-transcript.md`.
+
+Arrivals' seven actions are MCP tools through `rovo:mcp`, so people get delivery status in the AI client they already use (Claude, Cursor, VS Code), without opening Jira:
+- **Five read tools:**
+  - `check-promise`: whether to believe a date a supplier gave, the date to plan for, and why. It works before anything is recorded, even for a quote with no PO yet;
   - `late-lines`: what's late or at risk, for the next N working days, a supplier or a material;
   - `arriving`: what's expected at the dock between two dates;
   - `po-status`: one PO, with each line's dates, the supplier's words and who is handling it;
@@ -222,8 +226,8 @@ Arrivals' six actions are MCP tools through `rovo:mcp`, so people get delivery s
 
 Each tool runs with the signed-in person's Jira permissions, so it only sees the POs that person can see.
 
-**Run for real.** On 21 Dec 2026, an outside MCP client signed in to the demo site with OAuth 2.1 (`apps/tools/mcp-client`, built on the MCP TypeScript SDK) and used the production endpoint:
-- `tools/list` returned the six tools.
+**Also run for real.** On 21 Dec 2026, a second outside MCP client signed in to the demo site with OAuth 2.1 (`apps/tools/mcp-client`, built on the MCP TypeScript SDK) and used the production endpoint:
+- `tools/list` returned the tools (six then; `check-promise` was added on 22 Dec).
 - `late-lines` returned 6 late or at-risk lines for the next 10 working days. `po-status` returned the hero PO with Tom's words.
 - `log-supplier-update` recorded "Petra called: the 22 t leave on Monday 28 Dec and will be at your dock on Wednesday 30 Dec." as "at your dock Wed 30 Dec". Arrivals then read it back to the supplier, and JSM's own rule moved the request back to Waiting for support.
 - The good news on the hero PO, "all 4000 tins and the lids ship tomorrow", put both lines back before the need date: "All 2 open lines expected before they're needed".
@@ -240,7 +244,7 @@ INFO    2026-12-21T10:39:20.069Z e78ae0a6-922a-4938-bb03-b07b73328760 action ask
 
 The full transcripts are in `proof/mcp.txt` and `proof/golden-journey.txt`.
 
-**An open skill for third-party agents.** `submission/skills/arrivals-delivery-status/SKILL.md` (MIT) teaches any MCP-capable agent:
+**An open skill for third-party agents.** `skills/arrivals/SKILL.md` (MIT) teaches any MCP-capable agent:
 - the buyer's vocabulary (Needed, Promised, Expected; a ship date is not a dock date);
 - which tool answers which question;
 - to quote the supplier and never compute a date itself;
@@ -250,7 +254,7 @@ The full transcripts are in `proof/mcp.txt` and `proof/golden-journey.txt`.
 
 ## Bonus: Best Agents
 
-The **Arrivals** agent (`rovo:agent`) is the purchasing team's delivery tracker. It uses the same six actions, so it works from the same records and rules as the panel, the list and the MCP tools. Two of the actions write: `log-supplier-update` (CREATE) and `ask-supplier-now` (TRIGGER).
+The **Arrivals** agent (`rovo:agent`) is the purchasing team's delivery tracker. It uses the same seven actions, so it works from the same records and rules as the panel, the list and the MCP tools. Two of the actions write: `log-supplier-update` (CREATE) and `ask-supplier-now` (TRIGGER).
 
 The agent's prompt fixes the vocabulary (Needed, Promised, Expected, ship vs dock) and tells it to quote the supplier and never invent a date. Its four conversation starters work on the sample as installed. The planner gets status without interrupting the buyer ("I'm always chasing buyers for updates", an aerospace planner).
 

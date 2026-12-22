@@ -25,6 +25,8 @@ svg{display:block}svg text{font-family:inherit;fill:var(--subtlest)}
 .b.app{background:#E9F2FE;border-color:#357DE8}.b.you{background:#F8EEFE;border-color:#AF59E1}
 .col:not(:last-child)::after{content:"";position:absolute;right:-78px;top:50%;width:64px;height:2px;background:var(--line)}
 .col:not(:last-child)::before{content:"";position:absolute;right:-79px;top:calc(50% - 6px);width:13px;height:13px;border:2px solid var(--line);border-left:0;border-bottom:0;transform:rotate(45deg)}
+.say{margin-top:32px;border:1px solid var(--border);border-radius:6px;padding:36px 44px;display:grid;gap:22px;font-size:29px;line-height:42px}.say .me{justify-self:end;max-width:930px;background:#E9F2FE;border:1px solid #357DE8;border-radius:6px;padding:16px 24px}
+.say .tool{font-size:23px;line-height:30px;color:var(--subtle)}.say .tool b{color:var(--text);font-weight:653}.say .ai{max-width:1100px}.say b{font-weight:653}
 </style>
 <div class="f" id="blank"></div>
 
@@ -33,7 +35,7 @@ svg{display:block}svg text{font-family:inherit;fill:var(--subtlest)}
 <section class="f card" id="card-how"><h2>How Arrivals works</h2><div class="cols">
 <div class="col"><h3>People</h3><div class="b">Supplier, by email or in the portal</div><div class="b">Buyer</div><div class="b">Planner, in Rovo or an MCP client</div></div>
 <div class="col"><h3>Jira Service Management and Rovo</h3><div class="b">One request per PO</div><div class="b">Arrivals list and panel</div><div class="b you">Assigned to me: the POs that need you</div><div class="b">Rovo chat and the Atlassian MCP server</div></div>
-<div class="col"><h3>Forge app Arrivals</h3><div class="b app">Forge LLM reads each reply. Code checks every quote.</div><div class="b app">Engine: expected dates from each supplier's record, and the next step</div><div class="b app">Rovo agent and MCP server: the same 6 actions</div></div>
+<div class="col"><h3>Forge app Arrivals</h3><div class="b app">Forge LLM reads each reply. Code checks every quote.</div><div class="b app">Engine: expected dates from each supplier's record, and the next step</div><div class="b app">Rovo agent and MCP server: the same 7 actions</div></div>
 </div></section>
 
 <section class="f" id="thumb"><h1>Arrivals</h1><h2>They promised Tuesday.<br>Believe them?</h2>
@@ -44,15 +46,22 @@ svg{display:block}svg text{font-family:inherit;fill:var(--subtlest)}
 <g font-size="38" text-anchor="middle"><text x="60" y="158">Mon</text><text x="355" y="158" style="fill:#292A2E;font-weight:653">Tue</text><text x="650" y="158">Wed</text><text x="945" y="158">Thu</text><text x="1240" y="158">Fri</text></g></svg></section>
 
 <section class="f g" id="g1"><h1>Tom wrote “rest the week after”. Arrivals expects Fri 8 Jan.</h1><p>The buyer gets the date, the supplier’s own words, and the three choices.</p>
-<div class="shot two"><div class="crop" data-w="562" data-src="po-handoff.png" data-crop="2098,385,722,690"></div><div class="crop" data-w="562" data-src="po-handoff-2.png" data-crop="2098,640,722,545"></div></div></section>
+<div class="shot two"><div class="crop" data-w="562" data-src="po-handoff.png" data-crop="2098,378,722,595"></div><div class="crop" data-w="562" data-src="po-handoff-2.png" data-crop="2098,325,722,575"></div></div></section>
 <section class="f g" id="g2"><h1>Every date comes with its reason</h1><p>What the supplier said, transit time, and how that supplier’s past promises turned out.</p>
-<div class="shot two"><div class="crop" data-w="562" data-src="po-details.png" data-crop="2098,420,722,945"></div><div class="crop" data-w="562" data-src="po-supplier.png" data-crop="2098,800,722,460"></div></div></section>
+<div class="shot two"><div class="crop" data-w="562" data-src="po-details.png" data-crop="2098,325,722,820"></div><div class="crop" data-w="562" data-src="po-supplier.png" data-crop="2098,888,722,365"></div></div></section>
 <section class="f g" id="g3"><h1>Every open PO, most urgent first</h1><p>When each delivery is needed, promised and really expected.</p>
 <div class="shot"><div class="crop" data-w="1286" data-src="list.png" data-crop="645,118,2200,1190"></div></div></section>
-<section class="f g" id="g4"><h1>Planners ask Rovo instead of the buyer</h1><p>“Will the tins for filling run FR-2201 make it?” The same six actions are MCP tools.</p>
+<section class="f g" id="g4"><h1>Planners ask Rovo instead of the buyer</h1><p>“Will the tins for filling run FR-2201 make it?” The same seven actions are MCP tools.</p>
 <div class="shot" style="padding:0 205px"><div class="crop" data-w="876" data-src="../../../../../submission/screens/rovo-answer.png" data-crop="1366,0,874,985"></div></div></section>
 <section class="f g" id="g5"><h1>Which suppliers keep their promises</h1><p>Promises kept and late for each supplier, next to their usual order-to-receipt time.</p>
 <div class="shot" style="padding-bottom:16px"><div class="crop" data-w="1286" data-src="setup.png" data-crop="645,118,2200,1225"></div></div></section>
+<section class="f g" id="g6"><h1>Ask your own AI if the promise is good</h1><p>From a real conversation: Claude Code, using Arrivals through the Atlassian MCP server.</p>
+<div class="say"><div class="me">Iris Colour says the blue paste on PO 4500018371 will arrive next Tuesday. Should I believe it?</div>
+<div class="tool"><b>check-promise</b> · po 4500018371 · arrives 2026-12-29</div>
+<div class="ai"><b>No, don’t plan on Tuesday 29 December. Plan for Monday 4 January.</b> That is 2 working days after you need the paste on Wednesday 30 December. Iris Colour has kept 2 of their last 6 promises.</div>
+<div class="me">Ask them for a date on the red paste now.</div>
+<div class="tool"><b>ask-supplier-now</b> · po 4500018371</div>
+<div class="ai">I asked Iris Colour for a date on the red paste. Pilar Ruiz was sent this reminder: “Could you confirm dates for: Line 20: 125 kg Red colorant paste, 25 kg drums, needed by Wed 30 Dec”</div></div></section>
 <script>
 for (const c of document.querySelectorAll(location.hash + ' .crop')) {
   const [x, y, w, h] = c.dataset.crop.split(',').map(Number); const k = c.dataset.w / w;

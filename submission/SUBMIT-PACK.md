@@ -28,14 +28,16 @@ Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that 
 
 **Category: Apps for Business Teams** (purchasing). This was the coordinator's decision of 21 Dec, made to spread the team's entries. Purchasing sits in finance or operations, and any company that buys physical goods chases suppliers. The paint plant stays as the worked example. Specialized Industries (manufacturing) would also be valid.
 
-**Opt in to:** Best app with Atlassian MCP (lead) and Best Agents. A submission can win only one bonus prize.
+**Opt in to:** Best app with Atlassian MCP. The form takes one bonus choice; the Rovo agent stays as a working extra.
 **Don't opt in to:** Teamwork Graph (Arrivals doesn't use it) or Marketplace (Arrivals isn't listed).
 
 ### Bonus write-up: Best app with Atlassian MCP
 
-> Arrivals exposes six actions as MCP tools through `rovo:mcp`, so a planner can ask their own AI (Claude, Cursor, VS Code) "what's late for next week's filling runs?" without opening Jira. Four tools read: `late-lines`, `arriving`, `po-status` and `supplier-record`. Two write. `log-supplier-update` runs a phone call through the same reading as an emailed reply. `ask-supplier-now` writes to the supplier, but only for the buyer or the project's service team; it sends as the person who asked, and the PO's log names them. Tools run with the signed-in person's Jira permissions. An open `SKILL.md` (MIT) teaches third-party agents the buyer's vocabulary (Needed, Promised, Expected; ship vs dock) and when the write tools may be used.
+> **"They promised Tuesday. Should I believe it?"** On 22 Dec 2026 we asked Claude Code that, against the production install. It called `check-promise` and answered: don't plan on Tuesday 29 December, plan for Monday 4 January, because Iris Colour kept 2 of their last 6 promises. It noticed by itself that another line on the PO had no date and offered to ask. Told yes, it called `ask-supplier-now`, and the question went out in the PO's Jira request, from the buyer. Told what the supplier said on the phone, it called `log-supplier-update`: Arrivals recorded the words, found the line still 2 working days late, and handed the PO to the buyer in Jira. The conversation, with every tool call, is in `submission/proof/mcp-agent-transcript.md`.
 >
-> On 21 Dec 2026, an outside MCP client signed in with OAuth 2.1 against the production install. It listed the six tools and called `late-lines`, `po-status`, `log-supplier-update` and `ask-supplier-now`. From `forge logs`:
+> Arrivals exposes seven actions as MCP tools through `rovo:mcp`, so a planner can ask their own AI (Claude, Cursor, VS Code) "what's late for next week's filling runs?" without opening Jira. Five tools read: `check-promise`, `late-lines`, `arriving`, `po-status` and `supplier-record`. Two write. `log-supplier-update` runs a phone call through the same reading as an emailed reply. `ask-supplier-now` writes to the supplier, but only for the buyer or the project's service team; it sends as the person who asked, and the PO's log names them. Tools run with the signed-in person's Jira permissions. An open `SKILL.md` (MIT) teaches third-party agents the buyer's vocabulary (Needed, Promised, Expected; ship vs dock) and when the write tools may be used.
+>
+> On 21 Dec 2026, an outside MCP client signed in with OAuth 2.1 against the production install. It listed the tools (six then) and called `late-lines`, `po-status`, `log-supplier-update` and `ask-supplier-now`. From `forge logs`:
 > ```
 > INFO 2026-12-21T08:14:34.839Z da0a3fdf-9b62-46f5-b5e9-f1e99a7455cd called late-lines via MCP or another client (context keys: cloudId,moduleKey,userAccess)
 > INFO 2026-12-21T08:14:35.256Z da0a3fdf-9b62-46f5-b5e9-f1e99a7455cd action late-lines {"results":6,"within":10,"supplier":null}
@@ -45,7 +47,7 @@ Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that 
 
 ### Bonus write-up: Best Agents
 
-> The **Arrivals** Rovo agent (`rovo:agent`) is the purchasing team's delivery tracker. It has four conversation starters and the same six actions as the MCP tools (four read; `log-supplier-update` is CREATE, `ask-supplier-now` is TRIGGER). So it answers from the same records and rules as the panel and the list, not from a chat wrapper. On the production install, a planner asked "Will the tins for filling run FR-2201 make it?". The agent called `late-lines`, widened its filter when the first call matched nothing, and answered "No, the tins for filling run FR-2201 are expected to be late by 4 working days", quoting the supplier for each line. Write actions show Rovo's own **Please review** card first; we saw it for `log-supplier-update` on the development build, and on production the same write ran through MCP. Agents run by Automation rules can't call either write action.
+> The **Arrivals** Rovo agent (`rovo:agent`) is the purchasing team's delivery tracker. It has four conversation starters and the same seven actions as the MCP tools (five read; `log-supplier-update` is CREATE, `ask-supplier-now` is TRIGGER). So it answers from the same records and rules as the panel and the list, not from a chat wrapper. On the production install, a planner asked "Will the tins for filling run FR-2201 make it?". The agent called `late-lines`, widened its filter when the first call matched nothing, and answered "No, the tins for filling run FR-2201 are expected to be late by 4 working days", quoting the supplier for each line. Write actions show Rovo's own **Please review** card first; we saw it for `log-supplier-update` on the development build, and on production the same write ran through MCP. Agents run by Automation rules can't call either write action.
 > ```
 > INFO 2026-12-21T08:13:35.794Z b956c67f-165d-4273-b0ea-16701adcf1df called late-lines via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)
 > INFO 2026-12-21T08:13:38.219Z 3a6bbb09-70e5-429d-a6c4-5e0b1ed3f29d action late-lines {"results":2,"within":null,"supplier":null}
@@ -81,9 +83,9 @@ Each purchase order becomes a Jira Service Management request, and each supplier
 
 ## How we built it
 
-One Forge app (UI Kit) on Jira Service Management. A comment trigger and an hourly scheduled trigger feed one engine. Forge LLM only reads; code writes every supplier email from fixed templates. Rovo and MCP share six actions.
+One Forge app (UI Kit) on Jira Service Management. A comment trigger and an hourly scheduled trigger feed one engine. Forge LLM only reads; code writes every supplier email from fixed templates. Rovo and MCP share seven actions.
 
-![Architecture: people and outside parties (supplier, ERP report, buyer, planner) connect to Jira Service Management and Rovo (one request per PO, the Arrivals list and panel, Assigned to me with a Supplier reply SLA, Rovo chat and the Atlassian MCP server), which connect to the Forge app (comment and scheduled triggers with an async queue, Forge LLM reading replies with quotes checked by code, UI Kit resolvers, the Rovo agent and MCP server with the same 6 actions, the engine, and storage in an indexed issue property and Forge storage)](devpost/diagram-architecture.png)
+![Architecture: people and outside parties (supplier, ERP report, buyer, planner) connect to Jira Service Management and Rovo (one request per PO, the Arrivals list and panel, Assigned to me with a Supplier reply SLA, Rovo chat and the Atlassian MCP server), which connect to the Forge app (comment and scheduled triggers with an async queue, Forge LLM reading replies with quotes checked by code, UI Kit resolvers, the Rovo agent and MCP server with the same 7 actions, the engine, and storage in an indexed issue property and Forge storage)](devpost/diagram-architecture.png)
 
 ## How it meets the Forge requirement
 
@@ -92,7 +94,7 @@ One Forge app (UI Kit) on Jira Service Management. A comment trigger and an hour
   - `jiraServiceManagement:queuePage`: the list;
   - `jira:adminPage`: setup;
   - the `avi:jira:commented:issue` trigger, an hourly `scheduledTrigger` and an async `consumer`;
-  - `rovo:agent` with six `action` modules, and `rovo:mcp`.
+  - `rovo:agent` with seven `action` modules, and `rovo:mcp`.
 - It integrates with:
   - Jira Service Management: requests, customers, organizations, the email channel, statuses, an SLA and Assigned to me;
   - Jira: an issue property indexed for JQL, assignment and comments;
@@ -119,9 +121,9 @@ Learning each supplier's real promise record from the ERP's own confirmation his
 
 ## Bonus prizes
 
-**Best app with Atlassian MCP.** Six actions are MCP tools through `rovo:mcp`: four read, and two write (log a supplier's phone call; ask the supplier now, which only the buyer or their service team can do, and which logs who asked). An open `SKILL.md` teaches third-party agents when to use them. On 21 Dec, an outside client signed in with OAuth 2.1 against production, listed the six tools and called both kinds. **Judges: switch on the app's MCP tools first:** admin.atlassian.com › Apps › Sites › your site › Connected apps › Arrivals - supplier deliveries › Details › Tools › "Expose tools to MCP-compatible apps". Endpoint: `https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6`.
+**Best app with Atlassian MCP.** Seven actions are MCP tools through `rovo:mcp`: five read, and two write (log a supplier's phone call; ask the supplier now, which only the buyer or their service team can do, and which logs who asked). An open `SKILL.md` teaches third-party agents when to use them. On 21 Dec, an outside client signed in with OAuth 2.1 against production, listed the tools and called both kinds. On 22 Dec, Claude Code ran a whole conversation: checked a promise, asked the supplier, recorded the reply (`submission/proof/mcp-agent-transcript.md`). **Judges: switch on the app's MCP tools first:** admin.atlassian.com › Apps › Sites › your site › Connected apps › Arrivals - supplier deliveries › Details › Tools › "Expose tools to MCP-compatible apps". Endpoint: `https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6`.
 
-**Best Agents.** The Arrivals Rovo agent uses the same six actions as the panel and the MCP tools. Asked "Will the tins for filling run FR-2201 make it?", it answered "No … late by 4 working days" with Tom's words. Write actions show Rovo's own Please review card first.
+**Best Agents.** The Arrivals Rovo agent uses the same seven actions as the panel and the MCP tools. Asked "Will the tins for filling run FR-2201 make it?", it answered "No … late by 4 working days" with Tom's words. Write actions show Rovo's own Please review card first.
 
 ## Try it
 
@@ -149,7 +151,7 @@ These are all used in the repo. Python is the BPI 2019 analysis scripts in `data
 ## 5. Judge install link
 
 **DONE:** the installation link is [Install Arrivals (production)](https://developer.atlassian.com/console/install/466b780c-f181-4d16-aac3-b908ce477dc6?signature=AYABeA7j%2BFFA%2FaI9BByI1DL5kKsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB337cKxFRax3w2GJflUU3IwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE1QzpZzlu%2BZiawB7wIBEIA7RdzUyP5APddVj7tOv72VwWyB7c12diJPPQ6X8AuL6S7qZBeN3wR1AME40SmyD0eVbm%2FlDkDyGk3SalkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHVNWBuT7EU2eSCKvT6OVPrAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMOCwMSHsHaBs%2BNFhxAgEQgDuk7I88jrIvCFdGSSzyE6KtEPskQ89G04BFmLqMAMwNi5CD2CnkfDTTp5KO8JqfqYVwkD053CzjHn6JkgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVggQ%2BA9EvU6OO6MdH3sZ8QAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw9Gb91Ma7j7eirM%2BwCARCAOwj0DN2LYmtbLjBBJuF%2F0hEOUlcmPtDQXcKu8a148TEXtZren%2F2WzKA6GtI%2FWw7YoqvCLhfrVGoNBP3lAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMHn%2BfV%2BHZwpchyb6BK5G2r%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI6ehSi5jA%2B4He0QfmIi3aacCKKOOxZ53rqUS67UbGhSEJot8BTzH9AsapmCmskTQY8FYY4K0WZwifVbRzPsH3VAuY%3D&product=jira), pasted into the story, JUDGE-INSTALL.md and DEVPOST.md. How it was made (the owner of the Forge developer account):
-1. Production is already deployed (2.23.0). Don't reinstall: a reinstall turns the MCP switch off on the demo site.
+1. Production is already deployed (2.29.0). Don't reinstall: a reinstall turns the MCP switch off on the demo site.
 2. Open developer.atlassian.com › Developer console (`/console/myapps/`) › **Arrivals - supplier deliveries**.
 3. Left menu › **Distribution** › Distribution controls › **Edit**.
 4. Choose **Sharing** (not "Sharing within organization", because judges are outside the org). Fill in the app details (BLOCKERS.md §3 lists what the app stores) and **Save changes**.
@@ -223,10 +225,11 @@ All of these are built from real production screenshots taken on 21 Dec 2026 (`s
 |---|---|---|---|
 | `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "They promised Tuesday. Believe them?" with the app's timeline: promised Tuesday, expected Friday |
 | `youtube-thumbnail.jpg` | 1280×720 | YouTube, later | The same design |
-| `gallery-1-hand-off.png` | 1400×831 | Gallery 1, story | The panel after Tom's reply: Expected Fri 8 Jan, needed Mon 4 Jan, his words, three choices |
-| `gallery-2-why.png` | 1400×1030 | Gallery 2, story | The "why" sentences: at your dock Tue 5 Jan, 3 days late at the median, expect Fri 8 Jan |
+| `gallery-1-hand-off.png` | 1400×757 | Gallery 1, story | The panel after Tom's reply: Expected Fri 8 Jan, needed Mon 4 Jan, his words, three choices |
+| `gallery-2-why.png` | 1400×932 | Gallery 2, story | The "why" sentences: at your dock Tue 5 Jan, 3 days late at the median, expect Fri 8 Jan |
 | `gallery-3-list.png` | 1400×926 | Gallery 3, story | The Arrivals list: counts, delivery timeline, and open lines by week |
 | `gallery-4-rovo.png` | 1400×1217 | Gallery 4, story | Rovo's answer for FR-2201 |
+| `gallery-6-mcp.png` | 1400×918 | Gallery, second: the bonus | A real Claude Code conversation: is the promise good, then ask the supplier |
 | `gallery-5-setup.png` | 1400×962 | Gallery 5 | Setup: which suppliers keep their delivery promises |
 | `diagram-user-flow.png` | 1568×1968 | Story (optional gallery 6) | User-flow Mermaid diagram, re-rendered with a larger font for Devpost's width |
 | `diagram-architecture.png` | 1568×2477 | Story (optional gallery 7) | Architecture diagram, top to bottom so its text stays readable (the README's left-to-right version is 2400×557) |

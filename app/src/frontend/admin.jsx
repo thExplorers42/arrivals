@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, DynamicTable, Heading, HorizontalStackBarChart, Inline, Label, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, ProgressBar, ProgressTracker, RadioGroup,
+  Box, Button, DynamicTable, Heading, HorizontalStackBarChart, Inline, Label, Lozenge, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle, ModalTransition, ProgressBar, RadioGroup,
   SectionMessage, Select, Stack, Tab, TabList, TabPanel, Tabs, Textfield, Toggle, xcss,
 } from '@forge/react';
 import { Text } from './Text.jsx';
@@ -18,14 +18,10 @@ const column = xcss({ flexGrow: '1', width: '45%', minWidth: '300px' });
 const factLabel = xcss({ minWidth: '180px' });
 const tabBody = xcss({ paddingBlockStart: 'space.200', width: '100%' });
 
-const SETUP_STEPS = ['Project', 'Suppliers', 'Orders'];
-const setupItems = (at) => SETUP_STEPS.map((label, i) => ({ id: label, label, percentageComplete: i < at ? 100 : 0, status: i < at ? 'visited' : i === at ? 'current' : 'unvisited' }));
-
-/** Shown while a project is being created or reset: the three stages, the bar and the current step. */
+/** Shown while a project is being created or reset: the bar and the current step. */
 function SetupProgress({ step, progress }) {
   return (
     <Stack space="space.150">
-      <ProgressTracker items={setupItems(progress < 0.3 ? 0 : progress < 0.35 ? 1 : 2)} spacing="compact" animated={false} label="Setup progress" />
       <ProgressBar value={progress} ariaLabel="Setup progress" />
       <Text color="color.text.subtle">{step}</Text>
     </Stack>
@@ -164,7 +160,10 @@ function Settings({ data, reload, onTour }) {
       setStep(null);
     }
   };
-  const rows = data.suppliers.map((s) => ({
+  // Least reliable first, like the chart above the table.
+  const rate = (s) => (s.slip?.n ? s.slip.keptRate : 2);
+  const suppliers = [...data.suppliers].sort((a, b) => rate(a) - rate(b));
+  const rows = suppliers.map((s) => ({
     key: s.key,
     cells: [
       { key: 'n', content: <Text weight="semibold">{s.name}</Text> },
@@ -175,7 +174,7 @@ function Settings({ data, reload, onTour }) {
     ],
   }));
   // The chart draws from the bottom up: this puts the least reliable supplier at the top.
-  const promises = data.suppliers.filter((s) => s.slip?.n).sort((a, b) => b.slip.keptRate - a.slip.keptRate)
+  const promises = suppliers.filter((s) => s.slip?.n).reverse() // the chart draws upwards
     .flatMap((s) => [{ supplier: s.name, result: 'Kept', promises: s.slip.n - s.slip.late }, { supplier: s.name, result: 'Late', promises: s.slip.late }]);
   const p = st.policy || {};
   return (
@@ -210,7 +209,7 @@ function Settings({ data, reload, onTour }) {
               <Stack space="space.300">
                 {promises.length ? (
                   <Stack space="space.100">
-                    <Heading size="small">Delivery promises kept</Heading>
+                    <Heading size="small">Promises kept and late</Heading>
                     <HorizontalStackBarChart data={promises} xAccessor="supplier" yAccessor="promises" colorAccessor="result" colorPalette={PROMISE_COLORS} height={300} plotMarginRight="space.300" showBorder={false} hideMenu />
                   </Stack>
                 ) : null}
@@ -235,7 +234,7 @@ function Settings({ data, reload, onTour }) {
               </Inline>
               <Stack space="space.100">
                 <Heading size="small">Schedule</Heading>
-                <Fact label="Working hours">{st.workHours?.[0] ?? 8}:00–{st.workHours?.[1] ?? 17}:00, {st.timezone}</Fact>
+                <Fact label="Working hours">{st.workHours?.[0] ?? 8}:00–{st.workHours?.[1] ?? 17}:00, {String(st.timezone || 'UTC').split('/').pop().replace(/_/g, ' ')} time</Fact>
                 <Fact label="Email limit">1 per PO per day</Fact>
                 <Fact label="Reminder">After {p.nudgeAfter} working days</Fact>
                 <Fact label="Hand to buyer">After {p.maxNudges} reminders</Fact>

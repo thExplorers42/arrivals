@@ -427,13 +427,9 @@ function App() {
             <Button appearance="subtle" isSelected={on('received')} onClick={show('received')}>Received</Button>
           </Inline>
         </Inline>
-        <DynamicTable
-          key={shown}
-          head={HEADS[shown] || LINE_HEAD}
-          rows={lists[shown]}
-          rowsPerPage={25}
-          emptyView={<Empty title={view.empty} text={view.hint} />}
-        />
+        {lists[shown].length
+          ? <DynamicTable key={shown} head={HEADS[shown] || LINE_HEAD} rows={lists[shown]} rowsPerPage={25} />
+          : <Empty title={view.empty} text={view.hint} />}
       </Stack>
 
       {importModal}

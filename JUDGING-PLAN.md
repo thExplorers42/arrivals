@@ -3,8 +3,8 @@
 **Category:** Apps for Business Teams (purchasing). Changed from Specialized Industries by the coordinator on 21 Dec 2026, to spread the team's entries: purchasing is a business team (finance or operations), the mechanics fit any company that buys physical goods, and the paint plant stays as the worked example.
 
 **Bonus targets** (only one can be won):
-- **Best app with Atlassian MCP (lead):** `rovo:mcp` exposing six actions, plus an open skill for third-party agents (`submission/skills/arrivals-delivery-status/SKILL.md`).
-- **Best Agents (second):** a `rovo:agent` with the same six `action` modules.
+- **Best app with Atlassian MCP (lead):** `rovo:mcp` exposing seven actions, plus an open skill for third-party agents (`skills/arrivals/SKILL.md`).
+- **Best Agents (second):** a `rovo:agent` with the same seven `action` modules.
 
 Not targeted:
 - **Teamwork Graph**, because it isn't natural here.
@@ -87,11 +87,11 @@ Reading supplier email with AI already exists (SourceDay, Lio, Didero, Dynamics 
 - Every number on screen is measured or cited.
 
 ## Bonus write-ups (final text in `submission/DEVPOST.md`, MCP first)
-- **Best MCP (lead):** six actions through `rovo:mcp`, plus the open `SKILL.md`.
+- **Best MCP (lead):** seven actions through `rovo:mcp`, plus the open `SKILL.md`.
   - The skill teaches any MCP client the buyer's vocabulary (Needed, Promised, Expected; ship vs dock) and when the write tools may be used.
   - `ask-supplier-now` works only for the buyer or the project's service team. It writes as the person who asked, and the PO's log names them and the channel.
   - Proof: an outside MCP client (MCP TypeScript SDK, OAuth 2.1) called read and write tools on the production install, with the `forge logs` lines (`proof/mcp.txt`). Four of those lines are pasted into the Devpost write-up.
-- **Best Agents (second):** one Rovo agent, "Arrivals", with the same six actions:
+- **Best Agents (second):** one Rovo agent, "Arrivals", with the same seven actions:
   - Four read: `late-lines`, `arriving`, `po-status` and `supplier-record`.
   - Two write: `log-supplier-update` (CREATE) and `ask-supplier-now` (TRIGGER). Rovo showed its confirmation card for `log-supplier-update` on the development build. Agents run by Automation rules can't call write actions, by Atlassian's rule.
 

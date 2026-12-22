@@ -114,9 +114,11 @@ function timelineRow(l, today, { id, label, sub = null }) {
     text: { need: fmt(l.need, today), expected: e.date ? fmt(e.date, today) : null, promised: docks.length ? fmt(docks.at(-1), today) : null, high: e.high && e.date && e.high > e.date ? fmt(e.high, today) : null },
   };
 }
+/** "Blue colorant paste" for "Blue colorant paste, 25 kg drums": the panel is narrow, and Details has the full name. */
+const shortName = (d) => String(d || '').split(', ')[0];
 export function poTimeline(po, today) {
   const multi = (po.lines || []).length > 1;
-  const rows = (po.lines || []).filter((l) => l.risk !== 'done').map((l) => timelineRow(l, today, { id: l.no, label: multi ? `Line ${l.no} · ${l.description}` : l.description }));
+  const rows = (po.lines || []).filter((l) => l.risk !== 'done').map((l) => timelineRow(l, today, { id: l.no, label: multi ? `Line ${l.no} · ${shortName(l.description)}` : shortName(l.description) }));
   return rows.length ? { today, rows } : null;
 }
 
@@ -185,7 +187,7 @@ export function panelView(po, { settings, supplier, today, next = null, viewer =
       state: l.state, why, quotes,
       slips: l.slips || 0,
       history: (l.promises || []).slice(-5).map((p) => `${fmt(p.at, today)}: ${p.date ? fmt(p.date, today) : p.window ? fmtWindow(p.window, today) : ''} (${p.kind})`),
-      received: l.received ? `${n(l.received)} of ${n(l.qty)} received` : null,
+      received: l.received ? `${n(l.received)} of ${n(l.qty)}` : null,
       daysToNeed: workdaysBetween(today, l.need),
     };
   });
