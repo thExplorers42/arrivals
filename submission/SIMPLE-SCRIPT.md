@@ -8,7 +8,7 @@ This replaces the voice-over in [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md). Recording ti
 |---|---|---|
 | 1 | "Hey, I'm [name]. Imagine I'm a buyer at a paint factory. My job is to make sure everything we need gets here on time. Next week, we need blue paste. Without it, we can't make blue paint." | You on camera |
 | 2 | "Our supplier says it will arrive on Tuesday. We need it on Wednesday. Sounds fine, right?" | You on camera |
-| 3 | "But I've heard that before. Another supplier told me Tuesday. Then Friday. Then she was out of the office." | [shoot-props/inbox.html](shoot-props/inbox.html). Point at each yellow day |
+| 3 | "But I've heard that before. Another supplier told me Tuesday. Then Friday. Then she was out of the office." | [shoot-props/inbox.html](shoot-props/inbox.html). Add `?n=YourName` to the address to show your first name. Point at *Tuesday*, *Friday*, *Wednesday* |
 | 4 | "And every time a date changes, I type over the old one. So nobody remembers who is always late." | [shoot-props/tracker.html](shoot-props/tracker.html). Click the outlined cell, press ⌘A, type `Fri` |
 | 5 | "That's why we built Arrivals. It lives inside Jira, and it remembers how suppliers kept their promises." | The Arrivals list. Hold 3 s |
 | 6 | "I can just ask my own AI assistant. It talks to Arrivals through Atlassian's MCP server. So, should I believe Tuesday?" | Claude Code. Type `Iris Colour says the blue paste on PO 4500018371 will arrive next Tuesday. Should I believe it?` Cut the wait |

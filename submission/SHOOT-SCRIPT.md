@@ -71,7 +71,7 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 | Monday | You | Hi Gwen, nothing on Friday either. Can you check? |
 | automatic reply | Gwen | I am out of the office until **Wednesday** with limited access to email. |
 
-**Film:** screen recording. Rest the pointer on each yellow day as you say it.
+**Film:** screen recording. Rest the pointer on each day (Tuesday, Friday, Wednesday) as you say it.
 
 ### Shot 3 · The spreadsheet (0:17–0:27)
 **Say:** "So I type over the date. And again. And the proof that she always slips? I just deleted it."
