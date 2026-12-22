@@ -267,4 +267,4 @@ Sources: BPI Challenge 2019, van Dongen, B. (2019), 4TU.ResearchData, doi:10.412
 
 **Thumbnail:** upload [devpost/thumbnail-youtube.png](devpost/thumbnail-youtube.png) (1280 × 720).
 
-**Settings:** Public or Unlisted, never Private; not made for kids; under 5 minutes. Then paste the link into Devpost, `README.md` and `submission/DEVPOST.md`.
+**Settings:** Public (the rules require it); not made for kids; under 5 minutes. Then paste the link into Devpost, `README.md` and `submission/DEVPOST.md`.
