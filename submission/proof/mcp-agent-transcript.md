@@ -2,7 +2,7 @@
 
 One conversation, 22 December 2026, 01:02 UTC. **Claude Code 2.1.354** (Sonnet 5.6), run headless with the skill in [skills/arrivals/SKILL.md](../../skills/arrivals/SKILL.md), against the **production** install (2.29.0) through the Atlassian MCP server (`https://mcp.atlassian.com/forge/466b780c-f181-4d16-aac3-b908ce477dc6`).
 
-Nothing is edited except the account name, shown as [buyer], and long results, cut where marked. Claude Code reached the server through a small local bridge that only adds the saved OAuth sign-in and passes `tools/list` and `tools/call` through unchanged. The orders and suppliers are example data.
+Nothing is edited except the account name, shown as [buyer], and long results, cut where marked. Claude Code reached the server through a small local bridge that only adds the saved OAuth sign-in and passes `tools/list` and `tools/call` through unchanged. A second run, with Claude Code's own sign-in and no bridge, is [at the end](#again-with-claude-codes-own-sign-in). The orders and suppliers are example data.
 
 ## 1. The buyer
 
@@ -258,4 +258,65 @@ INFO    2026-12-22T01:03:00.236Z 02dbc7fc-080c-4c87-b4dc-922acabe0cf6 action ask
 INFO    2026-12-22T01:03:07.680Z 0149449a-006a-4959-99b7-8ec3ed0d8c2a called log-supplier-update via MCP or another client (context keys: cloudId,moduleKey,userAccess)
 INFO    2026-12-22T01:03:10.647Z 0149449a-006a-4959-99b7-8ec3ed0d8c2a read reply {"model":"claude-sonnet-5-5","ms":1374,"attempt":1,"usage":{"input_tokens":2417,"output_tokens":177},"statements":1,"needsHuman":false,"dropped":0}
 INFO    2026-12-22T01:03:11.911Z 0149449a-006a-4959-99b7-8ec3ed0d8c2a action log-supplier-update {"step":"handToBuyer","changes":1}
+```
+
+## Again, with Claude Code's own sign-in
+
+The same first two questions, 22 December 2026, 01:34–01:35 UTC, on production 2.31.0. This time Claude Code 2.1.354 (Sonnet 5.6) connected straight to the Atlassian MCP server, signed in through its own `/mcp` screen, with no bridge. Tool results are left out here; they have the same form as above.
+
+> Iris Colour says the blue paste on PO 4500018371 will arrive next Tuesday. Should I believe it?
+
+**Calls `check-promise`** `{"po": "4500018371", "promisedDate": "2026-12-29", "meaning": "arrives"}`
+
+**Calls `po-status`** `{"po": "4500018371"}`
+
+**Claude answers:**
+
+**No, don't plan on Tuesday 29 December. Plan for Monday 4 January.** Iris Colour kept 2 of their last 6 promises. At the median they run 4 days late, and the dock is closed Saturday 2 January. That is 2 working days after you need the paste.
+
+**PO 4500018371, line 10:** blue colorant paste, 200 kg, for tinting stock
+- **Needed:** Wed 30 Dec
+- **Promised:** at dock Tue 29 Dec (their words on record: "el azul llega")
+- **Expected:** Mon 4 Jan
+
+**Also on this PO:**
+- **Line 20, red colorant paste, 125 kg:** at risk. It's needed Wed 30 Dec and expected about then, but there's no date yet: "el rojo todavía sin fecha". That estimate comes from how long their orders usually take.
+- **Line 30, titanium dioxide, 1,500 kg for batch B-4476:** on track. It's needed and expected Mon 4 Jan, so there is no slack.
+
+Arrivals is handling the PO. I took "next Tuesday" to mean 29 December and recorded nothing. That date is already on file for the blue paste.
+
+If running out of blue on 30 December would hurt, chase it now. I can ask Iris Colour to confirm the blue and give a date for the red. That message would go to them straight away, so I'll only send it if you say so.
+
+> Ask them for a date on the red paste now.
+
+**Calls `ask-supplier-now`** `{"po": "4500018371"}`
+
+**Claude answers:**
+
+I sent Iris Colour a reminder asking for a date on the red paste (PO 4500018371, line 20). It went to Pilar Ruiz from you, [buyer].
+
+This is exactly what they got:
+
+> Hi Pilar,
+>
+> A quick reminder about PO 4500018371. Could you confirm dates for:
+>
+> - Line 20: 125 kg Red colorant paste, 25 kg drums, needed by Wed 30 Dec
+>
+> A one-line reply is enough.
+>
+> Thanks,
+> [buyer]
+>
+> Sent by Arrivals for [buyer]. Just reply to this email; [buyer] sees every reply.
+
+The message doesn't ask them to reconfirm the blue paste, which I still expect on Mon 4 Jan rather than Tue 29 Dec.
+
+`forge logs -e production`:
+
+```
+INFO    2026-12-22T01:34:44.977Z fb0866c2-9e0f-49f5-96c2-e40a4af4ca45 called check-promise via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-22T01:34:45.516Z fb0866c2-9e0f-49f5-96c2-e40a4af4ca45 action check-promise {"byPO":true,"meaning":"dock","inTime":"no"}
+INFO    2026-12-22T01:35:04.026Z 35b92836-b506-41e9-87be-52c8c8ec6996 called ask-supplier-now via MCP or another client (context keys: cloudId,moduleKey,userAccess)
+INFO    2026-12-22T01:35:06.210Z 35b92836-b506-41e9-87be-52c8c8ec6996 action ask-supplier-now {"action":"nudge","by":"buyer","via":"mcp"}
 ```

@@ -14,7 +14,7 @@
   - statuses and the SLA for each kind of message;
   - Rovo chat;
   - an outside MCP client calling read and write tools, including Ask now on 2.12.0 with the caller named.
-- The sample on SDL is fresh, from Reset example data at 01:32 UTC on 22 Dec: SDL-228 on, hero SDL-228 (PO 4500018342), untouched. It is ready to film today; on another day, run **Reset example data** first so the dates are relative to that day.
+- The sample on SDL is fresh, from Reset example data at 01:36 UTC on 22 Dec: SDL-242 on, hero SDL-242 (PO 4500018342), untouched. It is ready to film today; on another day, run **Reset example data** first so the dates are relative to that day.
 
 **Submission kit (`submission/`)**
 - README.md (repo root): the user-flow and architecture diagrams, screens, measured results, proof links, and setup from source.
@@ -37,7 +37,7 @@
 - Mermaid: all 7 diagrams in README, ARCHITECTURE and DEVPOST render.
 - `forge eligibility -e production`: 2.31.0 eligible.
 - ignoreSelf check (12:00–12:30, by hand on production): the comment trigger skips everything Arrivals does itself and still processes a person's comment on a request Arrivals created and moved. Setup now also leaves sample requests in the statuses the live flow would (DECISIONS 51–52, proof/golden-journey.txt §6).
-- Not tested: Claude Code's own `/mcp` sign-in. The agent run used a saved OAuth sign-in through a small bridge.
+- Claude Code's own `/mcp` sign-in works: `check-promise` and `ask-supplier-now` ran through it on 2.31.0, 22 Dec 01:34 UTC (end of `submission/proof/mcp-agent-transcript.md`).
 - Not tested live: Ask now's refusal for someone outside the buyer and service team (one account on the site); unit tests cover it, and BLOCKERS §2 has the live check.
 
 **Waiting on humans (BLOCKERS.md)**
