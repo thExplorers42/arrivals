@@ -67,3 +67,34 @@ PO 4500018342 (SDL-144). Tom's words added in the panel as "Text or chat message
 Found and fixed (2.18.0): Rovo's answer gave the supplier's dock date (Thu 24 Dec) as the expected date, because log-supplier-update
 returned only the supplier's date. It now also returns each line's expected date, and a unit test covers it.
 Re-run on 2.18.0 at 23:39 UTC: "Both lines are now on track and expected by Mon 28 Dec", the same date as the panel.
+
+
+## 22 Dec 2026, 01:14-01:20 UTC: after check-promise was added (read-only questions, production, headless browser)
+### Build 2.29.0. "Iris Colour says the blue paste on PO 4500018371 will arrive next Tuesday. Should I believe it?"
+No, you should plan for Mon 4 Jan instead.
+
+While Iris Colour promised the blue paste (PO 4500018371, line 10) will arrive next Tuesday (29 Dec), they have only kept 2 of their last 6 promises. At the median, their deliveries run 4 days late, which pushes the expected arrival past the holiday to Monday 4 Jan.
+
+This would make the delivery 2 working days late against your needed date of Wed 30 Dec.
+forge logs: "called check-promise via Rovo agent"
+
+### Build 2.30.0. "Will the tins for filling run FR-2201 make it?" (fresh example data, before Tom's reply)
+The tins for filling run FR-2201 are at risk as the supplier hasn't provided a date yet.
+
+PO 4500018342 line 10: 4,000 pcs 5 L open-top tin, lacquered, needed Mon 4 Jan, expected Mon 4 Jan. Hollis Can Co. hasn't given a date yet. (Handled by Arrivals)
+
+PO 4500018342 line 20: 4,000 pcs 5 L lid for open-top tin, needed Mon 4 Jan, expected Mon 4 Jan. Hollis Can Co. hasn't given a date yet. (Handled by Arrivals)
+
+### Build 2.30.0. "Is PO 4500018345 going to be late, and what did the supplier say?"
+PO 4500018345 is expected to be 4 working days late, with the final part of the order arriving after the batches start.
+
+PO 4500018345, Line 10: Styrene-acrylic binder (10,000 kg)
+
+Needed: Mon 28 Dec
+
+Expected: Mon 4 Jan
+
+Supplier said: "Six IBCs on site, the balance the week after"
+
+The buyer needs to make a decision as the last 4,000 kg is expected on Mon 4 Jan, which is after the need date for batches B-4471 to B-4474. Although the supplier promised the first 6,000 kg by Tue 22 Dec, Valmont Polymers' promises typically run 2 days late. This PO is currently being handled by the buyer.
+2.29.0 had answered the FR-2201 question with: Supplier said: "No date". Nobody had said that, so 2.30.0's prompt allows quotation marks only around the supplier's recorded words.
