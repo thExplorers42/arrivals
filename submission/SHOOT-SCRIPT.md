@@ -32,7 +32,7 @@ Running long? Cut shot 4 first, then shot 10's *Hand back* click. Never cut 6, 7
 
 ## Part 1. The pain today (42 s)
 
-Put a small caption in the lower left on shots 1 to 3: **Re-enactment**.
+Put a small caption in the lower left on shots 1 to 3: **Re-enactment**. Every caption uses the style in [THEME.md](THEME.md#film).
 
 The props are staged. What they show comes from buyers' own words ([USER.md](../USER.md) §2–3):
 - "PO goes out, supplier confirms, then the ship date moves. Then moves again." ([a buyer, Reddit](https://www.reddit.com/comments/1re436e/))
@@ -166,8 +166,8 @@ Cut to black for half a second.
 
 **Do:**
 1. The Arrivals list, 6 s. Click **Refresh** first, so the tins are no longer among the late lines.
-2. [diagrams/architecture.png](diagrams/architecture.png), full screen on white, 5 s, no voice. It is wide and thin: zoom in slowly from left to right.
-3. Name card, 5 s: **Arrivals** · supplier delivery follow-up in Jira Service Management · built on Atlassian Forge · github.com/thexplorers42/arrivals
+2. [cards/architecture.png](cards/architecture.png), full screen, 5 s, no voice. Hold it still.
+3. [cards/end.png](cards/end.png), the name card, 5 s: Arrivals, what it is, and the repo address.
 
 ---
 

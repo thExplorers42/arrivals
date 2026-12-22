@@ -8,9 +8,9 @@ Devpost does not render Mermaid. Where a diagram appears below, insert the match
 1. `submission/screens/po-request.png`: "PO 4500018342 after the supplier's reply: Needs you, expected Fri 8 Jan against a need date of Mon 4 Jan, the supplier's own words, and the buyer's three choices."
 2. `submission/screens/arrivals-list.png`: "The Arrivals list in Jira Service Management opens on the POs that need the buyer, each with one sentence saying why."
 3. `submission/screens/panel-why.png`: "Each expected date says how it was reached, and the supplier's record says which part is real data."
-4. `submission/screens/rovo-answer.png`: "A planner asks the Arrivals agent in Rovo whether the tins for a filling run will make it."
+4. `submission/devpost/gallery-4-rovo.png`: "A planner asks the Arrivals agent in Rovo whether the tins for a filling run will make it."
 5. `submission/screens/setup-suppliers.png`: "Setup: which suppliers keep their delivery promises."
-6. `submission/diagrams/user-flow.png`: "Who does what: blue is Arrivals, yellow is people."
+6. `submission/diagrams/user-flow.png`: "Who does what: blue is Arrivals at work, green is On track, purple is Needs you."
 7. `submission/diagrams/architecture.png`: "One Forge app on Jira Service Management, Rovo and the Atlassian MCP server."
 
 - **Project name:** Arrivals
@@ -47,7 +47,7 @@ Purchasing is a business team: buyers sit in finance or operations, and every co
 ## What it does
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 250}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Atlassian Sans, Segoe UI, Helvetica Neue, Arial","background":"#FFFFFF","primaryColor":"#FFFFFF","primaryTextColor":"#292A2E","primaryBorderColor":"#7D818A","secondaryColor":"#E9F2FE","secondaryTextColor":"#292A2E","secondaryBorderColor":"#357DE8","tertiaryColor":"#F8F8F8","tertiaryTextColor":"#292A2E","tertiaryBorderColor":"#DDDEDD","lineColor":"#7D818A","textColor":"#292A2E","edgeLabelBackground":"#FFFFFF","titleColor":"#505258","clusterBkg":"#F8F8F8","clusterBorder":"#DDDEDD","actorBkg":"#E9F2FE","actorBorder":"#357DE8","actorTextColor":"#292A2E","actorLineColor":"#7D818A","signalColor":"#7D818A","signalTextColor":"#6B6E76","sequenceNumberColor":"#FFFFFF","useGradient":false,"dropShadow":"none","labelBoxBkgColor":"#FFFFFF","labelBoxBorderColor":"#7D818A","labelTextColor":"#292A2E","loopTextColor":"#6B6E76","fontSize":"16px"},"flowchart":{"wrappingWidth":250}}}%%
 flowchart TD
     report["You paste your open-PO report into Arrivals"]
     ask["Arrivals emails each supplier for dates, as you, in the PO's request"]
@@ -63,10 +63,14 @@ flowchart TD
     follow -. "next check" .-> ask
     read -.-> planner
 
-    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
-    class ask,read,follow,you app
-    class report,reply,decide,planner person
+    classDef app fill:#E9F2FE,stroke:#357DE8,color:#292A2E,rx:6,ry:6
+    class ask,read app
+    classDef needsYou fill:#F8EEFE,stroke:#AF59E1,color:#292A2E,rx:6,ry:6
+    class you,decide needsYou
+    classDef onTrack fill:#EFFFD6,stroke:#6A9A23,color:#292A2E,rx:6,ry:6
+    class follow onTrack
+    classDef plain fill:#FFFFFF,stroke:#7D818A,color:#292A2E,rx:6,ry:6
+    class report,reply,planner plain
 ```
 
 Arrivals runs inside Jira Service Management. Each purchase order is one request. Each supplier is a JSM organization, with its contacts as customers, and the email thread is the record. Every line keeps three dates:
@@ -102,7 +106,7 @@ Arrivals runs inside Jira Service Management. Each purchase order is one request
 Arrivals is one Forge app (Node.js 24, UI Kit) on Jira Service Management, Jira, Rovo and the Atlassian MCP server.
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 210, "rankSpacing": 70, "nodeSpacing": 30}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Atlassian Sans, Segoe UI, Helvetica Neue, Arial","background":"#FFFFFF","primaryColor":"#FFFFFF","primaryTextColor":"#292A2E","primaryBorderColor":"#7D818A","secondaryColor":"#E9F2FE","secondaryTextColor":"#292A2E","secondaryBorderColor":"#357DE8","tertiaryColor":"#F8F8F8","tertiaryTextColor":"#292A2E","tertiaryBorderColor":"#DDDEDD","lineColor":"#7D818A","textColor":"#292A2E","edgeLabelBackground":"#FFFFFF","titleColor":"#505258","clusterBkg":"#F8F8F8","clusterBorder":"#DDDEDD","actorBkg":"#E9F2FE","actorBorder":"#357DE8","actorTextColor":"#292A2E","actorLineColor":"#7D818A","signalColor":"#7D818A","signalTextColor":"#6B6E76","sequenceNumberColor":"#FFFFFF","useGradient":false,"dropShadow":"none","labelBoxBkgColor":"#FFFFFF","labelBoxBorderColor":"#7D818A","labelTextColor":"#292A2E","loopTextColor":"#6B6E76","fontSize":"16px"},"flowchart":{"wrappingWidth":210,"rankSpacing":70,"nodeSpacing":30}}}%%
 flowchart LR
     subgraph outside["People and outside parties"]
         direction TB
@@ -135,19 +139,16 @@ flowchart LR
     screens --> resolvers --> engine
     req -- "new comment" --> triggers --> llm --> engine
     rovo --> actions --> engine
-    engine <--> store
+    engine <-- "reads, saves" --> store
     engine -- "asks as the buyer, read-backs from Arrivals" --> req
     engine -- "hand-off: assign and a note" --> mine
 
-    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
-    classDef jira fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
+    classDef app fill:#E9F2FE,stroke:#357DE8,color:#292A2E,rx:6,ry:6
     class resolvers,triggers,llm,engine,store,actions app
-    class buyer,supplier,planner,erp person
-    class screens,mine,req,rovo jira
-    style outside fill:#FFFFFF,stroke:#B7B9BE,color:#44546F
-    style jsm fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
-    style forge fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+    classDef needsYou fill:#F8EEFE,stroke:#AF59E1,color:#292A2E,rx:6,ry:6
+    class mine needsYou
+    classDef plain fill:#FFFFFF,stroke:#7D818A,color:#292A2E,rx:6,ry:6
+    class buyer,supplier,planner,erp,screens,req,rovo plain
 ```
 
 **Atlassian platform pieces**

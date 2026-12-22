@@ -3,7 +3,7 @@
 **Supplier delivery follow-up for buyers at manufacturers, inside Jira Service Management.** Arrivals asks suppliers for delivery dates, reads their replies, and checks every promise against that supplier's record. The buyer only sees the purchase orders that will hurt a job.
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 250}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Atlassian Sans, Segoe UI, Helvetica Neue, Arial","background":"#FFFFFF","primaryColor":"#FFFFFF","primaryTextColor":"#292A2E","primaryBorderColor":"#7D818A","secondaryColor":"#E9F2FE","secondaryTextColor":"#292A2E","secondaryBorderColor":"#357DE8","tertiaryColor":"#F8F8F8","tertiaryTextColor":"#292A2E","tertiaryBorderColor":"#DDDEDD","lineColor":"#7D818A","textColor":"#292A2E","edgeLabelBackground":"#FFFFFF","titleColor":"#505258","clusterBkg":"#F8F8F8","clusterBorder":"#DDDEDD","actorBkg":"#E9F2FE","actorBorder":"#357DE8","actorTextColor":"#292A2E","actorLineColor":"#7D818A","signalColor":"#7D818A","signalTextColor":"#6B6E76","sequenceNumberColor":"#FFFFFF","useGradient":false,"dropShadow":"none","labelBoxBkgColor":"#FFFFFF","labelBoxBorderColor":"#7D818A","labelTextColor":"#292A2E","loopTextColor":"#6B6E76","fontSize":"16px"},"flowchart":{"wrappingWidth":250}}}%%
 flowchart TD
     report["You paste your open-PO report into Arrivals"]
     ask["Arrivals emails each supplier for dates, as you, in the PO's request"]
@@ -19,13 +19,17 @@ flowchart TD
     follow -. "next check" .-> ask
     read -.-> planner
 
-    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
-    class ask,read,follow,you app
-    class report,reply,decide,planner person
+    classDef app fill:#E9F2FE,stroke:#357DE8,color:#292A2E,rx:6,ry:6
+    class ask,read app
+    classDef needsYou fill:#F8EEFE,stroke:#AF59E1,color:#292A2E,rx:6,ry:6
+    class you,decide needsYou
+    classDef onTrack fill:#EFFFD6,stroke:#6A9A23,color:#292A2E,rx:6,ry:6
+    class follow onTrack
+    classDef plain fill:#FFFFFF,stroke:#7D818A,color:#292A2E,rx:6,ry:6
+    class report,reply,planner plain
 ```
 
-*Blue: what Arrivals does. Yellow: what people do ("you" is the buyer).*
+*The colours are the app's: blue is Arrivals at work, green is On track, purple is Needs you ("you" is the buyer).*
 
 A buyer at a mid-size manufacturer owns a few hundred open order lines with dozens of suppliers. Every week they ask each supplier for a date, re-type the answers into a spreadsheet, check again before the date, and answer "where is my stuff?" from planners all day. The dates they keep are only as good as the supplier's word: "PO goes out, supplier confirms, then the ship date moves. Then moves again." ([buyer](https://www.reddit.com/comments/1re436e/)).
 
@@ -65,7 +69,7 @@ Under **Details**, each date says why:
 
 **Rovo**: a planner asks the Arrivals agent "Will the tins for filling run FR-2201 make it?" next to the list:
 
-![Rovo chat with the Arrivals agent: No, the tins for filling run FR-2201 are expected to be late by 4 working days, with each line's dates and Tom's words](submission/screens/rovo-answer.png)
+![Rovo chat with the Arrivals agent: No, the tins for filling run FR-2201 are expected to be late by 4 working days, with each line's dates and Tom's words](submission/devpost/gallery-4-rovo.png)
 
 **Arrivals setup** (Jira settings › Apps): connect a service project or explore with example orders. Once it runs, it shows which suppliers keep their promises, how messages go out, and the schedule. Each screen opens with a short tour the first time a person sees it.
 
@@ -74,7 +78,7 @@ Under **Details**, each date says why:
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 210, "rankSpacing": 70, "nodeSpacing": 30}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Atlassian Sans, Segoe UI, Helvetica Neue, Arial","background":"#FFFFFF","primaryColor":"#FFFFFF","primaryTextColor":"#292A2E","primaryBorderColor":"#7D818A","secondaryColor":"#E9F2FE","secondaryTextColor":"#292A2E","secondaryBorderColor":"#357DE8","tertiaryColor":"#F8F8F8","tertiaryTextColor":"#292A2E","tertiaryBorderColor":"#DDDEDD","lineColor":"#7D818A","textColor":"#292A2E","edgeLabelBackground":"#FFFFFF","titleColor":"#505258","clusterBkg":"#F8F8F8","clusterBorder":"#DDDEDD","actorBkg":"#E9F2FE","actorBorder":"#357DE8","actorTextColor":"#292A2E","actorLineColor":"#7D818A","signalColor":"#7D818A","signalTextColor":"#6B6E76","sequenceNumberColor":"#FFFFFF","useGradient":false,"dropShadow":"none","labelBoxBkgColor":"#FFFFFF","labelBoxBorderColor":"#7D818A","labelTextColor":"#292A2E","loopTextColor":"#6B6E76","fontSize":"16px"},"flowchart":{"wrappingWidth":210,"rankSpacing":70,"nodeSpacing":30}}}%%
 flowchart LR
     subgraph outside["People and outside parties"]
         direction TB
@@ -107,19 +111,16 @@ flowchart LR
     screens --> resolvers --> engine
     req -- "new comment" --> triggers --> llm --> engine
     rovo --> actions --> engine
-    engine <--> store
+    engine <-- "reads, saves" --> store
     engine -- "asks as the buyer, read-backs from Arrivals" --> req
     engine -- "hand-off: assign and a note" --> mine
 
-    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
-    classDef jira fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
+    classDef app fill:#E9F2FE,stroke:#357DE8,color:#292A2E,rx:6,ry:6
     class resolvers,triggers,llm,engine,store,actions app
-    class buyer,supplier,planner,erp person
-    class screens,mine,req,rovo jira
-    style outside fill:#FFFFFF,stroke:#B7B9BE,color:#44546F
-    style jsm fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
-    style forge fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+    classDef needsYou fill:#F8EEFE,stroke:#AF59E1,color:#292A2E,rx:6,ry:6
+    class mine needsYou
+    classDef plain fill:#FFFFFF,stroke:#7D818A,color:#292A2E,rx:6,ry:6
+    class buyer,supplier,planner,erp,screens,req,rovo plain
 ```
 
 - **The language model only reads.** Code decides every action and writes every word a supplier receives, from fixed templates. A statement the model extracts is kept only if its quote appears word for word in the reply, its date matches its phrase (weekday names must agree), it names open lines on the PO, and its quantity fits what is still open. If a check fails, the PO goes to the buyer instead of guessing.
@@ -130,6 +131,7 @@ flowchart LR
 The reply path, step by step:
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Atlassian Sans, Segoe UI, Helvetica Neue, Arial","background":"#FFFFFF","primaryColor":"#FFFFFF","primaryTextColor":"#292A2E","primaryBorderColor":"#7D818A","secondaryColor":"#E9F2FE","secondaryTextColor":"#292A2E","secondaryBorderColor":"#357DE8","tertiaryColor":"#F8F8F8","tertiaryTextColor":"#292A2E","tertiaryBorderColor":"#DDDEDD","lineColor":"#7D818A","textColor":"#292A2E","edgeLabelBackground":"#FFFFFF","titleColor":"#505258","clusterBkg":"#F8F8F8","clusterBorder":"#DDDEDD","actorBkg":"#E9F2FE","actorBorder":"#357DE8","actorTextColor":"#292A2E","actorLineColor":"#7D818A","signalColor":"#7D818A","signalTextColor":"#6B6E76","sequenceNumberColor":"#FFFFFF","useGradient":false,"dropShadow":"none","labelBoxBkgColor":"#FFFFFF","labelBoxBorderColor":"#7D818A","labelTextColor":"#292A2E","loopTextColor":"#6B6E76","fontSize":"16px"}}}%%
 sequenceDiagram
     autonumber
     participant S as Supplier

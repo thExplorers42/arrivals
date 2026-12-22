@@ -71,13 +71,13 @@ Each purchase order becomes a Jira Service Management request, and each supplier
 
 ![Further down the panel, each expected date says why: Hollis said it ships in the week of Mon 28 Dec, at your dock Tue 5 Jan with 2 working days in transit; at the median their promises run 3 days late (6 of the last 9 were late), so expect Fri 8 Jan](devpost/gallery-2-why.png)
 
-![The Arrivals list: counts, delivery timeline, open lines by week, and the POs that need you](devpost/gallery-3-list.png)
+![The Arrivals list: counts, delivery timeline, and open lines by week](devpost/gallery-3-list.png)
 
 ![Rovo chat with the Arrivals agent answering "Will the tins for filling run FR-2201 make it?": No, expected to be late by 4 working days, with each line's Needed, Expected and Promised dates and Tom's words](devpost/gallery-4-rovo.png)
 
 *The sample is built relative to the day you set it up, so your dates will differ. These are from a run on 21 Dec 2026. The paint plant, its suppliers and its POs are sample data; each supplier's order-to-receipt history is real (BPI Challenge 2019, CC BY 4.0).*
 
-![Who does what. Yellow is people: the buyer pastes the open-PO report, the supplier answers in their own words, the buyer decides, planners ask Rovo or MCP. Blue is Arrivals: it emails each supplier as the buyer, reads and quotes the answer, weighs it against the supplier's record, keeps following up when on track, and puts the PO in the buyer's Assigned to me queue when it will miss its need date](devpost/diagram-user-flow.png)
+![Who does what. White is people: the buyer pastes the open-PO report, the supplier answers in their own words, planners ask Rovo or MCP. Purple is Needs you: the buyer decides. Green is On track. Blue is Arrivals: it emails each supplier as the buyer, reads and quotes the answer, weighs it against the supplier's record, keeps following up when on track, and puts the PO in the buyer's Assigned to me queue when it will miss its need date](devpost/diagram-user-flow.png)
 
 ## How we built it
 
@@ -217,23 +217,23 @@ For when it exists (Unlisted, not Private):
 
 ## 8. Images (`submission/devpost/`)
 
-All of these are built from real production screenshots taken on 21 Dec 2026 (`submission/screens/`). They are crops with captions; no pixels of the UI were changed. I checked each one at full size and at 320 px wide.
+All of these are built from real production screenshots taken on 21 Dec 2026 (`submission/screens/`). The gallery images are crops with a heading; no pixels of the UI were changed. The thumbnails are drawn, not screenshots. Colours and font: [THEME.md](THEME.md). I checked each one at full size and at 320 px wide.
 
 | File | Size | Use | What it shows |
 |---|---|---|---|
-| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "Arrivals" plus the pick pitch, with the real Needs you panel |
-| `youtube-thumbnail.jpg` | 1280×720, 0.11 MB | YouTube, later | The same design |
-| `gallery-1-hand-off.png` | 1400×874 | Gallery 1, story | The panel after Tom's reply: Expected Fri 8 Jan, needed Mon 4 Jan, his words, three choices |
-| `gallery-2-why.png` | 1400×584 | Gallery 2, story | The "why" sentences: at your dock Tue 5 Jan, 3 days late at the median, expect Fri 8 Jan |
-| `gallery-3-list.png` | 1400×663 | Gallery 3, story | The Arrivals list: counts, delivery timeline, open lines by week, and the POs that need you |
-| `gallery-4-rovo.png` | 1400×1066 | Gallery 4, story | Rovo's answer for FR-2201 |
-| `gallery-5-setup.png` | 1400×920 | Gallery 5 | Setup: which suppliers keep their delivery promises |
-| `diagram-user-flow.png` | 1568×2284 | Story (optional gallery 6) | User-flow Mermaid diagram, re-rendered with a larger font for Devpost's width |
-| `diagram-architecture.png` | 1568×2546 | Story (optional gallery 7) | Architecture diagram, top to bottom so its text stays readable (the README's left-to-right version is 1568×336) |
+| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "They promised Tuesday. Believe them?" with the app's timeline: promised Tuesday, expected Friday |
+| `youtube-thumbnail.jpg` | 1280×720 | YouTube, later | The same design |
+| `gallery-1-hand-off.png` | 1400×831 | Gallery 1, story | The panel after Tom's reply: Expected Fri 8 Jan, needed Mon 4 Jan, his words, three choices |
+| `gallery-2-why.png` | 1400×1030 | Gallery 2, story | The "why" sentences: at your dock Tue 5 Jan, 3 days late at the median, expect Fri 8 Jan |
+| `gallery-3-list.png` | 1400×926 | Gallery 3, story | The Arrivals list: counts, delivery timeline, and open lines by week |
+| `gallery-4-rovo.png` | 1400×1217 | Gallery 4, story | Rovo's answer for FR-2201 |
+| `gallery-5-setup.png` | 1400×962 | Gallery 5 | Setup: which suppliers keep their delivery promises |
+| `diagram-user-flow.png` | 1568×1968 | Story (optional gallery 6) | User-flow Mermaid diagram, re-rendered with a larger font for Devpost's width |
+| `diagram-architecture.png` | 1568×2477 | Story (optional gallery 7) | Architecture diagram, top to bottom so its text stays readable (the README's left-to-right version is 2400×557) |
 
 The `.mmd` sources of both Devpost diagram variants are next to them. Their node text is the same as the README's.
 
-**Re-shot 21 Dec 2026 on 2.17.0** after the UI upgrade: galleries 1, 2, 3 and 5. Gallery 4 (Rovo) is unchanged.
+**Re-shot 21 Dec 2026 on 2.17.0** after the UI upgrade: galleries 1, 2, 3 and 5. Gallery 4 (Rovo) keeps its earlier screenshot. All frames, thumbnails and diagrams were redrawn in the app's theme on 22 Dec.
 
 ---
 

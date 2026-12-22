@@ -3,7 +3,7 @@
 Arrivals is one Forge app (Node.js 24, UI Kit) on top of Jira Service Management. JSM already does most of the job: each PO is a request, each supplier is an organization with its contacts as customers, the email channel threads replies, queues and SLAs work. Arrivals adds four things: reading replies, an expected date per line, the rules for who writes next, and one engine shared by the screens, Rovo and MCP.
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 210, "rankSpacing": 70, "nodeSpacing": 30}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Atlassian Sans, Segoe UI, Helvetica Neue, Arial","background":"#FFFFFF","primaryColor":"#FFFFFF","primaryTextColor":"#292A2E","primaryBorderColor":"#7D818A","secondaryColor":"#E9F2FE","secondaryTextColor":"#292A2E","secondaryBorderColor":"#357DE8","tertiaryColor":"#F8F8F8","tertiaryTextColor":"#292A2E","tertiaryBorderColor":"#DDDEDD","lineColor":"#7D818A","textColor":"#292A2E","edgeLabelBackground":"#FFFFFF","titleColor":"#505258","clusterBkg":"#F8F8F8","clusterBorder":"#DDDEDD","actorBkg":"#E9F2FE","actorBorder":"#357DE8","actorTextColor":"#292A2E","actorLineColor":"#7D818A","signalColor":"#7D818A","signalTextColor":"#6B6E76","sequenceNumberColor":"#FFFFFF","useGradient":false,"dropShadow":"none","labelBoxBkgColor":"#FFFFFF","labelBoxBorderColor":"#7D818A","labelTextColor":"#292A2E","loopTextColor":"#6B6E76","fontSize":"16px"},"flowchart":{"wrappingWidth":210,"rankSpacing":70,"nodeSpacing":30}}}%%
 flowchart LR
     subgraph outside["People and outside parties"]
         direction TB
@@ -36,19 +36,16 @@ flowchart LR
     screens --> resolvers --> engine
     req -- "new comment" --> triggers --> llm --> engine
     rovo --> actions --> engine
-    engine <--> store
+    engine <-- "reads, saves" --> store
     engine -- "asks as the buyer, read-backs from Arrivals" --> req
     engine -- "hand-off: assign and a note" --> mine
 
-    classDef app fill:#E9F2FF,stroke:#0C66E4,color:#172B4D
-    classDef person fill:#FFF7D6,stroke:#B38600,color:#172B4D
-    classDef jira fill:#F3F0FF,stroke:#6E5DC6,color:#172B4D
+    classDef app fill:#E9F2FE,stroke:#357DE8,color:#292A2E,rx:6,ry:6
     class resolvers,triggers,llm,engine,store,actions app
-    class buyer,supplier,planner,erp person
-    class screens,mine,req,rovo jira
-    style outside fill:#FFFFFF,stroke:#B7B9BE,color:#44546F
-    style jsm fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
-    style forge fill:#F7F8F9,stroke:#B7B9BE,color:#44546F
+    classDef needsYou fill:#F8EEFE,stroke:#AF59E1,color:#292A2E,rx:6,ry:6
+    class mine needsYou
+    classDef plain fill:#FFFFFF,stroke:#7D818A,color:#292A2E,rx:6,ry:6
+    class buyer,supplier,planner,erp,screens,req,rovo plain
 ```
 
 PNG and SVG exports: `submission/diagrams/architecture.*`, `user-flow.*` and `reply-sequence.*`.
@@ -71,6 +68,7 @@ Scopes: read and write Jira work and service requests, read users, manage servic
 ## One reply, end to end
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Atlassian Sans, Segoe UI, Helvetica Neue, Arial","background":"#FFFFFF","primaryColor":"#FFFFFF","primaryTextColor":"#292A2E","primaryBorderColor":"#7D818A","secondaryColor":"#E9F2FE","secondaryTextColor":"#292A2E","secondaryBorderColor":"#357DE8","tertiaryColor":"#F8F8F8","tertiaryTextColor":"#292A2E","tertiaryBorderColor":"#DDDEDD","lineColor":"#7D818A","textColor":"#292A2E","edgeLabelBackground":"#FFFFFF","titleColor":"#505258","clusterBkg":"#F8F8F8","clusterBorder":"#DDDEDD","actorBkg":"#E9F2FE","actorBorder":"#357DE8","actorTextColor":"#292A2E","actorLineColor":"#7D818A","signalColor":"#7D818A","signalTextColor":"#6B6E76","sequenceNumberColor":"#FFFFFF","useGradient":false,"dropShadow":"none","labelBoxBkgColor":"#FFFFFF","labelBoxBorderColor":"#7D818A","labelTextColor":"#292A2E","loopTextColor":"#6B6E76","fontSize":"16px"}}}%%
 sequenceDiagram
     autonumber
     participant S as Supplier

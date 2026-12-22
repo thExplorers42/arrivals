@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Arrivals: film cards, thumbnail and gallery frames</title>
+<!-- One picture per URL hash. Colours and type: tokens.json and submission/THEME.md. The screenshots are untouched production
+     captures kept outside the repo (.dev/); the crop is x,y,w,h in their pixels. -->
+<style>
+@font-face{font-family:"Atlassian Sans";src:local("Atlassian Sans"),url(../../.dev/font/AtlassianSans.woff2);font-weight:100 900}
+:root{--text:#292A2E;--subtle:#505258;--subtlest:#6B6E76;--border:#DDDEDD;--line:#7D818A;--blue:#1868DB;--sunken:#F8F8F8;--late:#C9372C}
+*{box-sizing:border-box}html,body{margin:0;background:#fff}
+body{color:var(--text);font-family:"Atlassian Sans",ui-sans-serif,-apple-system,"Segoe UI","Helvetica Neue",sans-serif}
+.f{display:none}.f:target{display:block}h1,h2,p{margin:0}h1,h2{font-weight:653}
+.g{width:1400px;padding:48px 56px 56px;background:#fff}
+.g h1{font-size:44px;line-height:52px}.g>p{font-size:24px;line-height:32px;color:var(--subtle);margin-top:8px}
+.shot{margin-top:32px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#fff}
+.two{display:flex;gap:64px;padding:32px 48px}
+.crop{position:relative;overflow:hidden}.crop img{position:absolute;max-width:none}
+.card{width:1920px;height:1080px;padding:0 200px;background:#fff}
+.card:target{display:flex;flex-direction:column;justify-content:center}
+.card h1{font-size:136px;line-height:1.1}.card p{font-size:44px;line-height:1.4;color:var(--subtle);margin-top:20px}.card .url{color:var(--blue);margin-top:56px}
+svg{display:block}svg text{font-family:inherit;fill:var(--subtlest)}
+#thumb{width:100vw;height:100vh;padding:0 6.5vw;background:#fff}#thumb:target{display:flex;flex-direction:column;justify-content:center}
+#thumb h1{font-size:13vw;line-height:1;letter-spacing:-.02em}#thumb h2{font-size:5.6vw;line-height:1.15;margin-top:2.4vw}#thumb svg{width:100%;margin-top:4.6vw}
+#card-how{padding:0 90px}#card-how h2{font-size:52px;margin-bottom:44px}
+.cols{display:grid;grid-template-columns:400px 1fr 640px;gap:90px}.col{background:var(--sunken);border:1px solid var(--border);border-radius:6px;padding:28px;position:relative}
+.col h3{font-size:28px;font-weight:653;color:var(--subtle);margin:0 0 20px}
+.b{background:#fff;border:2px solid var(--line);border-radius:6px;padding:18px 22px;font-size:29px;line-height:38px;margin-top:16px}
+.b.app{background:#E9F2FE;border-color:#357DE8}.b.you{background:#F8EEFE;border-color:#AF59E1}
+.col:not(:last-child)::after{content:"";position:absolute;right:-78px;top:50%;width:64px;height:2px;background:var(--line)}
+.col:not(:last-child)::before{content:"";position:absolute;right:-79px;top:calc(50% - 6px);width:13px;height:13px;border:2px solid var(--line);border-left:0;border-bottom:0;transform:rotate(45deg)}
+</style>
+<div class="f" id="blank"></div>
+
+<section class="f card" id="card-end"><h1>Arrivals</h1><p>Supplier delivery follow-up in Jira Service Management.<br>Built on Atlassian Forge.</p><p class="url">github.com/thexplorers42/arrivals</p></section>
+
+<section class="f card" id="card-how"><h2>How Arrivals works</h2><div class="cols">
+<div class="col"><h3>People</h3><div class="b">Supplier, by email or in the portal</div><div class="b">Buyer</div><div class="b">Planner, in Rovo or an MCP client</div></div>
+<div class="col"><h3>Jira Service Management and Rovo</h3><div class="b">One request per PO</div><div class="b">Arrivals list and panel</div><div class="b you">Assigned to me: the POs that need you</div><div class="b">Rovo chat and the Atlassian MCP server</div></div>
+<div class="col"><h3>Forge app Arrivals</h3><div class="b app">Forge LLM reads each reply. Code checks every quote.</div><div class="b app">Engine: expected dates from each supplier's record, and the next step</div><div class="b app">Rovo agent and MCP server: the same 6 actions</div></div>
+</div></section>
+
+<section class="f" id="thumb"><h1>Arrivals</h1><h2>They promised Tuesday.<br>Believe them?</h2>
+<svg viewBox="0 0 1300 170"><g stroke="#DDDEDD" stroke-width="3"><path d="M60 20V110M355 20V110M650 20V110M945 20V110M1240 20V110"/></g>
+<path d="M355 65H1240" stroke="#C9372C" stroke-width="22" stroke-linecap="round" opacity=".28"/>
+<path d="M355 65H1240" stroke="#C9372C" stroke-width="7"/><circle cx="1240" cy="65" r="26" fill="#C9372C"/>
+<path d="M355 33l32 32-32 32-32-32z" fill="#fff" stroke="#505258" stroke-width="6"/>
+<g font-size="38" text-anchor="middle"><text x="60" y="158">Mon</text><text x="355" y="158" style="fill:#292A2E;font-weight:653">Tue</text><text x="650" y="158">Wed</text><text x="945" y="158">Thu</text><text x="1240" y="158">Fri</text></g></svg></section>
+
+<section class="f g" id="g1"><h1>Tom wrote “rest the week after”. Arrivals expects Fri 8 Jan.</h1><p>The buyer gets the date, the supplier’s own words, and the three choices.</p>
+<div class="shot two"><div class="crop" data-w="562" data-src="po-handoff.png" data-crop="2098,385,722,690"></div><div class="crop" data-w="562" data-src="po-handoff-2.png" data-crop="2098,640,722,545"></div></div></section>
+<section class="f g" id="g2"><h1>Every date comes with its reason</h1><p>What the supplier said, transit time, and how that supplier’s past promises turned out.</p>
+<div class="shot two"><div class="crop" data-w="562" data-src="po-details.png" data-crop="2098,420,722,945"></div><div class="crop" data-w="562" data-src="po-supplier.png" data-crop="2098,800,722,460"></div></div></section>
+<section class="f g" id="g3"><h1>Every open PO, most urgent first</h1><p>When each delivery is needed, promised and really expected.</p>
+<div class="shot"><div class="crop" data-w="1286" data-src="list.png" data-crop="645,118,2200,1190"></div></div></section>
+<section class="f g" id="g4"><h1>Planners ask Rovo instead of the buyer</h1><p>“Will the tins for filling run FR-2201 make it?” The same six actions are MCP tools.</p>
+<div class="shot" style="padding:0 205px"><div class="crop" data-w="876" data-src="../../../../../submission/screens/rovo-answer.png" data-crop="1366,0,874,985"></div></div></section>
+<section class="f g" id="g5"><h1>Which suppliers keep their promises</h1><p>Promises kept and late for each supplier, next to their usual order-to-receipt time.</p>
+<div class="shot" style="padding-bottom:16px"><div class="crop" data-w="1286" data-src="setup.png" data-crop="645,118,2200,1225"></div></div></section>
+<script>
+for (const c of document.querySelectorAll(location.hash + ' .crop')) {
+  const [x, y, w, h] = c.dataset.crop.split(',').map(Number); const k = c.dataset.w / w;
+  c.style.cssText = `width:${c.dataset.w}px;height:${Math.round(h * k)}px`;
+  const i = new Image(); i.src = '../../.dev/ui/real/prod/after/' + c.dataset.src;
+  i.onload = () => { i.style.cssText = `width:${i.naturalWidth * k}px;left:${-x * k}px;top:${-y * k}px`; }; c.append(i);
+}
+</script></html>
