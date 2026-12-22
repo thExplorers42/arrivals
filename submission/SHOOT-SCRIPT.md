@@ -22,11 +22,11 @@ Record it top to bottom. **Say** is the voice-over, word for word. **Do** is wha
 | 7 | 1:10–1:24 | Tom's text | Prop 4 on a phone, then *Add supplier update* | "Tom at Hollis texts me." |
 | 8 | 1:24–1:47 | What it really means | The Arrivals panel | "Except Hollis kept three" |
 | 9 | 1:47–2:02 | My call | *Ask to expedite* | "Arrivals has already thanked Tom" |
-| 10 | 2:02–2:28 | Raj asks Rovo; Rovo asks me | Rovo chat and its review card | "Raj in planning used to ask me." |
-| 11 | 2:28–2:37 | In time | The panel, on track | "Both lines, on time." |
-| 12 | 2:37–2:51 | Close | The list, architecture, name card | "A promise isn't a date." |
+| 10 | 2:02–2:26 | Raj asks Rovo; Rovo asks me | Rovo chat and its review card | "Raj in planning used to ask me." |
+| 11 | 2:26–2:35 | In time | The panel, on track | "Both lines, on time." |
+| 12 | 2:35–2:51 | Close | *Copy dates* into a spreadsheet, the list, architecture, name card | "The new dates go back" |
 
-Running long? Cut shot 11's *Hand back* click, then trim shot 2. Never cut 4, 5, 7, 8 or 10: shots 4 and 5 are the bonus prize (Best app with Atlassian MCP), and both must be over before 1:00.
+Running long? Cut shot 11's *Hand back* click, then *Copy dates* in shot 12, then trim shot 2. Never cut 4, 5, 7, 8 or 10: shots 4 and 5 are the bonus prize (Best app with Atlassian MCP), and both must be over before 1:00.
 
 ---
 
@@ -146,37 +146,38 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 3. Click **Send**. The panel says *You're handling this PO*.
 **Blur:** the draft and the comment are signed with your first name.
 
-### Shot 10 · Raj asks Rovo; Rovo asks me (2:02–2:28) · *Rovo agent*
+### Shot 10 · Raj asks Rovo; Rovo asks me (2:02–2:26) · *Rovo agent*
 **Say:** "Raj in planning used to ask me. Now he asks Rovo." (let the answer be read) "Then Tom calls: the coil came in early. I tell Rovo. It shows me what it's about to record, and waits for my yes."
 
 **Do:**
 1. On the same request click **Ask Rovo**, start a new chat, open the agent switcher and pick **Arrivals**.
 2. Type exactly: `Will the tins for filling run FR-2201 make it?`
-3. Wait about 15–30 s (cut). Hold 4 s on the answer. In rehearsal: *"The tins for filling run FR-2201 are late and at risk, with the full quantity expected by Fri 8 Jan"*, then each line with Tom's words.
+3. Wait about 15–30 s (cut). Hold 3 s on the answer. In rehearsal: *"The tins for filling run FR-2201 are late and at risk, with the full quantity expected by Fri 8 Jan"*, then each line with Tom's words.
 4. Type exactly: `Tom at Hollis just called: good news, coil came in early, all 4000 tins and the lids ship tomorrow. Log it on PO 4500018342.` (On some days, *ship monday* instead of *ship tomorrow*: see the day table.)
-5. On Rovo's card, *Please review · Log a supplier update*, hold 3 s, scroll the chat down a little and click **Confirm selected**.
+5. On Rovo's card, *Please review · Log a supplier update*, hold 2 s, scroll the chat down a little and click **Confirm selected**.
 6. Wait for the answer (cut). Close Rovo and reload the page.
 
 **Rehearsed on production on 21 and 22 December:** both prompts worked, and the update was recorded only after **Confirm selected**. Rovo words its answers differently each time, so retake if the first answer doesn't say "late".
 **Blur:** Rovo's first answer names you as the person handling the PO.
 **If Rovo is slow or refuses:** use the panel instead: **Add supplier update** → **Phone call** → `good news, coil came in early, all 4000 tins and the lids ship tomorrow` → **Add update**. Retake Rovo later, after a reset.
 
-### Shot 11 · In time (2:28–2:37)
+### Shot 11 · In time (2:26–2:35)
 **Say:** "Both lines, on time. And I found out while I could still fix it. Not at seven thirty-one."
 
 **Do:** scroll to the panel: **On track**, two green dots left of the dashed lines. Hold 4 s. Click **Hand back to Arrivals**.
 
 ---
 
-## Part 3. The close (14 s)
+## Part 3. The close (16 s)
 
-### Shot 12 (2:37–2:51)
-**Say:** "A promise isn't a date." (beat) "Now I can tell the difference."
+### Shot 12 (2:35–2:51)
+**Say:** "The new dates go back into the spreadsheet in one paste." (pause) "A promise isn't a date." (beat) "Now I can tell the difference."
 
 **Do:**
-1. The Arrivals list, 6 s. Click **Refresh** first, so the tins are no longer among the late lines.
-2. [cards/architecture.png](cards/architecture.png), full screen, 4 s, no voice. Hold it still.
-3. [cards/end.png](cards/end.png), the name card, 4 s: Arrivals, what it is, and the repo address.
+1. **Copy dates, 4 s.** Before recording, open the Arrivals list, click **Refresh**, and have an empty spreadsheet (Excel, Numbers or Google Sheets) open. Click **Copy dates**, press ⌘A, then ⌘C. Cut to the spreadsheet: click cell A1 and press ⌘V. Hold 2 s on the filled rows. It answers shot 3, where you typed over the date.
+2. The Arrivals list, 4 s. The tins are no longer among the late lines.
+3. [cards/architecture.png](cards/architecture.png), full screen, 4 s, no voice. Hold it still.
+4. [cards/end.png](cards/end.png), the name card, 4 s: Arrivals, what it is, and the repo address.
 
 ---
 

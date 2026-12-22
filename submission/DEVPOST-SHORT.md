@@ -19,7 +19,7 @@ Factory buyers email suppliers all day asking when orders will arrive. The dates
 
 ![The panel explains that this supplier's promises usually run 3 days late, so expect Fri 8 Jan](devpost/gallery-2-why.png)
 
-- One list shows which orders need a person, and why.
+- One list shows which orders need a person, and why. Copy dates puts the new dates back in your spreadsheet.
 
 ![The Needs you list with the orders that need a person, each with a reason, a needed date and an expected date](devpost/gallery-3-list.png)
 

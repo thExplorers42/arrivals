@@ -251,6 +251,7 @@ export function queueRows(issues, { suppliers, today, assess = (po) => po }) {
         receivedOn: l.state === 'cancelled' ? 'Cancelled' : l.receipts?.length ? fmt(l.receipts.at(-1).date, today) : '—', promised: promisedText(l, today),
         expected: l.risk === 'done' ? '—' : l.expected?.date ? fmt(l.expected.date, today) : '—',
         expectedIso: l.risk === 'done' ? null : l.expected?.date || null,
+        said: [...new Set((l.plan || []).map((p) => p.quote).filter(Boolean))].join(' / '),
         rank: `${RISK_RANK[l.risk] ?? 9}:${l.need || '9999'}`,
         risk: { label: l.risk === 'late' ? `${plural(l.daysLate, 'working day')} late` : RISK_LABEL[l.risk] || '', type: RISK_TYPE[l.risk] || 'default' },
         riskKey: l.risk, needsYou: Boolean(po.agent?.needsYou), reason: po.agent?.needsYou ? po.agent.reason : null,

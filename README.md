@@ -222,7 +222,7 @@ Developer tools: `scripts/dev.sh` drives the `dev-run` trigger (setup, agent ste
 
 ## What Arrivals does not do
 
-- It doesn't write to your ERP. The open-PO report comes in; dates go out through Rovo, MCP, JQL and the list.
+- It doesn't write to your ERP. The open-PO report comes in; dates go out through **Copy dates** (a table to paste into Excel), Rovo, MCP, JQL and the list.
 - It doesn't let the language model write to suppliers or decide anything.
 - On its own, it doesn't send email outside working hours, or more than one email per PO per day. **Ask now** (in the panel, or `ask-supplier-now`) sends when the buyer or someone on the service team asks.
 - It doesn't email suppliers more than needed: one ask per PO, a reminder only when there's no reply, and one re-check before the promised date (closer to the date for suppliers who keep their promises).

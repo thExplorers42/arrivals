@@ -307,7 +307,8 @@ Reading supplier email with AI is not new: SourceDay, Lio, Didero and Microsoft'
 ## What's next
 
 - One buyer per supplier or per PO (today one buyer runs each installation), taken from the purchasing group in the open-PO report.
-- Promise dates written back to the ERP through a file the buyer imports, so the ERP stays the system of record.
+- Telling the people whose job slips when the buyer accepts a late date.
+- Dates written straight into the ERP. Today **Copy dates** on the list gives a table to paste into Excel.
 - Transit times learned from receipts instead of set per supplier.
 - Templates in the supplier's language. The reader already handles replies in other languages.
 - A Marketplace listing.

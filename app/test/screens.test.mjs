@@ -12,6 +12,7 @@ mock.module('@forge/kvs', {
 });
 mock.module('../src/jira.js', { exports: { getProperty: async () => null, setProperty: async () => {} } });
 
+const { datesTable } = await import('../src/frontend/datesTable.js');
 const { byWeek, panelView, queueRows, stageOf } = await import('../src/view.js');
 const { assessPO } = await import('../src/core/plan.js');
 const { scale, ticks } = await import('../src/frame/scale.js');
@@ -60,6 +61,22 @@ test('list: tile counts, weeks and the table agree', () => {
   assert.equal(q.weeks.reduce((n, w) => n + w.lines, 0), q.counts.open);
   assert.equal(q.timeline.rows[0].risk, 'late');
   assert.equal(q.timeline.rows[0].key, 'A-1');
+});
+
+test('copy dates: one row per open line, plain dates, nothing that runs as a formula', () => {
+  const issues = [{ key: 'A-1', properties: { arrivals: po({}, promise) } }, { key: 'A-2', properties: { arrivals: po() } }];
+  const q = queueRows(issues, { suppliers: [], today });
+  const { count, text } = datesTable(q.rows);
+  const rows = text.split('\n').map((l) => l.split('\t'));
+  assert.equal(count, q.counts.open);
+  assert.equal(rows.length, count + 1);
+  assert.ok(rows.every((r) => r.length === rows[0].length));
+  assert.match(rows[1][5], /^\d{4}-\d\d-\d\d$/);
+  assert.ok(rows.some((r) => r[8] && r[8] !== 'Supplier said'), "the supplier's words are there");
+  const bad = datesTable([{ po: '1', line: '10', riskKey: 'late', said: '=HYPERLINK("x")\tnext\nline' }]).text.split('\n');
+  assert.equal(bad.length, 2);
+  assert.equal(bad[1].split('\t')[8], `'=HYPERLINK("x") next line`);
+  assert.equal(datesTable([{ po: '1', line: '10', riskKey: 'done' }]).count, 0);
 });
 
 test('weeks: overdue lines count in the current week', () => {

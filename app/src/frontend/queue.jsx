@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, Checkbox, DynamicTable, FilePicker, Heading, Inline, Link, LinkButton, List, ListItem, LoadingButton, Lozenge, Modal, ModalBody,
+  Box, Button, Checkbox, DynamicTable, FilePicker, Heading, Inline, Label, Link, LinkButton, List, ListItem, LoadingButton, Lozenge, Modal, ModalBody,
   ModalFooter, ModalHeader, ModalTitle, ModalTransition, Pressable, ProgressBar, SectionMessage, Select, Stack, StackBarChart, TextArea, xcss,
 } from '@forge/react';
 import { Text } from './Text.jsx';
@@ -11,6 +11,7 @@ import { STATUS_COLORS } from './status.js';
 import { Empty, Loading, LoadError } from './States.jsx';
 import { Tour } from './Tour.jsx';
 import { LIST_TOUR } from './tours.jsx';
+import { datesTable } from './datesTable.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -280,6 +281,24 @@ function ImportModal({ onClose, canSample }) {
   );
 }
 
+// ---------- dates back to the ERP ----------
+function DatesModal({ rows, onClose }) {
+  const { count, text } = datesTable(rows);
+  return (
+    <Modal onClose={onClose} width="large">
+      <ModalHeader><ModalTitle>Copy dates</ModalTitle></ModalHeader>
+      <ModalBody>
+        <Stack space="space.150">
+          <Text>{plural(count, 'open line')}, ready to paste into Excel. Select all the text in the box and copy it.</Text>
+          <Label labelFor="dates-to-copy">Dates</Label>
+          <TextArea id="dates-to-copy" autoFocus value={text} isReadOnly isMonospaced minimumRows={12} resize="vertical" />
+        </Stack>
+      </ModalBody>
+      <ModalFooter><Button appearance="primary" onClick={onClose}>Close</Button></ModalFooter>
+    </Modal>
+  );
+}
+
 // ---------- page ----------
 // Four of these are the count tiles; "All open" and "Received" are the two buttons above the table.
 const VIEWS = [
@@ -324,6 +343,7 @@ function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [importing, setImporting] = useState(false);
   const [touring, setTouring] = useState(false);
+  const [copying, setCopying] = useState(false);
 
   const load = async (first) => {
     setError(null); setRefreshing(true);
@@ -425,6 +445,7 @@ function App() {
           <Inline space="space.100">
             <Button appearance="subtle" isSelected={on('open')} onClick={show('open')}>All open</Button>
             <Button appearance="subtle" isSelected={on('received')} onClick={show('received')}>Received</Button>
+            {data.counts.open ? <Button onClick={() => setCopying(true)}>Copy dates</Button> : null}
           </Inline>
         </Inline>
         {lists[shown].length
@@ -433,6 +454,7 @@ function App() {
       </Stack>
 
       {importModal}
+      <ModalTransition>{copying ? <DatesModal rows={data.rows} onClose={() => setCopying(false)} /> : null}</ModalTransition>
       {tour}
     </Stack>
   );

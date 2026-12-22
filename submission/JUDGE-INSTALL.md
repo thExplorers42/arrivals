@@ -35,6 +35,8 @@ Open the **Supplier deliveries** project. In its sidebar under **Queues**, click
 - **Needs you** lists the POs where a person has to decide, each with one sentence saying why. On new example orders that is 3 POs.
 - **Late**, **At risk**, **On track** and **All open** list the open lines with three dates each: **Needed** (at your dock), **Promised** (the supplier's own words) and **Expected** (the promise moved by that supplier's record).
 
+**Copy dates**, above the table, gives every open line as a table to paste into Excel: needed, promised, expected and the supplier's words.
+
 ## 4. The main journey (5 minutes)
 
 **The reply.** Click PO **4500018342 · Hollis Can Co.** (the "tins for filling run FR-2201") in **All open**. In the right column, open the **Arrivals** panel. It says Arrivals is waiting for Tom Reyes's reply, and when it will remind him.

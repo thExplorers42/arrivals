@@ -340,7 +340,7 @@ To remove everything: uninstall the app (Jira settings › Apps › Manage apps)
 - **The model can misread.** 72 of 72 test replies were read correctly ([eval/RESULTS.md](eval/RESULTS.md)), which still allows an error rate of up to about 4%. That is why every reading is read back to the supplier and every change has Undo.
 - **Not tested live:** Ask now's refusal for someone outside the buyer and the service team (the demo site has one account); unit tests cover it ([app/test/guards.test.mjs](app/test/guards.test.mjs)). **Not re-checked in this walk:** the open-PO report, Rovo's **Confirm selected** on production, and a fresh MCP call (each is marked where it appears).
 - **Screenshots:** the shared browser window on the demo site was minimized during this walk, so the images here are production screenshots taken earlier the same day and the designed gallery cards. The text of every step was read from the live page.
-- It doesn't write to your ERP, and the language model never writes to suppliers or decides anything; every email is a fixed template.
+- It doesn't write to your ERP (**Copy dates** on the list gives you a table to paste into Excel), and the language model never writes to suppliers or decides anything; every email is a fixed template.
 
 ## 9. Troubleshooting
 
