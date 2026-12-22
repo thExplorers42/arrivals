@@ -26,7 +26,7 @@ Factory buyers email suppliers all day asking when orders will arrive. The dates
 
 - Anyone planning work can ask Rovo, Atlassian's AI assistant, if their parts will come on time.
 
-![Rovo says the tins for a sample job are expected 4 working days late](devpost/gallery-4-rovo.png)
+![Rovo says the tins for a filling run are late, then shows a review card before it records a phone call](devpost/gallery-4-rovo.png)
 
 - You can try it with a sample paint factory that takes about a minute to set up.
 

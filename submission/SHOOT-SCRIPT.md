@@ -152,12 +152,12 @@ The props are staged. What they show comes from buyers' own words ([USER.md](../
 **Do:**
 1. On the same request click **Ask Rovo**, start a new chat, open the agent switcher and pick **Arrivals**.
 2. Type exactly: `Will the tins for filling run FR-2201 make it?`
-3. Wait about 15–30 s (cut). Hold 4 s on the answer. In rehearsal: *"…expected four working days late on Fri 8 Jan"*, then each line with Tom's words.
+3. Wait about 15–30 s (cut). Hold 4 s on the answer. In rehearsal: *"The tins for filling run FR-2201 are late and at risk, with the full quantity expected by Fri 8 Jan"*, then each line with Tom's words.
 4. Type exactly: `Tom at Hollis just called: good news, coil came in early, all 4000 tins and the lids ship tomorrow. Log it on PO 4500018342.` (On some days, *ship monday* instead of *ship tomorrow*: see the day table.)
 5. On Rovo's card, *Please review · Log a supplier update*, hold 3 s, scroll the chat down a little and click **Confirm selected**.
 6. Wait for the answer (cut). Close Rovo and reload the page.
 
-**Rehearsed on production on 21 December:** both prompts worked, and the update was recorded only after **Confirm selected**. Rovo words its answers differently each time, so retake if the first answer doesn't say "late".
+**Rehearsed on production on 21 and 22 December:** both prompts worked, and the update was recorded only after **Confirm selected**. Rovo words its answers differently each time, so retake if the first answer doesn't say "late".
 **Blur:** Rovo's first answer names you as the person handling the PO.
 **If Rovo is slow or refuses:** use the panel instead: **Add supplier update** → **Phone call** → `good news, coil came in early, all 4000 tins and the lids ship tomorrow` → **Add update**. Retake Rovo later, after a reset.
 
@@ -261,5 +261,7 @@ Disclosures: the opening and Tom's text message are re-enactments; the chat, ema
 
 Sources: BPI Challenge 2019, van Dongen, B. (2019), 4TU.ResearchData, doi:10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1, CC BY 4.0. Buyer's quote: reddit.com/comments/1re436e
 ```
+
+**Thumbnail:** upload [devpost/thumbnail-youtube.png](devpost/thumbnail-youtube.png) (1280 × 720).
 
 **Settings:** Public or Unlisted, never Private; not made for kids; under 5 minutes. Then paste the link into Devpost, `README.md` and `submission/DEVPOST.md`.

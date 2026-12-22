@@ -262,7 +262,7 @@ The agent's prompt fixes the vocabulary (Needed, Promised, Expected, ship vs doc
 - **Production.** On 21 Dec 2026, a planner asked "Will the tins for filling run FR-2201 make it?" next to the Arrivals list. The agent called `late-lines` twice: the first filter matched nothing, so it widened it. It answered: "No, the tins for filling run FR-2201 are expected to be late by 4 working days", and listed each line with its dates and Tom's words.
 - **Development build.** The write action ran behind Rovo's own **Please review** card. It exposed a real bug: on a Monday, "the rest ships Monday" was read as today, and the update replaced the whole line. We fixed it both in the reader and in code, then replayed the same words correctly.
 
-On production, the same write action has run through MCP (above).
+- **Production, 22 December.** The same write ran behind the review card: Rovo showed the PO and the supplier's words, and nothing was recorded until **Confirm selected** ([transcript](proof/rovo-agent.md)). It also runs through MCP (above).
 
 From `forge logs`:
 

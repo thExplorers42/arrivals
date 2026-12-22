@@ -190,8 +190,8 @@ export async function logSupplierUpdate(payload, context, opts = {}) {
   // The lines as they stand now, so the answer gives Arrivals' expected date and not the supplier's own.
   const po = r.po ? reassess(r.po, st, (await listSuppliers()).find((x) => x.key === r.po.supplierKey)) : null;
   const lines = (po?.lines || []).filter((l) => l.expected?.date).map((l) => {
-    const { line, material, neededText, promised, expectedText, status } = lineFacts(hit.key, po, l, today(st));
-    return { line, material, neededText, promised, expectedText, status };
+    const { line, material, neededText, promised, supplierSaid, expectedText, status } = lineFacts(hit.key, po, l, today(st));
+    return { line, material, neededText, promised, supplierSaid, expectedText, status };
   });
   return { request: hit.key, recorded: r.changes, lines, whatArrivalsDid: did, reason: r.reason, needsBuyer: r.step === 'handToBuyer' || Boolean(r.needsHuman), why: r.reasons };
 }

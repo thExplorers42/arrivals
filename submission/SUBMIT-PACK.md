@@ -1,5 +1,7 @@
 # Arrivals: Devpost submission pack (Codegeist 2026)
 
+**The final Devpost text and image order are in the coordinator's fill pack (22 Dec 2026).** This file is the longer version it was cut from. The thumbnails to use are `devpost/thumbnail.png` and, on YouTube, `devpost/thumbnail-youtube.png`.
+
 Prepared on 21 Dec 2026 from the repo, the proof files and the production screenshots. Nothing here has been published. Each block below is ready to paste. **HUMAN** marks a step only a person can do.
 
 Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that time). Have every field in by 19:30 UTC.
@@ -47,7 +49,7 @@ Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that 
 
 ### Bonus write-up: Best Agents
 
-> The **Arrivals** Rovo agent (`rovo:agent`) is the purchasing team's delivery tracker. It has four conversation starters and the same seven actions as the MCP tools (five read; `log-supplier-update` is CREATE, `ask-supplier-now` is TRIGGER). So it answers from the same records and rules as the panel and the list, not from a chat wrapper. On the production install, a planner asked "Will the tins for filling run FR-2201 make it?". The agent called `late-lines`, widened its filter when the first call matched nothing, and answered "No, the tins for filling run FR-2201 are expected to be late by 4 working days", quoting the supplier for each line. Write actions show Rovo's own **Please review** card first; we saw it for `log-supplier-update` on the development build, and on production the same write ran through MCP. Agents run by Automation rules can't call either write action.
+> The **Arrivals** Rovo agent (`rovo:agent`) is the purchasing team's delivery tracker. It has four conversation starters and the same seven actions as the MCP tools (five read; `log-supplier-update` is CREATE, `ask-supplier-now` is TRIGGER). So it answers from the same records and rules as the panel and the list, not from a chat wrapper. On the production install, a planner asked "Will the tins for filling run FR-2201 make it?". The agent called `late-lines`, widened its filter when the first call matched nothing, and answered "No, the tins for filling run FR-2201 are expected to be late by 4 working days", quoting the supplier for each line. Write actions show Rovo's own **Please review** card first; and on 22 December on production we saw it for `log-supplier-update`: nothing was recorded until **Confirm selected** ([transcript](https://github.com/thexplorers42/arrivals/blob/main/submission/proof/rovo-agent.md)). Agents run by Automation rules can't call either write action.
 > ```
 > INFO 2026-12-21T08:13:35.794Z b956c67f-165d-4273-b0ea-16701adcf1df called late-lines via Rovo agent (context keys: agentId,accountId,cloudId,moduleKey,userAccess)
 > INFO 2026-12-21T08:13:38.219Z 3a6bbb09-70e5-429d-a6c4-5e0b1ed3f29d action late-lines {"results":2,"within":null,"supplier":null}
@@ -151,7 +153,7 @@ These are all used in the repo. Python is the BPI 2019 analysis scripts in `data
 ## 5. Judge install link
 
 **DONE:** the installation link is [Install Arrivals (production)](https://developer.atlassian.com/console/install/466b780c-f181-4d16-aac3-b908ce477dc6?signature=AYABeA7j%2BFFA%2FaI9BByI1DL5kKsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB337cKxFRax3w2GJflUU3IwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE1QzpZzlu%2BZiawB7wIBEIA7RdzUyP5APddVj7tOv72VwWyB7c12diJPPQ6X8AuL6S7qZBeN3wR1AME40SmyD0eVbm%2FlDkDyGk3SalkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHVNWBuT7EU2eSCKvT6OVPrAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMOCwMSHsHaBs%2BNFhxAgEQgDuk7I88jrIvCFdGSSzyE6KtEPskQ89G04BFmLqMAMwNi5CD2CnkfDTTp5KO8JqfqYVwkD053CzjHn6JkgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVggQ%2BA9EvU6OO6MdH3sZ8QAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw9Gb91Ma7j7eirM%2BwCARCAOwj0DN2LYmtbLjBBJuF%2F0hEOUlcmPtDQXcKu8a148TEXtZren%2F2WzKA6GtI%2FWw7YoqvCLhfrVGoNBP3lAgAAAAAMAAAQAAAAAAAAAAAAAAAAAMHn%2BfV%2BHZwpchyb6BK5G2r%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADI6ehSi5jA%2B4He0QfmIi3aacCKKOOxZ53rqUS67UbGhSEJot8BTzH9AsapmCmskTQY8FYY4K0WZwifVbRzPsH3VAuY%3D&product=jira), pasted into the story, JUDGE-INSTALL.md and DEVPOST.md. How it was made (the owner of the Forge developer account):
-1. Production is already deployed (2.30.0). Don't reinstall: a reinstall turns the MCP switch off on the demo site.
+1. Production is already deployed (2.31.0). Don't reinstall: a reinstall turns the MCP switch off on the demo site.
 2. Open developer.atlassian.com › Developer console (`/console/myapps/`) › **Arrivals - supplier deliveries**.
 3. Left menu › **Distribution** › Distribution controls › **Edit**.
 4. Choose **Sharing** (not "Sharing within organization", because judges are outside the org). Fill in the app details (BLOCKERS.md §3 lists what the app stores) and **Save changes**.
@@ -236,7 +238,7 @@ All of these are built from real production screenshots taken on 21 Dec 2026 (`s
 
 The `.mmd` sources of both Devpost diagram variants are next to them. Their node text is the same as the README's.
 
-**Re-shot 21 Dec 2026 on 2.17.0** after the UI upgrade: galleries 1, 2, 3 and 5. Gallery 4 (Rovo) keeps its earlier screenshot. All frames, thumbnails and diagrams were redrawn in the app's theme on 22 Dec.
+**Re-shot 21 Dec 2026 on 2.17.0** after the UI upgrade: galleries 1, 2, 3 and 5. Gallery 4 (Rovo) was re-shot on 22 Dec on 2.31.0. All frames, thumbnails and diagrams were redrawn in the app's theme on 22 Dec.
 
 ---
 

@@ -192,7 +192,7 @@ More detail, including the rules table and where each piece lives in the code: [
 
 **Proof on the demo site** (production install, the build judges get; `forge logs` lines included):
 - [proof/golden-journey.txt](proof/golden-journey.txt): a fresh install set up from the admin page, then the full journey on the hero PO (reply read in 3.3 s, line 10 split and 4 working days late, read-back and question to the supplier, hand-off, JSM status and SLA), and how each kind of message moves JSM's status and SLA.
-- [proof/rovo-agent.txt](proof/rovo-agent.txt): the Arrivals agent answering in real Rovo chat on the production build. The write action behind Rovo's own confirmation card was run on the development build; on production, the same write action ran through MCP.
+- [proof/rovo-agent.txt](proof/rovo-agent.txt): the Arrivals agent answering in real Rovo chat on the production build. The write action behind Rovo's own review card was confirmed on production on 22 December ([transcript](submission/proof/rovo-agent.md)).
 - [submission/proof/mcp-agent-transcript.md](submission/proof/mcp-agent-transcript.md): Claude Code using the MCP tools in one real conversation.
 - [proof/mcp.txt](proof/mcp.txt): an outside MCP client signing in over OAuth, listing the tools and calling read and write tools.
 
