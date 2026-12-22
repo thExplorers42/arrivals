@@ -170,7 +170,7 @@ Note: an app that has a licence in its manifest, or that was submitted to the Ma
 
 **VIDEO: none yet.** The user records it from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md) (about 2:51). The title and description there replace the ones below. Videos stay out of the public repo and off YouTube for now (coordinator, 21 Dec).
 
-For when it exists (Unlisted, not Private):
+For when it exists (Public, as the rules require):
 - **TITLE:** `Arrivals · Your supplier said Tuesday. Should you believe it?`
 - **DESCRIPTION:**
   ```
@@ -259,7 +259,7 @@ Needs a person:
 - [ ] **Coordinator:** create `thexplorers42/arrivals` (public) and push `main` only
 - [ ] **HUMAN:** Devpost form. Name, pitch, story (upload the images to the gallery first and swap in their URLs), built-with tags, try-it links (install link and repo), category and bonus opt-ins, any extra questions, then tick the rules boxes and **Submit**. Check My projects shows it Submitted exactly once.
 - [ ] **HUMAN (with the user's OK):** invite teammate Shiwani Mishra on Devpost (email in the hackathon-submit skill)
-- [ ] **HUMAN:** video (none yet). When it exists: Unlisted on YouTube, the link in Devpost and the README, and re-shoot the 5 screens after Reset example data
+- [ ] **HUMAN:** video (none yet). When it exists: Public on YouTube (the rules require it), the link in Devpost and the README, and re-shoot the 5 screens after Reset example data
 - [ ] Before judging: the developer account's Forge LLM billing check (BLOCKERS §3). Don't reinstall on the demo site (it would turn the MCP switch off)
 
 If the form asks:
