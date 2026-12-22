@@ -12,11 +12,13 @@ Deadline as written: **22 Dec 2026, 20:00 UTC** (Devpost locks the form at that 
 
 **Name:** Arrivals
 
-**Elevator pitch options** (the bar: "Stop typing and your page burns."):
+**Elevator pitch (locked by the user, 22 Dec 2026):** Your supplier said Tuesday. Should you believe it?
+
+**Earlier options, not used** (the bar: "Stop typing and your page burns."):
 
 | # | Pitch | Words | Note |
 |---|---|---|---|
-| 1 | **Your supplier promised Tuesday. Their record says Friday.** | 8 | **Pick.** Contrast plus a concrete day. It says "promises slip, and this knows by how much" but doesn't say how. True to the hero PO: Tom's "the week after" lands at the dock Tue 5 Jan; Hollis's record moves it to Fri 8 Jan. |
+| 1 | **Your supplier promised Tuesday. Their record says Friday.** | 8 | Contrast plus a concrete day. It says "promises slip, and this knows by how much" but doesn't say how. True to the hero PO: Tom's "the week after" lands at the dock Tue 5 Jan; Hollis's record moves it to Fri 8 Jan. |
 | 2 | Every supplier says yes. Not every yes arrives. | 8 | Plays on the name. Good stakes, but no concrete detail. |
 | 3 | "The week after" really means Friday the 8th. | 8 | The film's repeatable line. Too cryptic without the story around it. |
 | 4 | Suppliers just reply. The late ones find you. | 8 | Action plus consequence (the hand-off). Hides the record, which is the real twist. |
@@ -169,7 +171,7 @@ Note: an app that has a licence in its manifest, or that was submitted to the Ma
 **VIDEO: none yet.** The user records it from [SHOOT-SCRIPT.md](SHOOT-SCRIPT.md) (about 2:51). The title and description there replace the ones below. Videos stay out of the public repo and off YouTube for now (coordinator, 21 Dec).
 
 For when it exists (Unlisted, not Private):
-- **TITLE:** `Arrivals · They promised Tuesday. Believe them?`
+- **TITLE:** `Arrivals · Your supplier said Tuesday. Should you believe it?`
 - **DESCRIPTION:**
   ```
   Arrivals follows up open purchase orders with suppliers inside Jira Service Management. It asks each supplier for dates by email, reads their replies with Forge LLM, and checks every promise against how that supplier keeps them. The buyer only gets the POs that will hurt a job. Built on Atlassian Forge for Codegeist 2026, with a Rovo agent and MCP tools.
@@ -225,7 +227,7 @@ All of these are built from real production screenshots taken on 21 Dec 2026 (`s
 
 | File | Size | Use | What it shows |
 |---|---|---|---|
-| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "They promised Tuesday. Believe them?" with the app's timeline: promised Tuesday, expected Friday |
+| `devpost-thumbnail.png` | 1500×1000 | Devpost thumbnail | "Your supplier said Tuesday. Should you believe it?" with the app's timeline: promised Tuesday, expected Friday |
 | `youtube-thumbnail.jpg` | 1280×720 | YouTube, later | The same design |
 | `gallery-1-hand-off.png` | 1400×757 | Gallery 1, story | The panel after Tom's reply: Expected Fri 8 Jan, needed Mon 4 Jan, his words, three choices |
 | `gallery-2-why.png` | 1400×932 | Gallery 2, story | The "why" sentences: at your dock Tue 5 Jan, 3 days late at the median, expect Fri 8 Jan |

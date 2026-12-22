@@ -15,7 +15,8 @@ Devpost does not render Mermaid. Where a diagram appears below, insert the match
 8. `submission/diagrams/architecture.png`: "One Forge app on Jira Service Management, Rovo and the Atlassian MCP server."
 
 - **Project name:** Arrivals
-- **Tagline:** Supplier delivery follow-up in Jira Service Management. Arrivals asks suppliers for dates, reads their replies, and checks every promise against how that supplier keeps them.
+- **Tagline:** Your supplier said Tuesday. Should you believe it?
+- **In one line:** Supplier delivery follow-up in Jira Service Management. Arrivals asks suppliers for dates, reads their replies, and checks every promise against how that supplier keeps them.
 - **Category:** Apps for Business Teams (purchasing)
 - **Bonus prizes:** Best app with Atlassian MCP (lead); Best Agents
 - **Video:** *(human: YouTube link)*

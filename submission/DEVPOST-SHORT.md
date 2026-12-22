@@ -1,5 +1,4 @@
 # Arrivals
-
 Your supplier said Tuesday. Should you believe it?
 
 ## The problem

@@ -240,13 +240,15 @@ For a later day, rehearse once and read the two dates off the panel. The `monday
 **Title**
 
 ```text
-Arrivals · They promised Tuesday. Believe them?
+Arrivals · Your supplier said Tuesday. Should you believe it?
 ```
 
 **Description** (delete the lines in brackets that don't apply)
 
 ```text
-Can I believe Tuesday? A buyer's own AI asks Arrivals through the Atlassian MCP server, then asks the supplier.
+Your supplier said Tuesday. Should you believe it?
+
+A buyer's own AI asks Arrivals through the Atlassian MCP server, then asks the supplier.
 
 Suppliers promise a date, then the date moves. Buyers type the new one over the old one, and the evidence disappears. Arrivals, an app for Jira Service Management, asks suppliers for delivery dates, reads their replies in their own words, and checks every promise against how that supplier kept the last ones. When an order will really be late, it goes to the buyer with the supplier's words and the next step.
 

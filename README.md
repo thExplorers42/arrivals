@@ -1,5 +1,7 @@
 # Arrivals
 
+*Your supplier said Tuesday. Should you believe it?*
+
 **Supplier delivery follow-up for buyers at manufacturers, inside Jira Service Management.** Arrivals asks suppliers for delivery dates, reads their replies, and checks every promise against that supplier's record. The buyer only sees the purchase orders that will hurt a job.
 
 ```mermaid
